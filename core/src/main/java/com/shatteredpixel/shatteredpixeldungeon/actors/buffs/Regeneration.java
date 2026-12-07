@@ -89,7 +89,8 @@ public class Regeneration extends Buff {
 					partialRegen -= (int)partialRegen;
 					if (target.HP >= regencap()) {
 						target.HP = regencap();
-						((Hero) target).resting = false;
+						//Xianxia: meditation goes on at full health
+						if (!com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.keepsResting((Hero) target)) ((Hero) target).resting = false;
 					}
 				}
 

@@ -559,7 +559,9 @@ public class DwarfKing extends Mob {
 			h.destroy();
 		}
 
-		if (pos == CityBossLevel.throne){
+		if (Dungeon.hero.heroClass.isXianxia()){
+			//Xianxia: no armor abilities, so no crown
+		} else if (pos == CityBossLevel.throne){
 			Dungeon.level.drop(new KingsCrown(), pos + Dungeon.level.width()).sprite.drop(pos);
 		} else {
 			Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();

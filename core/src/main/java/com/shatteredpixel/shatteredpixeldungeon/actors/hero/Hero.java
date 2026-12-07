@@ -877,6 +877,7 @@ public class Hero extends Char {
 		if (curAction == null) {
 			
 			if (resting) {
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onRest(this); //Xianxia: meditation
 				spendConstant( TIME_TO_REST );
 				next();
 			} else {
@@ -1511,6 +1512,7 @@ public class Hero extends Char {
 	}
 	
 	public void rest( boolean fullRest ) {
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onRest(this); //Xianxia: meditation
 		spendAndNextConstant( TIME_TO_REST );
 		if (hasTalent(Talent.HOLD_FAST)){
 			if (heroClass != HeroClass.WARRIOR || buff(BrokenSeal.WarriorShield.class) != null) {
@@ -1686,6 +1688,7 @@ public class Hero extends Char {
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
 		dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier( this ));
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.heroDamageTaken(this, dmg); //Xianxia: immortal qi
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
@@ -2003,7 +2006,7 @@ public class Hero extends Char {
 				&& (visibleEnemies.size() == 0 || cell == pos)
 				&& !Dungeon.level.locked
 				&& !Dungeon.level.plants.containsKey(cell)
-				&& (Dungeon.depth < 26 || Dungeon.level.getTransition(cell).type == LevelTransition.Type.REGULAR_ENTRANCE) ) {
+				&& com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.transitionAllowed(this, cell) ) { //Xianxia: the upper realm has exits (was: entrances only past 25)
 
 			curAction = new HeroAction.LvlTransition( cell );
 			

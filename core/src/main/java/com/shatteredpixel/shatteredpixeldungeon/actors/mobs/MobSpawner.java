@@ -60,7 +60,7 @@ public class MobSpawner extends Actor {
 	}
 
 	public static ArrayList<Class<? extends Mob>> getMobRotation(int depth ){
-		ArrayList<Class<? extends Mob>> mobs = standardMobRotation( depth );
+		ArrayList<Class<? extends Mob>> mobs = standardMobRotation( com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(depth) ); //Xianxia: the upper realm reuses the halls for now
 		addRareMobs(depth, mobs);
 		swapMobAlts(mobs);
 		Random.shuffle(mobs);

@@ -66,7 +66,7 @@ public class TrapsRoom extends SpecialRoom {
 				trapClass = null;
 				break;
 			default:
-				trapClass = Random.oneOf(levelTraps[Dungeon.depth/5]);
+				trapClass = Random.oneOf(levelTraps[com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(Dungeon.depth)/5] /*Xianxia*/);
 				break;
 		}
 

@@ -351,7 +351,9 @@ public class Dungeon {
 					level = new LastLevel();
 					break;
 				default:
-					level = new DeadEndLevel();
+					//Xianxia: floors 27..46 are the upper realm
+					level = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.newLevel(depth);
+					if (level == null) level = new DeadEndLevel();
 			}
 		} else if (branch == 1) {
 			switch (depth) {

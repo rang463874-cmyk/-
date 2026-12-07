@@ -64,6 +64,7 @@ public abstract class SecretRoom extends SpecialRoom {
 	}
 	
 	public static int secretsForFloor(int depth){
+		depth = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(depth); //Xianxia: the upper realm reads the halls' row
 		if (depth == 1) return 0;
 		
 		int region = depth/5;

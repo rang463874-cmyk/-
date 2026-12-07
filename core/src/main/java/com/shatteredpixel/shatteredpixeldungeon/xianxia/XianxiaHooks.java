@@ -33,6 +33,14 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Random;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
+import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.CultivationManual;
+import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill;
+import com.watabou.noosa.Game;
 
 //Xianxia: static pass-throughs called from vanilla code (search for "Xianxia:").
 public class XianxiaHooks {
@@ -56,6 +64,164 @@ public class XianxiaHooks {
 
 	private static float power(Hero h, Art a){
 		return book(h).power(a);
+	}
+
+	//========== the upper realm ==========
+
+	//floors of the upper realm (상계), reached by the ascension on floor 26
+	public static final int UPPER_FIRST = 27;
+	public static final int UPPER_LAST = 46;
+	public static final int ASCENSION_DEPTH = 26;
+
+	public static boolean isUpper(int depth){
+		return depth >= UPPER_FIRST && depth <= UPPER_LAST;
+	}
+
+	//the depth that level generation tables (indexed by depth, 0..26) read: the upper realm uses the halls' rows
+	public static int genDepth(int depth){
+		if (depth <= 26) return depth;
+		return 21 + (depth - UPPER_FIRST) % 4;
+	}
+
+	//Hero.handle: vanilla allows only entrances past floor 25; the upper realm has exits again, and there is no
+	//way back down from its first floor (floor 26 has no exit to arrive at)
+	public static boolean transitionAllowed(Hero h, int cell){
+		LevelTransition t = Dungeon.level.getTransition(cell);
+		if (t == null) return false;
+		if (Dungeon.depth == UPPER_FIRST && t.type == LevelTransition.Type.REGULAR_ENTRANCE){
+			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "no_way_down"));
+			return false;
+		}
+		//the upper realm's last floor: nothing is built past it yet
+		if (Dungeon.depth == UPPER_LAST && t.type == LevelTransition.Type.REGULAR_EXIT){
+			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "sealed_beyond"));
+			return false;
+		}
+		if (Dungeon.depth < 26 || isUpper(Dungeon.depth)) return true;
+		return t.type == LevelTransition.Type.REGULAR_ENTRANCE;
+	}
+
+	//the ascension succeeded: the heavens take the hero to the upper realm
+	public static void ascend(Hero h){
+		if (Dungeon.depth != ASCENSION_DEPTH || Dungeon.branch != 0) return;
+		Level.beforeTransition();
+		InterlevelScene.curTransition = new LevelTransition(Dungeon.level, h.pos,
+				LevelTransition.Type.REGULAR_EXIT, UPPER_FIRST, 0, LevelTransition.Type.REGULAR_ENTRANCE);
+		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+		Game.switchScene(InterlevelScene.class);
+	}
+
+	//SkeletonKey's per-floor key counts, indexed by depth (vanilla: 26)
+	public static final int KEY_FLOORS = 64;
+
+	public static int[] padKeys(int[] arr){
+		if (arr != null && arr.length >= KEY_FLOORS) return arr;
+		int[] out = new int[KEY_FLOORS];
+		java.util.Arrays.fill(out, -1);
+		if (arr != null) System.arraycopy(arr, 0, out, 0, arr.length);
+		return out;
+	}
+
+	//Dungeon.newLevel
+	public static Level newLevel(int depth){
+		return isUpper(depth) ? new UpperRealmLevel() : null;
+	}
+
+	//========== cultivation: meditation, kills, medicine ==========
+
+	//owner: levels should come mostly from cultivation and medicine, less from killing
+	public static final float KILL_EXP = 0.4f;
+
+	//Mob.destroy: the experience of a kill
+	public static int killExp(int baseExp, int maxLvl, int vanillaExp){
+		Hero h = hero();
+		if (h == null || !h.heroClass.isXianxia()) return vanillaExp;
+		if (baseExp <= 0 || h.lvl > maxLvl * 2) return 0;
+		float e = baseExp * KILL_EXP;
+		if (h.heroClass == HeroClass.DEMONIC) e *= 2f; //the demonic path cultivates through slaughter
+		return Math.max(1, Math.round(e));
+	}
+
+	//meditation: turns of rest it takes to gain one level (before class factors)
+	public static float meditationTurns(Hero h){
+		return 120f + 20f * Realm.of(h.lvl).ordinal();
+	}
+
+	public static float meditationFactor(Hero h){
+		switch (h.heroClass){
+			case ORTHODOX: return 1.25f;
+			case DEMONIC:  return 0.6f;
+			default:       return 1f;
+		}
+	}
+
+	public static boolean canMeditate(Hero h){
+		return h.heroClass.isXianxia()
+				&& h.visibleEnemies() == 0
+				&& !h.isStarving()
+				&& !(Realm.isPeak(h.lvl) && h.exp >= h.maxExp())
+				&& h.lvl < Hero.MAX_LEVEL;
+	}
+
+	//Hero.rest and every turn of a full rest
+	public static void onRest(Hero h){
+		if (!h.heroClass.isXianxia()) return;
+		Qi qi = Qi.get(h);
+		qi.onRest();
+		if (!canMeditate(h)) return;
+		qi.cultivation += h.maxExp() * meditationFactor(h) / meditationTurns(h);
+		qi.meditated++;
+		if (qi.cultivation >= 1){
+			int gain = (int) qi.cultivation;
+			qi.cultivation -= gain;
+			h.earnExp(gain, Qi.class);
+		}
+		if (qi.meditated % 20 == 0 && h.sprite != null){
+			h.sprite.showStatus(CharSprite.NEUTRAL, Messages.get(XianxiaHooks.class, "meditating"));
+		}
+	}
+
+	//Regeneration: a full rest goes on at full health while the hero can still cultivate
+	public static boolean keepsResting(Hero h){
+		return canMeditate(h);
+	}
+
+	//Mob.destroy, enemies only: resource and medicine drops
+	public static void onEnemyDeath(Mob mob){
+		Hero h = hero();
+		if (h == null || !h.heroClass.isXianxia()) return;
+		Qi.get(h).onKill();
+		float pill = isUpper(Dungeon.depth) ? 0.04f : 0.02f;
+		if (Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
+			Dungeon.level.drop(new SpiritPill(), mob.pos).sprite.drop();
+		}
+	}
+
+	//Food.execute
+	public static void onFoodEaten(Hero h){
+		if (h.heroClass.isXianxia()) Qi.get(h).onFood();
+	}
+
+	//RegularLevel.createItems: one pill on every regular floor, two in the upper realm
+	public static void onCreateItems(RegularLevel level){
+		if (hero() == null || !hero().heroClass.isXianxia()) return;
+		level.addItemToSpawn(new SpiritPill());
+		if (isUpper(Dungeon.depth)) level.addItemToSpawn(new SpiritPill());
+	}
+
+	//HeroClass.initHero
+	public static void initHero(Hero h){
+		ArtsBook.get(h);
+		Qi.get(h).refill();
+		CultivationManual manual = new CultivationManual();
+		manual.collect();
+		com.shatteredpixel.shatteredpixeldungeon.Dungeon.quickslot.setSlot(1, manual);
+	}
+
+	//Hero.damage: immortal qi hardens the body
+	public static int heroDamageTaken(Hero h, int dmg){
+		if (h.heroClass.isXianxia() && Qi.immortal(h)) return Math.round(dmg * 0.9f);
+		return dmg;
 	}
 
 	//========== realms ==========
@@ -116,6 +282,9 @@ public class XianxiaHooks {
 	public static int heroDamage(Hero h, int dmg){
 		float d = dmg * (1f + 0.06f * power(h, weaponArt(h)));
 		if (h.buff(Injury.class) != null) d *= Injury.DAMAGE_FACTOR;
+		BeastForm form = h.buff(BeastForm.class);
+		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
+		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		return Math.round(d);
 	}
 
@@ -123,6 +292,7 @@ public class XianxiaHooks {
 	public static void onHeroHit(Hero h, Char enemy, int damage){
 		Art a = weaponArt(h);
 		book(h).train(a, 1f);
+		if (h.heroClass.isXianxia()) Qi.get(h).onHit();
 
 		float blood = power(h, Art.BLOOD);
 		if (blood > 0 && damage > 0 && a != Art.HIDDEN_WEAPON && h.HP < h.HT){
@@ -150,7 +320,10 @@ public class XianxiaHooks {
 	//Hero.drRoll
 	public static int drBonus(Hero h){
 		float p = power(h, Art.GUARD);
-		return p <= 0 ? 0 : Random.IntRange(0, Math.round(p));
+		int dr = p <= 0 ? 0 : Random.IntRange(0, Math.round(p));
+		BeastForm form = h.buff(BeastForm.class);
+		if (form != null) dr += form.armor();
+		return dr;
 	}
 
 	//Hero.defenseProc: struck by an enemy
@@ -158,6 +331,7 @@ public class XianxiaHooks {
 		if (damage > 0 && h.belongings.armor() != null){
 			book(h).train(Art.GUARD, 1f);
 		}
+		if (h.heroClass.isXianxia()) Qi.get(h).onStruck(damage);
 	}
 
 	//Char.attack miss branch

@@ -265,6 +265,9 @@ public class WndHero extends WndTabbed {
 				btn.setRect(0, pos, WIDTH, 16);
 				add(btn);
 				pos = btn.bottom() + GAP;
+			} else if (com.shatteredpixel.shatteredpixeldungeon.xianxia.Tribulation.wrongPlace(hero)
+					&& hero.exp >= hero.maxExp()) {
+				statSlot(Messages.get(WndHero.class, "ascend_where"), "");
 			} else if (hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.Injury.class) != null
 					&& com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.isPeak(hero.lvl)) {
 				statSlot(Messages.get(WndHero.class, "injured"), "");

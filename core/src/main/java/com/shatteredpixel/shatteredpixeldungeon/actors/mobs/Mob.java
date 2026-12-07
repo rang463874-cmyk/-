@@ -986,6 +986,8 @@ public abstract class Mob extends Char {
 				AscensionChallenge.processEnemyKill(this);
 				
 				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
+				exp = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.killExp(EXP, maxLvl, exp); //Xianxia: kills give less, cultivation more
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onEnemyDeath(this); //Xianxia: class resource, medicine drops
 
 				//during ascent, under-levelled enemies grant 10 xp each until level 30
 				// after this enemy kills which reduce the amulet curse still grant 10 effective xp

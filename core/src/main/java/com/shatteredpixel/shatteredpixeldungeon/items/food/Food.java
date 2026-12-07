@@ -87,6 +87,7 @@ public class Food extends Item {
 			hero.spend( eatingTime() );
 
 			Talent.onFoodEaten(hero, energy, this);
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onFoodEaten(hero); //Xianxia: yao power
 			
 			Statistics.foodEaten++;
 			Badges.validateFoodEaten();

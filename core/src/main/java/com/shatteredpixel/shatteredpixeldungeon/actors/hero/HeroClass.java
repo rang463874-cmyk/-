@@ -168,7 +168,7 @@ public enum HeroClass {
 				break;
 		}
 
-		com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsBook.get(hero); //Xianxia: start the arts record
+		if (isXianxia()) com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.initHero(hero); //Xianxia: arts record, class resource, cultivation manual
 
 		if (SPDSettings.quickslotWaterskin()) {
 			for (int s = 0; s < QuickSlot.SIZE; s++) {
@@ -336,6 +336,8 @@ public enum HeroClass {
 	}
 
 	public ArmorAbility[] armorAbilities(){
+		//Xianxia: no armor abilities for the cultivators (owner)
+		if (isXianxia()) return new ArmorAbility[0];
 		switch (this) {
 			case WARRIOR: default:
 				return new ArmorAbility[]{new HeroicLeap(), new Shockwave(), new Endure()};

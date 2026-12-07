@@ -303,7 +303,7 @@ public class Imp extends NPC {
 		}
 
 		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
-			if (!spawned && Dungeon.depth > 16 && Random.Int( 20 - Dungeon.depth ) == 0) {
+			if (!spawned && Dungeon.depth > 16 && Dungeon.depth < 20 && Random.Int( 20 - Dungeon.depth ) == 0) { //Xianxia: not in the upper realm
 
 				rooms.add(new AmbitiousImpRoom());
 				spawned = true;

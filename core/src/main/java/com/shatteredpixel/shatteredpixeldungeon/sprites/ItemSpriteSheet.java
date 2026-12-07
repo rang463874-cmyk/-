@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 512;
+	private static final int TX_HEIGHT = 528; //Xianxia: row 33 holds the mod's items (was 512)
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -798,6 +798,21 @@ public class ItemSpriteSheet {
 		assignItemRect(BANDOLIER,   15, 16);
 		assignItemRect(HOLSTER,     15, 16);
 		assignItemRect(VIAL,        12, 12);
+	}
+
+	//Xianxia: the mod's items, drawn by tools/xianxiaart/make_item_icons.py
+	private static final int XIANXIA    =                                   xy(1, 33);  //16 slots
+	public static final int MANUAL_ORTHODOX = XIANXIA+0;
+	public static final int MANUAL_DEMONIC  = XIANXIA+1;
+	public static final int MANUAL_YAO      = XIANXIA+2;
+	public static final int MANUAL_IMMORTAL = XIANXIA+3;
+	public static final int SPIRIT_PILL     = XIANXIA+4;
+	static{
+		assignItemRect(MANUAL_ORTHODOX, 16, 16);
+		assignItemRect(MANUAL_DEMONIC, 16, 16);
+		assignItemRect(MANUAL_YAO, 16, 16);
+		assignItemRect(MANUAL_IMMORTAL, 16, 16);
+		assignItemRect(SPIRIT_PILL,     16, 16);
 	}
 
 	private static final int DOCUMENTS  =                                   xy(1, 32);  //16 slots

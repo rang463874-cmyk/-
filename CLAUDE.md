@@ -15,10 +15,13 @@ Use only genre-common elements; never characters or settings from specific novel
   hero's realm; realms 10 levels each up to soul transformation (50), then the ascension to the upper realm, then
   20 levels each, true immortal -> daluo at 150 (read as 91..150); failing a tribulation = injury + lost exp, not
   death; Korean name 선도 픽셀 던전.
+- Dec 7 2026 (later): true immortal = 91..150 confirmed; levels come mostly from cultivation (meditating) and spirit
+  pills, less from kills; new floors after the ascension; class resources spirit qi / demonic qi / yao power merge into
+  immortal qi after the ascension (stronger techniques); armor abilities removed; the owner will rework all five bosses.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name 'Xianxia Dungeon', mod version in `build.gradle` (`appVersionName` 0.1.0, `appVersionCode` 1),
+  app name 'Xianxia Dungeon', mod version in `build.gradle` (`appVersionName` 0.2.0, `appVersionCode` 2),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -28,8 +31,8 @@ Use only genre-common elements; never characters or settings from specific novel
 - 0.1 skeleton (Dec 7 2026), code in `xianxia/`:
   - `HeroClass.ORTHODOX/DEMONIC/YAO` (ordinals 6..8, `isXianxia()`, `selectable()`; vanilla classes hidden:
     `isUnlocked` false, HeroSelectScene lists only `selectable()`); placeholder sheets/splashes (mage/rogue/huntress),
-    avatars.png frames 6..8 copied from them; placeholder kits; armor abilities borrowed (orthodox = mage's, demonic =
-    rogue's, yao = warrior's by default). No talents (`Talent.initClassTalents` returns early,
+    avatars.png frames 6..8 copied from them; placeholder kits; no armor abilities (`HeroClass.armorAbilities` empty,
+    DwarfKing drops no crown, WndHeroInfo hides the tab). No talents (`Talent.initClassTalents` returns early,
     `Hero.talentPointsAvailable` 0), no subclasses (Tengu drops no mask), WndHeroInfo hides those tabs.
   - `Realm` (levels per realm, `isPeak`, `isAscension`, `fullName`), `Hero.MAX_LEVEL` = `Realm.MAX_LEVEL` 200.
     `Hero.earnExp` stops at a peak (`XianxiaHooks.blocksLevel`); `Tribulation` buff (started from WndHero's stats tab
@@ -41,10 +44,28 @@ Use only genre-common elements; never characters or settings from specific novel
     damageRoll/attackProc/defenseProc, Char.attack ally damage + miss branch, Wand.wandUsed, RingOfEnergy,
     Scroll.readAnimation, Potion.drink, AlchemyScene.craftItem, Level.discover, Runestone/InventoryStone).
   - Debug builds: Lv+1 / Lv+10 / Arts+50 buttons in WndHero's stats tab.
-  - Known gap: exp curve and per-level stats are vanilla (about level 30 by the end), see the design doc.
+- 0.2 (Dec 7 2026):
+  - `Qi` (hero buff: kind SPIRIT/DEMONIC/YAO, IMMORTAL from level 51; max 20 + 8 x realm, x1.5 immortal; `pay`, not
+    `spend` (Actor clash); regen/onRest/onHit/onStruck/onKill/onFood; also holds `cultivation` for meditation).
+  - `Technique` (7: two per class + HEAVENLY_THUNDER for immortals; power x1.5 immortal), used from
+    `xianxia/items/CultivationManual` (start item, quickslot 1, kept, TECHNIQUE action), `BeastForm` buff.
+  - Levels: `XianxiaHooks.killExp` (x0.4, demonic x2, 0 past 2x maxLvl) in Mob.destroy; meditation in Hero rest
+    (`onRest`, `meditationTurns` 120 + 20 x realm per level; Regeneration keeps resting at full HP via `keepsResting`);
+    `xianxia/items/SpiritPill` (half a level, yao x1.5; 1 per floor via `onCreateItems`, 2% kill drop, doubled upstairs).
+  - Upper realm 27..46 (`UpperRealmLevel` = CityLevel + `CelestialMight` champion buff on every created mob; built from
+    `Dungeon.newLevel` default -> `XianxiaHooks.newLevel`). The ascension tribulation only starts on depth 26 branch 0 and
+    calls `XianxiaHooks.ascend` (descend to 27). No way back from 27, 46's exit is sealed (`transitionAllowed`).
+    Depth-indexed vanilla tables read `XianxiaHooks.genDepth(depth)` (21 + (d-27)%4) in the room chance tables,
+    TrapsRoom, WeakFloorRoom, SecretRoom, MobSpawner, LaboratoryRoom, SpectralWallParticle; SkeletonKey arrays are
+    `KEY_FLOORS` 64 long (padded on load); Imp quest only below 20.
+  - Item art: items.png row 32 (`ItemSpriteSheet.XIANXIA`, TX_HEIGHT 528) by `tools/xianxiaart/make_item_icons.py`.
+  - Known gap: per-level stats are vanilla; app label still 'Xianxia Dungeon'.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
 - Strings: English and Korean only, appended directly to messages/*.properties under `###### Xianxia: ... ######`
   headers (no source copies). Keys of classes in `xianxia/` start with `xianxia.` and live in actors*.properties.
 - Compile check without Gradle/Maven access: `bash tools/compilecheck/check.sh` (prints `exit: 0`).
+- Headless level generation test: Gdx.app/files/Preferences stubbed with java.lang.reflect.Proxy,
+  `FileUtils.setDefaultFileProperties(Local, "")`, `Game.instance` via `Unsafe.allocateInstance`, `Dungeon.daily = true`,
+  a texture-free `com.watabou.noosa.TextureFilm` stub first on the classpath, then `Dungeon.init()` + `Dungeon.newLevel()`.

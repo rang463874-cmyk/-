@@ -573,11 +573,11 @@ public class SkeletonKey extends Artifact {
 
 		{
 			revivePersists = true;
-			ironKeysNeeded = new int[26];
+			ironKeysNeeded = new int[com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.KEY_FLOORS] /*Xianxia: was 26*/;
 			Arrays.fill(ironKeysNeeded, -1);
-			goldenKeysNeeded = new int[26];
+			goldenKeysNeeded = new int[com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.KEY_FLOORS] /*Xianxia: was 26*/;
 			Arrays.fill(goldenKeysNeeded, -1);
-			crystalKeysNeeded = new int[26];
+			crystalKeysNeeded = new int[com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.KEY_FLOORS] /*Xianxia: was 26*/;
 			Arrays.fill(crystalKeysNeeded, -1);
 		}
 
@@ -678,9 +678,9 @@ public class SkeletonKey extends Artifact {
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
-			ironKeysNeeded = bundle.getIntArray(IRON_NEEDED);
-			goldenKeysNeeded = bundle.getIntArray(GOLDEN_NEEDED);
-			crystalKeysNeeded = bundle.getIntArray(CRYSTAL_NEEDED);
+			ironKeysNeeded = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.padKeys(bundle.getIntArray(IRON_NEEDED)); //Xianxia: pad to KEY_FLOORS
+			goldenKeysNeeded = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.padKeys(bundle.getIntArray(GOLDEN_NEEDED)); //Xianxia: pad to KEY_FLOORS
+			crystalKeysNeeded = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.padKeys(bundle.getIntArray(CRYSTAL_NEEDED)); //Xianxia: pad to KEY_FLOORS
 		}
 
 	}

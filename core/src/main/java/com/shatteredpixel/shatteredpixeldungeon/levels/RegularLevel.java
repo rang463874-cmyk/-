@@ -191,7 +191,7 @@ public abstract class RegularLevel extends Level {
 	protected abstract Painter painter();
 	
 	protected int nTraps() {
-		return Random.NormalIntRange( 2, 3 + (Dungeon.depth/5) );
+		return Random.NormalIntRange( 2, 3 + (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(Dungeon.depth)/5) ); //Xianxia
 	}
 	
 	protected Class<?>[] trapClasses(){
@@ -375,6 +375,7 @@ public abstract class RegularLevel extends Level {
 	
 	@Override
 	protected void createItems() {
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onCreateItems(this); //Xianxia: spirit medicine
 		
 		// drops 3/4/5 items 60%/30%/10% of the time
 		int nItems = 3 + Random.chances(new float[]{6, 3, 1});

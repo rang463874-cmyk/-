@@ -48,8 +48,16 @@ public class Tribulation extends Buff {
 	private int realm;
 	private boolean ascension;
 
+	//the ascension can only be attempted at the bottom of the lower realm
+	public static boolean wrongPlace(Hero hero){
+		return Realm.isAscension(hero.lvl)
+				&& (com.shatteredpixel.shatteredpixeldungeon.Dungeon.depth != XianxiaHooks.ASCENSION_DEPTH
+					|| com.shatteredpixel.shatteredpixeldungeon.Dungeon.branch != 0);
+	}
+
 	public static boolean canStart(Hero hero){
 		return Realm.isPeak(hero.lvl)
+				&& !wrongPlace(hero)
 				&& hero.exp >= hero.maxExp()
 				&& hero.buff(Injury.class) == null
 				&& hero.buff(Tribulation.class) == null;
@@ -161,7 +169,9 @@ public class Tribulation extends Buff {
 			if (hero.sprite != null){
 				hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Tribulation.class, "breakthrough"));
 			}
+			Qi.get(hero).refill();
 		}
+		if (ascension) XianxiaHooks.ascend(hero);
 	}
 
 	private void fail(Hero hero){
