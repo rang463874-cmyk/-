@@ -413,6 +413,8 @@ public abstract class UpperBoss extends UpperMob {
 		yell(Messages.get(this, "defeated"));
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(new SpiritPill().quantity(3), pos).sprite.drop();
 		Dungeon.level.drop(new ScrollOfUpgrade(), pos).sprite.drop();
+		Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 1), pos).sprite.drop();
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), pos).sprite.drop();
 		Dungeon.level.drop(Generator.random(Generator.Category.RING), pos).sprite.drop();
 		//its minions scatter with it
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {

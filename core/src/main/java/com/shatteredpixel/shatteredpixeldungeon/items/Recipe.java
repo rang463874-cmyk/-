@@ -219,6 +219,8 @@ public abstract class Recipe {
 		new MeatPie.Recipe()
 	};
 	
+	public static final Recipe[] XIANXIA_PILLS = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.recipes(); //Xianxia
+
 	public static ArrayList<Recipe> findRecipes(ArrayList<Item> ingredients){
 
 		ArrayList<Recipe> result = new ArrayList<>();
@@ -238,6 +240,12 @@ public abstract class Recipe {
 			
 		} else if (ingredients.size() == 2){
 			for (Recipe recipe : twoIngredientRecipes){
+				if (recipe.testIngredients(ingredients)){
+					result.add(recipe);
+				}
+			}
+			//Xianxia: elixirs (단약) refined from two spirit herbs
+			for (Recipe recipe : XIANXIA_PILLS){
 				if (recipe.testIngredients(ingredients)){
 					result.add(recipe);
 				}

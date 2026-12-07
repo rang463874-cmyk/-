@@ -169,7 +169,8 @@ public class XianxiaHooks {
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * DaoBook.hpMult(h));
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * DaoBook.hpMult(h))
+				+ com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Marrow.bonus(h);
 	}
 
 	public static boolean canMeditate(Hero h){
@@ -214,6 +215,20 @@ public class XianxiaHooks {
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
 			Dungeon.level.drop(new SpiritPill(), mob.pos).sprite.drop();
 		}
+		if (Dungeon.level == null || Dungeon.level.solid[mob.pos] || mob.EXP <= 0) return;
+		boolean upper = isUpper(Dungeon.depth);
+		//vanilla bosses (the upper realm's drop their own in UpperBoss.die): a precious pill and a better manual
+		if (mob.properties().contains(Char.Property.BOSS) && !(mob instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperBoss)){
+			if (XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), mob.pos).sprite.drop();
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 1), mob.pos).sprite.drop();
+			return;
+		}
+		if (XianxiaChallenges.pillsAllowed() && Random.Float() < (upper ? 0.04f : 0.025f)){
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill(), mob.pos).sprite.drop();
+		}
+		if (Random.Float() < (upper ? 0.02f : 0.012f)){
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0), mob.pos).sprite.drop();
+		}
 	}
 
 	//Food.execute
@@ -223,7 +238,11 @@ public class XianxiaHooks {
 
 	//RegularLevel.createItems: one pill on every regular floor, two in the upper realm
 	public static void onCreateItems(RegularLevel level){
-		if (hero() == null || !hero().heroClass.isXianxia() || !XianxiaChallenges.pillsAllowed()) return;
+		if (hero() == null || !hero().heroClass.isXianxia()) return;
+		//0.7: a manual or slip on half the floors (every upper floor)
+		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0));
+		if (!XianxiaChallenges.pillsAllowed()) return;
+		level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill());
 		level.addItemToSpawn(new SpiritPill());
 		if (isUpper(Dungeon.depth)) level.addItemToSpawn(new SpiritPill());
 	}
@@ -250,6 +269,11 @@ public class XianxiaHooks {
 		}
 		Origin.tick(h);
 		Samsara.tick(h);
+	}
+
+	//Hero.die: a revival pill (환혼단) in the pack
+	public static boolean tryRevive(Hero h){
+		return h.heroClass.isXianxia() && com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.RevivalPill.revive(h);
 	}
 
 	//Hero.damage: immortal qi hardens the body
@@ -321,6 +345,7 @@ public class XianxiaHooks {
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
+		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
 		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h);
 		return Math.round(d);
 	}

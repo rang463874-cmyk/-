@@ -2192,6 +2192,8 @@ public class Hero extends Char {
 		
 		curAction = null;
 
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.tryRevive(this)) { interrupt(); return; } //Xianxia: revival pill
+
 		Ankh ankh = null;
 
 		//look for ankhs in player inventory, prioritize ones which are blessed.

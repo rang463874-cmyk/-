@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 528; //Xianxia: row 33 holds the mod's items (was 512)
+	private static final int TX_HEIGHT = 544; //Xianxia: rows 33-34 hold the mod's items (was 512)
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -808,7 +808,13 @@ public class ItemSpriteSheet {
 	public static final int MANUAL_IMMORTAL = XIANXIA+3;
 	public static final int SPIRIT_PILL     = XIANXIA+4;
 	public static final int MANUAL_WANDERER = XIANXIA+5;
+	public static final int METHOD_MANUAL   = XIANXIA+6;  //+6..+9 by grade
+	public static final int SPELL_SLIP      = XIANXIA+10; //+10..+13 by grade
+	public static final int XIANXIA_PILLS   = xy(1, 34);  //Xianxia: the pills (단약), 12 slots
 	static{
+		for (int i = 0; i < 4; i++) assignItemRect(METHOD_MANUAL + i, 16, 16);
+		for (int i = 0; i < 4; i++) assignItemRect(SPELL_SLIP + i, 16, 16);
+		for (int i = 0; i < 12; i++) assignItemRect(XIANXIA_PILLS + i, 16, 16);
 		assignItemRect(MANUAL_ORTHODOX, 16, 16);
 		assignItemRect(MANUAL_DEMONIC, 16, 16);
 		assignItemRect(MANUAL_YAO, 16, 16);

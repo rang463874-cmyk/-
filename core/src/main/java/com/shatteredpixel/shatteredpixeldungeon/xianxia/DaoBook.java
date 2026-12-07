@@ -32,6 +32,9 @@ public class DaoBook extends Buff {
 	private boolean[] slotted = new boolean[Spell.values().length];
 	private int[] cool = new int[Spell.values().length];
 	private float regen = 0;
+	//0.7: methods and spells are learned from manuals (MethodManual, SpellSlip); the starting ones are known
+	private boolean[] knownM = new boolean[Gongfa.values().length];
+	private boolean[] knownS = new boolean[Spell.values().length];
 
 	public static DaoBook get(Hero h) {
 		DaoBook b = h.buff(DaoBook.class);
@@ -50,16 +53,43 @@ public class DaoBook extends Buff {
 			if (g.grade == 0 && g.cls != null && g.cls == h.heroClass) { first = g; break; }
 		}
 		b.main = first.ordinal();
+		b.knownM[first.ordinal()] = true;
 		b.slotted[Spell.QI_BOLT.ordinal()] = true;
+		b.knownS[Spell.QI_BOLT.ordinal()] = true;
 		SpiritRoot r = SpiritRoot.get(h);
 		if (r != null) {
 			for (Spell s : Spell.values()) {
 				if (s.grade == 0 && s.element != null && r.has(s.element) && s.form != Spell.Form.SELF) {
 					b.slotted[s.ordinal()] = true;
+					b.knownS[s.ordinal()] = true;
 					break;
 				}
 			}
 		}
+	}
+
+	// ---- what the hero has learned ----
+
+	public boolean knows(Gongfa g) {
+		return knownM[g.ordinal()];
+	}
+
+	public boolean knows(Spell s) {
+		return knownS[s.ordinal()];
+	}
+
+	/** returns false if it was already known */
+	public boolean learn(Gongfa g) {
+		if (knownM[g.ordinal()]) return false;
+		knownM[g.ordinal()] = true;
+		if (layer[g.ordinal()] < 1) layer[g.ordinal()] = 1;
+		return true;
+	}
+
+	public boolean learn(Spell s) {
+		if (knownS[s.ordinal()]) return false;
+		knownS[s.ordinal()] = true;
+		return true;
 	}
 
 	// ---- methods ----
@@ -136,7 +166,7 @@ public class DaoBook extends Buff {
 	public java.util.ArrayList<Spell> slottedSpells() {
 		java.util.ArrayList<Spell> list = new java.util.ArrayList<>();
 		Hero h = (Hero) target;
-		for (Spell s : Spell.values()) if (slotted[s.ordinal()] && s.learnable(h)) list.add(s);
+		for (Spell s : Spell.values()) if (slotted[s.ordinal()] && knownS[s.ordinal()] && s.learnable(h)) list.add(s);
 		return list;
 	}
 
@@ -314,6 +344,12 @@ public class DaoBook extends Buff {
 		bundle.put("s_names", sn);
 		bundle.put("s_cool", cool);
 		bundle.put("regen", regen);
+		java.util.ArrayList<String> km = new java.util.ArrayList<>();
+		for (Gongfa g : Gongfa.values()) if (knownM[g.ordinal()]) km.add(g.name());
+		bundle.put("known_methods", km.toArray(new String[0]));
+		java.util.ArrayList<String> ks = new java.util.ArrayList<>();
+		for (Spell sp : Spell.values()) if (knownS[sp.ordinal()]) ks.add(sp.name());
+		bundle.put("known_spells", ks.toArray(new String[0]));
 	}
 
 	@Override
@@ -348,5 +384,17 @@ public class DaoBook extends Buff {
 			try { cool[Spell.valueOf(sn[i]).ordinal()] = sc[i]; } catch (Exception ignored) { }
 		}
 		regen = bundle.getFloat("regen");
+		if (bundle.contains("known_methods")) {
+			for (String n : bundle.getStringArray("known_methods")) {
+				try { knownM[Gongfa.valueOf(n).ordinal()] = true; } catch (Exception ignored) { }
+			}
+			for (String n : bundle.getStringArray("known_spells")) {
+				try { knownS[Spell.valueOf(n).ordinal()] = true; } catch (Exception ignored) { }
+			}
+		} else {
+			//0.6 saves: everything was open; keep what the hero was using
+			if (main >= 0) knownM[main] = true;
+			for (int i = 0; i < slotted.length; i++) if (slotted[i]) knownS[i] = true;
+		}
 	}
 }

@@ -26,10 +26,11 @@ Use only genre-common elements; never characters or settings from specific novel
   choose; the owner will write prompts for upper-realm monster/boss art later.
 - Dec 7 2026 (0.5): add all rebirth content (new class, spirit roots, origins, challenges, a reborn-only floor);
   the six perks stay as they are for now, more perks come with new techniques/arts/pills.
+- Dec 7 2026 (0.7): methods and spells besides the starting ones are learned only from manual items; add elixirs (단약).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.6.0, `appVersionCode` 6),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.7.0, `appVersionCode` 7),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -122,6 +123,17 @@ Use only genre-common elements; never characters or settings from specific novel
     slotted spells, cooldowns, passives `meditationMult/qiMult/damageMult/hpMult/armor/accuracyMult/evasionMult/damageTakenMult/
     spellMult/onKill`; saved by name). `WndDao` (WndTabbed, two scrolling lists) from the manual's AC_DAO; slotted spells are cast
     from the manual's technique list. Keys `xianxia.gongfa.*`, `xianxia.spell.*` must be lowercase (Messages lowercases lookups).
+- 0.7 (Dec 7 2026), learning from items and elixirs (owner):
+  - `DaoBook.knownM/knownS` (`knows`, `learn`; saved `known_methods`/`known_spells`, 0.6 saves count main + slotted as known);
+    only the start method/spells are known, WndDao shows the rest as "not learned" (sorted usable, locked, unknown).
+  - `xianxia/items/MethodManual` (READ: learn, known -> +20 method exp) and `SpellSlip` (READ: learn + auto-slot, known -> spell art
+    +15); `xianxia/items/DaoLoot` (grade cap by depth, roll down 50%/35% upper, half biased to own roots/class, unknown first):
+    `onCreateItems` 50% per floor (every upper floor), `onEnemyDeath` 1.2%/2% upper, vanilla bosses and `UpperBoss.die` one grade up.
+  - `xianxia/items/Elixir` (12 nested pills, potency +4% per alchemy rank; `randomPill`/`precious`; buffs `Fury` (heroDamage),
+    `BreakAid` (Tribulation strike, spent on succeed/fail), `Marrow` (heroHT); `RevivalPill.revive` from `Hero.die` via
+    `XianxiaHooks.tryRevive`). 10 two-ingredient recipes in `Recipe.XIANXIA_PILLS` (checked in `findRecipes`); SpiritPill is
+    identified so it works as an ingredient. Icons: manuals +6..9 and slips +10..13 on row 32, pills on row 33
+    (`ItemSpriteSheet.XIANXIA_PILLS`, TX_HEIGHT 544). Pill descs are fetched without args: single `%`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -131,7 +131,8 @@ public class Tribulation extends Buff {
 	//false when the tribulation failed
 	private boolean strike(Hero hero){
 		int dmg = Math.max(1, Math.round(hero.HT * strikePercent() * Rebirth.tribulationMult()
-				* Origin.tribulationMult(hero) * XianxiaChallenges.tribulationMult()));
+				* Origin.tribulationMult(hero) * XianxiaChallenges.tribulationMult()
+				* (hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.class) != null ? com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.FACTOR : 1f)));
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		for (int c : marked){
 			PointF to = DungeonTilemap.tileCenterToWorld(c);
@@ -162,6 +163,7 @@ public class Tribulation extends Buff {
 
 	private void succeed(Hero hero){
 		detach();
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.spent(hero);
 		Realm from = Realm.of(hero.lvl);
 		XianxiaHooks.breakthrough(hero);
 		Realm to = Realm.of(hero.lvl);
@@ -177,6 +179,7 @@ public class Tribulation extends Buff {
 
 	private void fail(Hero hero){
 		detach();
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.spent(hero);
 		marked = null;
 		hero.exp = hero.maxExp() / 2;
 		Buff.affect(hero, Injury.class, Injury.DURATION);

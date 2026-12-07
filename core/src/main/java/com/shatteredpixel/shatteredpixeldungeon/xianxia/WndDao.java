@@ -125,6 +125,8 @@ public class WndDao extends WndTabbed {
 				header.text(Messages.get(WndDao.class, "header_spells", rootText, book.slottedCount(), DaoBook.slots(h)));
 			}
 			for (Row r : rows) r.refresh(h, book);
+			//usable first, then known but locked, then the ones still to find
+			rows.sort((x, y) -> Integer.compare(x.order(h, book), y.order(h, book)));
 			layout();
 		}
 
@@ -167,9 +169,16 @@ public class WndDao extends WndTabbed {
 				add(line);
 			}
 
+			int order(Hero h, DaoBook book) {
+				boolean known = method != null ? book.knows(method) : book.knows(spell);
+				if (!known) return 2;
+				return (method != null ? method.learnable(h) : spell.learnable(h)) ? 0 : 1;
+			}
+
 			void refresh(Hero h, DaoBook book) {
 				SpiritRoot.Element el = method != null ? method.element : spell.element;
-				boolean open = method != null ? method.learnable(h) : spell.learnable(h);
+				boolean known = method != null ? book.knows(method) : book.knows(spell);
+				boolean open = known && (method != null ? method.learnable(h) : spell.learnable(h));
 				name.text((method != null ? method.title() : spell.title()));
 				if (!open) name.hardlight(0x707070);
 				else if (el != null) name.hardlight(el.color());
@@ -183,7 +192,7 @@ public class WndDao extends WndTabbed {
 						info.text(Messages.get(WndDao.class, "row_method", grade, book.layer(method)));
 						info.resetColor();
 					} else {
-						info.text(Messages.get(WndDao.class, "row_locked", grade));
+						info.text(Messages.get(WndDao.class, known ? "row_locked" : "row_unknown", grade));
 						info.hardlight(0x707070);
 					}
 				} else {
@@ -194,7 +203,7 @@ public class WndDao extends WndTabbed {
 						info.text(Messages.get(WndDao.class, "row_spell", grade, Math.round(spell.efficiency(h) * 100)));
 						info.resetColor();
 					} else {
-						info.text(Messages.get(WndDao.class, "row_locked", grade));
+						info.text(Messages.get(WndDao.class, known ? "row_locked" : "row_unknown", grade));
 						info.hardlight(0x707070);
 					}
 				}
@@ -232,7 +241,7 @@ public class WndDao extends WndTabbed {
 						Math.round(Gongfa.gradeMult(method.grade) * 100), Math.round(Gongfa.layerMult(layer) * 100),
 						Math.round(method.rootMult(h) * 100)));
 				msg.append("\n\n").append(DaoBook.effectText(h, method, layer));
-				String lock = method.lockReason(h);
+				String lock = book.knows(method) ? method.lockReason(h) : Messages.get(WndDao.class, "need_manual");
 				final boolean canPick = lock == null && book.main() != method;
 				if (lock != null) msg.append("\n\n").append(lock);
 				else if (book.main() == method) msg.append("\n\n").append(Messages.get(WndDao.class, "m_is_main"));
@@ -253,7 +262,7 @@ public class WndDao extends WndTabbed {
 
 			private void showSpell(final Hero h, final DaoBook book) {
 				StringBuilder msg = new StringBuilder(spell.desc(h));
-				String lock = spell.lockReason(h);
+				String lock = book.knows(spell) ? spell.lockReason(h) : Messages.get(WndDao.class, "need_slip");
 				final boolean slotted = book.slotted(spell);
 				if (lock != null) msg.append("\n\n").append(lock);
 				String[] opts = lock != null && !slotted ? new String[0]
