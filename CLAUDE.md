@@ -18,10 +18,13 @@ Use only genre-common elements; never characters or settings from specific novel
 - Dec 7 2026 (later): true immortal = 91..150 confirmed; levels come mostly from cultivation (meditating) and spirit
   pills, less from kills; new floors after the ascension; class resources spirit qi / demonic qi / yao power merge into
   immortal qi after the ascension (stronger techniques); armor abilities removed; the owner will rework all five bosses.
+- Dec 7 2026 (0.3): app label 선도 픽셀 던전; per-level growth tuned later; upper-realm monsters = orthodox cultivators,
+  demonic cultivators and yao beasts, with bosses in the same spirit; consult the Korean xianxia setting summaries on
+  Namuwiki (namu.wiki refuses automated fetches behind a Cloudflare challenge, so ask the owner to paste the parts).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name 'Xianxia Dungeon', mod version in `build.gradle` (`appVersionName` 0.2.0, `appVersionCode` 2),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.3.0, `appVersionCode` 3),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -52,14 +55,29 @@ Use only genre-common elements; never characters or settings from specific novel
   - Levels: `XianxiaHooks.killExp` (x0.4, demonic x2, 0 past 2x maxLvl) in Mob.destroy; meditation in Hero rest
     (`onRest`, `meditationTurns` 120 + 20 x realm per level; Regeneration keeps resting at full HP via `keepsResting`);
     `xianxia/items/SpiritPill` (half a level, yao x1.5; 1 per floor via `onCreateItems`, 2% kill drop, doubled upstairs).
-  - Upper realm 27..46 (`UpperRealmLevel` = CityLevel + `CelestialMight` champion buff on every created mob; built from
+  - Upper realm 27..46 (`UpperRealmLevel` = CityLevel; 0.2 put a `CelestialMight` champion buff on halls mobs, see 0.3; built from
     `Dungeon.newLevel` default -> `XianxiaHooks.newLevel`). The ascension tribulation only starts on depth 26 branch 0 and
     calls `XianxiaHooks.ascend` (descend to 27). No way back from 27, 46's exit is sealed (`transitionAllowed`).
     Depth-indexed vanilla tables read `XianxiaHooks.genDepth(depth)` (21 + (d-27)%4) in the room chance tables,
     TrapsRoom, WeakFloorRoom, SecretRoom, MobSpawner, LaboratoryRoom, SpectralWallParticle; SkeletonKey arrays are
     `KEY_FLOORS` 64 long (padded on load); Imp quest only below 20.
   - Item art: items.png row 32 (`ItemSpriteSheet.XIANXIA`, TX_HEIGHT 528) by `tools/xianxiaart/make_item_icons.py`.
-  - Known gap: per-level stats are vanilla; app label still 'Xianxia Dungeon'.
+  - Known gap: per-level stats are vanilla.
+- 0.3 (Dec 7 2026), `xianxia/mobs/`:
+  - `UpperMob` (base: `tier` 1..20 from depth, stats 90+10t HP, 30+t def, 45+2t acc, (14+t)..(28+2t) dmg scaled by
+    per-kind factors, maxLvl 200; `castBolt` = MagicMissile bolt without a sprite zap, then `onBoltHit`; `noRewards`
+    for summons). Placeholder looks: `UpperSprites` = vanilla sprites tinted/scaled via `UpperSprites.Tinted` (link +
+    resetColor); never call zap() on them (WarlockSprite casts its char there).
+  - Orthodox: SwordCultivator, TalismanCultivator, FormationMaster; demonic: BloodCultivator, CorpseRefiner (+ Jiangshi
+    minions, `master` id), SoulDevourer (`Qi.drain`); yao: BloodWolf (packmates in `UpperMobs.decorate`), NineTailFox,
+    ThunderHawk. Casters step back when adjacent (half the time).
+  - `UpperBoss` (port of Seven Sins' RegionElite telegraphs: prepare/release, waves, shapes; PASSIVE guard until the
+    hero is seen within 7 or it is hurt; boss bar; enraged under 50% = faster cooldowns + `onEnraged`; softcap past HT/12;
+    drops 3 spirit pills, upgrade scroll, a ring; minions (`BossMinion` buff, Jiangshi) die with it). FloodDragonKing 31,
+    BloodSeaPatriarch 36, SwordImmortal 41 (`UpperMobs.bossFor`), placed 2..6 tiles from the exit; the exit is sealed
+    while one lives (`UpperMobs.bossAlive` in `XianxiaHooks.transitionAllowed`).
+  - `UpperMobs.rotation`: bands 27-31 yao, 32-36 demonic, 37-41 orthodox, 42-46 mixed; `UpperRealmLevel.createMob`
+    uses it (no more CelestialMight on new mobs; the class stays for 0.2 saves). All in the bestiary (REGIONAL/BOSSES).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

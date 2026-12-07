@@ -223,12 +223,27 @@ public enum Bestiary {
 				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class,
 				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class,
 				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class);
+		//Xianxia: the upper realm's monsters and bosses
+		REGIONAL.addEntities(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.BloodWolf.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.ThunderHawk.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.NineTailFox.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.BloodCultivator.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.CorpseRefiner.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.Jiangshi.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.SoulDevourer.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.SwordCultivator.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.TalismanCultivator.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FormationMaster.class);
 
 		BOSSES.addEntities(Goo.class,
 				Tengu.class,
 				Pylon.class, DM300.class,
 				DwarfKing.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
+		//Xianxia: the upper realm's bosses
+		BOSSES.addEntities(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FloodDragonKing.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.BloodSeaPatriarch.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.SwordImmortal.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
 

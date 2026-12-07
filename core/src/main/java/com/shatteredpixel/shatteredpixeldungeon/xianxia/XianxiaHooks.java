@@ -97,6 +97,12 @@ public class XianxiaHooks {
 			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "sealed_beyond"));
 			return false;
 		}
+		//an upper realm boss seals the way up while it lives
+		if (isUpper(Dungeon.depth) && t.type == LevelTransition.Type.REGULAR_EXIT
+				&& com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperMobs.bossAlive(Dungeon.level)){
+			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "boss_seal"));
+			return false;
+		}
 		if (Dungeon.depth < 26 || isUpper(Dungeon.depth)) return true;
 		return t.type == LevelTransition.Type.REGULAR_ENTRANCE;
 	}

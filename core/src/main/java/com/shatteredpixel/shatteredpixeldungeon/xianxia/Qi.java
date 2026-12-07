@@ -82,6 +82,14 @@ public class Qi extends Buff {
 		return true;
 	}
 
+	//taken by force (soul-devouring enemies); returns how much was taken
+	public float drain(float amount){
+		float took = Math.min(qi, amount);
+		qi -= took;
+		BuffIndicator.refreshHero();
+		return took;
+	}
+
 	public void refill(){
 		qi = max();
 	}
