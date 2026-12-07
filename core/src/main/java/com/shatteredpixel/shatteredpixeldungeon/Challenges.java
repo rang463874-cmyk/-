@@ -37,8 +37,15 @@ public class Challenges {
 	public static final int CHAMPION_ENEMIES	= 128;
 	public static final int STRONGER_BOSSES 	= 256;
 
-	public static final int MAX_VALUE           = 511;
-	public static final int MAX_CHALS           = 9;
+	//Xianxia: cultivation challenges, shown once unlocked by rebirth (xianxia/XianxiaChallenges)
+	public static final int HEAVEN_WRATH        = 512;
+	public static final int DRY_MERIDIANS       = 1024;
+	public static final int NO_PILLS            = 2048;
+	public static final int MORTAL_DUST         = 4096;
+	public static final int UPPER_MIGHT         = 8192;
+
+	public static final int MAX_VALUE           = 16383; //Xianxia: was 511
+	public static final int MAX_CHALS           = 9; //Xianxia: the randomizer only rolls the vanilla nine
 
 	public static final String[] NAME_IDS = {
 			"champion_enemies",
@@ -49,12 +56,20 @@ public class Challenges {
 			"no_herbalism",
 			"swarm_intelligence",
 			"darkness",
-			"no_scrolls"
+			"no_scrolls",
+			"heaven_wrath", "dry_meridians", "no_pills", "mortal_dust", "upper_might" //Xianxia
 	};
 
 	public static final int[] MASKS = {
-			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS
+			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS,
+			HEAVEN_WRATH, DRY_MERIDIANS, NO_PILLS, MORTAL_DUST, UPPER_MIGHT //Xianxia
 	};
+
+	//Xianxia: the cultivation challenges stay hidden until rebirth unlocks them
+	public static boolean shown(int mask){
+		return mask < HEAVEN_WRATH || com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.unlocked(
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.Content.CHALLENGES);
+	}
 
 	public static int activeChallenges(){
 		return activeChallenges(Dungeon.challenges);

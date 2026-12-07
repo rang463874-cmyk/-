@@ -55,7 +55,7 @@ public class XianxiaHooks {
 
 	public static void train(Art a, float mult){
 		Hero h = hero();
-		if (h != null && h.isAlive()) book(h).train(a, mult * Rebirth.artsMult());
+		if (h != null && h.isAlive()) book(h).train(a, mult * Rebirth.artsMult() * Origin.artsMult(h));
 	}
 
 	public static void train(Art a){
@@ -147,6 +147,7 @@ public class XianxiaHooks {
 		if (baseExp <= 0 || h.lvl > maxLvl * 2) return 0;
 		float e = baseExp * KILL_EXP;
 		if (h.heroClass == HeroClass.DEMONIC) e *= 2f; //the demonic path cultivates through slaughter
+		e *= Origin.killExpMult(h);
 		return Math.max(1, Math.round(e));
 	}
 
@@ -162,12 +163,13 @@ public class XianxiaHooks {
 			case DEMONIC:  f = 0.6f; break;
 			default:       f = 1f; break;
 		}
-		return f * Rebirth.meditationMult();
+		return f * Rebirth.meditationMult() * SpiritRoot.cultivationMult(h) * Origin.meditationMult(h)
+				* XianxiaChallenges.meditationMult();
 	}
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult());
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h));
 	}
 
 	public static boolean canMeditate(Hero h){
@@ -207,7 +209,7 @@ public class XianxiaHooks {
 		if (h == null || !h.heroClass.isXianxia()) return;
 		Qi.get(h).onKill();
 		float pill = isUpper(Dungeon.depth) ? 0.04f : 0.02f;
-		if (Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
+		if (XianxiaChallenges.pillsAllowed() && Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
 			Dungeon.level.drop(new SpiritPill(), mob.pos).sprite.drop();
 		}
 	}
@@ -219,7 +221,7 @@ public class XianxiaHooks {
 
 	//RegularLevel.createItems: one pill on every regular floor, two in the upper realm
 	public static void onCreateItems(RegularLevel level){
-		if (hero() == null || !hero().heroClass.isXianxia()) return;
+		if (hero() == null || !hero().heroClass.isXianxia() || !XianxiaChallenges.pillsAllowed()) return;
 		level.addItemToSpawn(new SpiritPill());
 		if (isUpper(Dungeon.depth)) level.addItemToSpawn(new SpiritPill());
 	}
@@ -232,6 +234,14 @@ public class XianxiaHooks {
 		manual.collect();
 		com.shatteredpixel.shatteredpixeldungeon.Dungeon.quickslot.setSlot(1, manual);
 		Rebirth.onInitHero(h);
+		Origin.onInitHero(h);
+	}
+
+	//Hero.act, every turn
+	public static void tick(Hero h){
+		if (!h.heroClass.isXianxia()) return;
+		Origin.tick(h);
+		Samsara.tick(h);
 	}
 
 	//Hero.damage: immortal qi hardens the body
@@ -301,6 +311,7 @@ public class XianxiaHooks {
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h);
 		return Math.round(d);
 	}
 
@@ -339,6 +350,7 @@ public class XianxiaHooks {
 		int dr = p <= 0 ? 0 : Random.IntRange(0, Math.round(p));
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null) dr += form.armor();
+		dr += SpiritRoot.armor(h) + Origin.armor(h);
 		return dr;
 	}
 

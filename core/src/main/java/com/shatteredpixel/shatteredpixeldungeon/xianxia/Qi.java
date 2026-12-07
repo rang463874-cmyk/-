@@ -23,6 +23,7 @@ public class Qi extends Buff {
 		SPIRIT  (0x66CCFF),
 		DEMONIC (0xCC2233),
 		YAO     (0x66CC44),
+		WANDERER(0xC8A878),
 		IMMORTAL(0xFFE680);
 
 		public final int color;
@@ -56,6 +57,7 @@ public class Qi extends Buff {
 		if (immortal(hero)) return Kind.IMMORTAL;
 		if (hero.heroClass == HeroClass.DEMONIC) return Kind.DEMONIC;
 		if (hero.heroClass == HeroClass.YAO) return Kind.YAO;
+		if (hero.heroClass == HeroClass.WANDERER) return Kind.WANDERER;
 		return Kind.SPIRIT;
 	}
 
@@ -63,7 +65,7 @@ public class Qi extends Buff {
 		Hero hero = (Hero) target;
 		int m = 20 + 8 * Realm.of(hero.lvl).ordinal();
 		if (kind() == Kind.IMMORTAL) m = Math.round(m * 1.5f);
-		m = Math.round(m * Rebirth.qiMult());
+		m = Math.round(m * Rebirth.qiMult() * SpiritRoot.qiMult(hero) * Origin.qiMult(hero) * XianxiaChallenges.qiMult());
 		return m;
 	}
 
@@ -102,6 +104,7 @@ public class Qi extends Buff {
 		float rate = 0;
 		if (k == Kind.SPIRIT) rate = 0.25f;
 		else if (k == Kind.IMMORTAL) rate = 0.34f;
+		else if (k == Kind.WANDERER) rate = 0.15f;
 		if (rate > 0 && qi < max()){
 			passive += rate;
 			if (passive >= 1){
@@ -117,14 +120,14 @@ public class Qi extends Buff {
 	public void onRest(){
 		Kind k = kind();
 		if (k == Kind.SPIRIT || k == Kind.IMMORTAL) gain(1);
-		else if (k == Kind.YAO) gain(0.5f);
+		else if (k == Kind.YAO || k == Kind.WANDERER) gain(0.5f);
 	}
 
 	public void onHit(){
 		Kind k = kind();
 		if (k == Kind.YAO) gain(1);
 		else if (k == Kind.DEMONIC) gain(0.5f);
-		else if (k == Kind.IMMORTAL) gain(0.5f);
+		else if (k == Kind.IMMORTAL || k == Kind.WANDERER) gain(0.5f);
 	}
 
 	public void onStruck(int damage){
@@ -137,14 +140,14 @@ public class Qi extends Buff {
 		Kind k = kind();
 		if (k == Kind.DEMONIC) gain(4);
 		else if (k == Kind.YAO) gain(3);
-		else if (k == Kind.IMMORTAL) gain(2);
+		else if (k == Kind.IMMORTAL || k == Kind.WANDERER) gain(2);
 		else gain(1);
 	}
 
 	public void onFood(){
 		Kind k = kind();
 		if (k == Kind.YAO) gain(15);
-		else if (k == Kind.IMMORTAL) gain(5);
+		else if (k == Kind.IMMORTAL || k == Kind.WANDERER) gain(5);
 	}
 
 	@Override

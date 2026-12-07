@@ -95,14 +95,16 @@ public enum HeroClass {
 	//from realms (xianxia/Realm) and arts (xianxia/Art). The six vanilla classes stay in the code but are hidden.
 	ORTHODOX(),
 	DEMONIC(),
-	YAO();
+	YAO(),
+	//Xianxia: the wanderer (산수), unlocked by the first rebirth (xianxia/Rebirth.Content.WANDERER)
+	WANDERER();
 
 	public boolean isXianxia(){
 		return ordinal() >= ORTHODOX.ordinal();
 	}
 
 	public static HeroClass[] selectable(){
-		return new HeroClass[]{ ORTHODOX, DEMONIC, YAO };
+		return new HeroClass[]{ ORTHODOX, DEMONIC, YAO, WANDERER };
 	}
 
 	private HeroSubClass[] subClasses;
@@ -165,6 +167,10 @@ public enum HeroClass {
 
 			case YAO:
 				initYao( hero );
+				break;
+
+			case WANDERER:
+				initWanderer( hero );
 				break;
 		}
 
@@ -319,6 +325,17 @@ public enum HeroClass {
 		new ScrollOfMagicMapping().identify();
 	}
 
+	//Xianxia: the wanderer belongs to no sect: a spear, a sling of stones and a bit of everything
+	private static void initWanderer( Hero hero ) {
+		(hero.belongings.weapon = new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Spear()).identify();
+		ThrowingStone stones = new ThrowingStone();
+		stones.quantity(stones.quantity() + 2).identify().collect();
+		Dungeon.quickslot.setSlot(0, stones);
+
+		new com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing().identify();
+		new ScrollOfMagicMapping().identify();
+	}
+
 	public String title() {
 		return Messages.get(HeroClass.class, name());
 	}
@@ -380,6 +397,8 @@ public enum HeroClass {
 				return Assets.Sprites.ROGUE;
 			case YAO:
 				return Assets.Sprites.HUNTRESS;
+			case WANDERER:
+				return Assets.Sprites.WARRIOR;
 		}
 	}
 
@@ -404,6 +423,8 @@ public enum HeroClass {
 				return Assets.Splashes.ROGUE;
 			case YAO:
 				return Assets.Splashes.HUNTRESS;
+			case WANDERER:
+				return Assets.Splashes.WARRIOR;
 		}
 	}
 	
@@ -428,6 +449,8 @@ public enum HeroClass {
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_CLERIC);
 			case ORTHODOX: case DEMONIC: case YAO:
 				return true;
+			case WANDERER:
+				return com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.unlocked(com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.Content.WANDERER);
 		}
 	}
 	

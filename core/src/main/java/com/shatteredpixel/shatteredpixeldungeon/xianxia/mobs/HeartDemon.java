@@ -48,13 +48,13 @@ public class HeartDemon extends UpperBoss {
 			BLOOD_BURST = 3, SHADOW_STEP = 4, BLOOD_SEA = 5,                 //demonic
 			ROAR = 6, BEAST = 7, RUSH = 8;                                   //yao
 
-	private HeroClass[] forms = null;
+	protected HeroClass[] forms = null;
 	private int phase = 0; //0 = first form, 1 = second, 2 = merged
 	private int beastTurns = 0;
 
 	@Override public Faction faction() { return Faction.DEMONIC; }
 
-	private void ensureForms() {
+	protected void ensureForms() {
 		if (forms != null) return;
 		HeroClass own = Dungeon.hero != null ? Dungeon.hero.heroClass : HeroClass.ORTHODOX;
 		ArrayList<HeroClass> others = new ArrayList<>();

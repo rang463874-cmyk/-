@@ -372,6 +372,8 @@ public class Dungeon {
 				default:
 					level = new DeadEndLevel();
 			}
+		} else if (branch == com.shatteredpixel.shatteredpixeldungeon.xianxia.Samsara.BRANCH) {
+			level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.SamsaraLevel(); //Xianxia: the samsara realm
 		} else {
 			level = new DeadEndLevel();
 		}

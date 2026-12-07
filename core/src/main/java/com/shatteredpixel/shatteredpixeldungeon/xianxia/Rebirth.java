@@ -50,6 +50,33 @@ public class Rebirth {
 		}
 	}
 
+	/** what rebirths unlock, and after how many (debug builds unlock everything, for testing) */
+	public enum Content {
+		WANDERER(1),     //the wanderer class (산수)
+		SPIRIT_ROOT(1),  //a random spirit root every run
+		ORIGIN(2),       //choosing an origin at the start of a run
+		SAMSARA(3),      //the samsara realm, a side floor in every region
+		CHALLENGES(4);   //the cultivation challenges
+
+		public final int rebirths;
+
+		Content(int rebirths) {
+			this.rebirths = rebirths;
+		}
+
+		public boolean unlocked() {
+			return com.watabou.utils.DeviceCompat.isDebug() || count() >= rebirths;
+		}
+
+		public String title() {
+			return Messages.get(Rebirth.class, "content_" + name().toLowerCase());
+		}
+	}
+
+	public static boolean unlocked(Content c) {
+		return c.unlocked();
+	}
+
 	private static final String KEY_COUNT = "xianxia_rebirths";
 	private static final String KEY_PERK = "xianxia_perk_";
 
@@ -71,7 +98,8 @@ public class Rebirth {
 
 	public static void onInitHero(Hero h) {
 		int pills = 2 * level(Perk.TREASURE);
-		if (pills > 0) new SpiritPill().quantity(pills).collect();
+		if (pills > 0 && XianxiaChallenges.pillsAllowed()) new SpiritPill().quantity(pills).collect();
+		if (unlocked(Content.SPIRIT_ROOT)) SpiritRoot.roll(h);
 	}
 
 	// ---- the rebirth itself ----
@@ -80,7 +108,7 @@ public class Rebirth {
 	public static void offer() {
 		Game.runOnRenderThread(() -> GameScene.show(new WndOptions(Icons.get(Icons.TALENT),
 				Messages.get(Rebirth.class, "title"),
-				Messages.get(Rebirth.class, "prompt", count()),
+				Messages.get(Rebirth.class, "prompt", count()) + "\n" + unlockList(),
 				Messages.get(Rebirth.class, "yes"), Messages.get(Rebirth.class, "no")) {
 			@Override
 			protected void onSelect(int index) {
@@ -128,6 +156,9 @@ public class Rebirth {
 	private static void reincarnate(Perk perk) {
 		if (perk != null) SPDSettings.put(KEY_PERK + perk.name(), Math.min(Perk.MAX, perk.level() + 1));
 		SPDSettings.put(KEY_COUNT, count() + 1);
+		for (Content c : Content.values()) {
+			if (c.rebirths == count()) com.shatteredpixel.shatteredpixeldungeon.utils.GLog.p(Messages.get(Rebirth.class, "unlocked", c.title()));
+		}
 		Dungeon.win(Amulet.class);
 		Dungeon.deleteGame(GamesInProgress.curSlot, true);
 		Badges.saveGlobal();
@@ -135,6 +166,16 @@ public class Rebirth {
 	}
 
 	/** for the hero window: rebirths and perks so far, or null before the first */
+	/** the unlock list for the rebirth prompt */
+	public static String unlockList() {
+		StringBuilder sb = new StringBuilder();
+		for (Content c : Content.values()) {
+			sb.append("\n").append(Messages.get(Rebirth.class, count() >= c.rebirths ? "content_done" : "content_todo",
+					c.title(), c.rebirths));
+		}
+		return sb.toString();
+	}
+
 	public static String summary() {
 		if (count() == 0) return null;
 		StringBuilder sb = new StringBuilder(Messages.get(Rebirth.class, "summary", count()));

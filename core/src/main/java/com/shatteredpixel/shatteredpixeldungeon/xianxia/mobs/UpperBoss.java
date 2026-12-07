@@ -56,7 +56,7 @@ public abstract class UpperBoss extends UpperMob {
 	@Override
 	protected void applyStats(boolean setHP) {
 		if (setHP) {
-			HT = Math.round((600 + 100 * tier) * hpFactor());
+			HT = Math.round((600 + 100 * tier) * hpFactor() * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.upperMight());
 			HP = HT;
 		}
 		defenseSkill = Math.round((32 + tier) * defFactor());
@@ -411,7 +411,7 @@ public abstract class UpperBoss extends UpperMob {
 	public void die(Object cause) {
 		super.die(cause);
 		yell(Messages.get(this, "defeated"));
-		Dungeon.level.drop(new SpiritPill().quantity(3), pos).sprite.drop();
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(new SpiritPill().quantity(3), pos).sprite.drop();
 		Dungeon.level.drop(new ScrollOfUpgrade(), pos).sprite.drop();
 		Dungeon.level.drop(Generator.random(Generator.Category.RING), pos).sprite.drop();
 		//its minions scatter with it

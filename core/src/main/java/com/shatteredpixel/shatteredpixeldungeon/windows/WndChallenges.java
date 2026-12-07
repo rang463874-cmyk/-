@@ -43,6 +43,7 @@ public class WndChallenges extends Window {
 
 	private boolean editable;
 	private ArrayList<CheckBox> boxes;
+	private ArrayList<Integer> boxMasks = new ArrayList<>(); //Xianxia: some challenges are hidden
 
 	public WndChallenges( int checked, boolean editable ) {
 
@@ -65,12 +66,14 @@ public class WndChallenges extends Window {
 		for (int i=0; i < Challenges.NAME_IDS.length; i++) {
 
 			final String challenge = Challenges.NAME_IDS[i];
+			if (!Challenges.shown(Challenges.MASKS[i]) && (checked & Challenges.MASKS[i]) == 0) continue; //Xianxia
+			boxMasks.add(Challenges.MASKS[i]);
 			
 			CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, challenge)) );
 			cb.checked( (checked & Challenges.MASKS[i]) != 0 );
 			cb.active = editable;
 
-			if (i > 0) {
+			if (boxes.size() > 0) { //Xianxia: was i > 0
 				pos += GAP;
 			}
 			cb.setRect( 0, pos, WIDTH-16, BTN_HEIGHT );
@@ -103,7 +106,7 @@ public class WndChallenges extends Window {
 			int value = 0;
 			for (int i=0; i < boxes.size(); i++) {
 				if (boxes.get( i ).checked()) {
-					value |= Challenges.MASKS[i];
+					value |= boxMasks.get(i); //Xianxia: was Challenges.MASKS[i]
 				}
 			}
 			SPDSettings.challenges( value );

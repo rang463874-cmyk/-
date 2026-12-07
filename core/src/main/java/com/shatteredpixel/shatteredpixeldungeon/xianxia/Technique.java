@@ -62,6 +62,8 @@ public enum Technique {
 		ArrayList<Technique> list = new ArrayList<>();
 		for (Technique t : values()){
 			if (t.cls == hero.heroClass) list.add(t);
+			//the wanderer picked up one art from each way
+			else if (hero.heroClass == HeroClass.WANDERER && (t == SWORD_QI || t == SHADOW_STEP || t == BEAST_ROAR)) list.add(t);
 		}
 		if (Qi.immortal(hero)) list.add(HEAVENLY_THUNDER);
 		return list;
@@ -85,7 +87,7 @@ public enum Technique {
 	}
 
 	public static float power(Hero hero){
-		return Qi.immortal(hero) ? 1.5f : 1f;
+		return (Qi.immortal(hero) ? 1.5f : 1f) * SpiritRoot.techniqueMult(hero) * Origin.techniqueMult(hero);
 	}
 
 	private static int shield(Hero hero){

@@ -1,0 +1,126 @@
+/*
+ * Xianxia Dungeon, a mod of Shattered Pixel Dungeon (GPLv3).
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.xianxia;
+
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
+
+/**
+ * Xianxia: 영근 (spirit roots), unlocked by rebirth (Rebirth.Content.SPIRIT_ROOT). Rolled once at the start of a
+ * run: one to three of the five elements. Fewer roots are purer: a single heavenly root counts double and speeds
+ * meditation the most, three roots count once. Each element gives one passive, scaled by that purity.
+ */
+public class SpiritRoot extends Buff {
+
+	public enum Element { METAL, WOOD, WATER, FIRE, EARTH;
+		public String title() { return Messages.get(SpiritRoot.class, "el_" + name().toLowerCase()); }
+	}
+
+	{
+		type = buffType.NEUTRAL;
+		revivePersists = true;
+	}
+
+	private boolean[] has = new boolean[5];
+
+	public static void roll(Hero h) {
+		SpiritRoot r = Buff.affect(h, SpiritRoot.class);
+		int roll = Random.Int(100);
+		int n = roll < 15 ? 1 : roll < 50 ? 2 : 3;
+		java.util.ArrayList<Element> pool = new java.util.ArrayList<>(java.util.Arrays.asList(Element.values()));
+		java.util.Arrays.fill(r.has, false);
+		for (int i = 0; i < n; i++) r.has[pool.remove(Random.Int(pool.size())).ordinal()] = true;
+	}
+
+	public int count() {
+		int n = 0;
+		for (boolean b : has) if (b) n++;
+		return n;
+	}
+
+	public boolean has(Element e) {
+		return has[e.ordinal()];
+	}
+
+	/** purity: a single root 2, two roots 1.4, three 1 */
+	public float purity() {
+		switch (count()) {
+			case 1: return 2f;
+			case 2: return 1.4f;
+			default: return 1f;
+		}
+	}
+
+	/** how strongly the hero holds this element (0 = not at all) */
+	public static float of(Char ch, Element e) {
+		SpiritRoot r = ch == null ? null : ch.buff(SpiritRoot.class);
+		return r != null && r.has(e) ? r.purity() : 0f;
+	}
+
+	public static float cultivationMult(Char ch) {
+		SpiritRoot r = ch == null ? null : ch.buff(SpiritRoot.class);
+		if (r == null) return 1f;
+		switch (r.count()) {
+			case 1: return 1.4f;
+			case 2: return 1.2f;
+			default: return 1f;
+		}
+	}
+
+	public static float damageMult(Char ch) { return 1f + 0.06f * of(ch, Element.METAL); }
+	public static float hpMult(Char ch) { return 1f + 0.05f * of(ch, Element.WOOD); }
+	public static float qiMult(Char ch) { return 1f + 0.10f * of(ch, Element.WATER); }
+	public static float techniqueMult(Char ch) { return 1f + 0.08f * of(ch, Element.FIRE); }
+	public static int armor(Char ch) {
+		int max = Math.round(2 * of(ch, Element.EARTH));
+		return max <= 0 ? 0 : Random.IntRange(0, max);
+	}
+
+	public String rootName() {
+		return Messages.get(this, "grade_" + count());
+	}
+
+	/** for the manual's description */
+	public String summary() {
+		StringBuilder els = new StringBuilder();
+		for (Element e : Element.values()) {
+			if (!has(e)) continue;
+			if (els.length() > 0) els.append(", ");
+			els.append(e.title());
+		}
+		StringBuilder sb = new StringBuilder(Messages.get(this, "summary", rootName(), els.toString()));
+		int pct = Math.round((cultivationMult(target) - 1f) * 100);
+		if (pct > 0) sb.append("\n").append(Messages.get(this, "line_cultivation", pct));
+		float p = purity();
+		for (Element e : Element.values()) {
+			if (!has(e)) continue;
+			switch (e) {
+				case METAL: sb.append("\n").append(Messages.get(this, "line_metal", Math.round(6 * p))); break;
+				case WOOD: sb.append("\n").append(Messages.get(this, "line_wood", Math.round(5 * p))); break;
+				case WATER: sb.append("\n").append(Messages.get(this, "line_water", Math.round(10 * p))); break;
+				case FIRE: sb.append("\n").append(Messages.get(this, "line_fire", Math.round(8 * p))); break;
+				case EARTH: sb.append("\n").append(Messages.get(this, "line_earth", Math.round(2 * p))); break;
+			}
+		}
+		return sb.toString();
+	}
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put("roots", has);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		boolean[] b = bundle.getBooleanArray("roots");
+		if (b != null && b.length == 5) has = b;
+	}
+}

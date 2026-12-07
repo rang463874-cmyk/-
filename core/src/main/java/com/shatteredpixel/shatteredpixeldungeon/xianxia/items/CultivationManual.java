@@ -94,6 +94,7 @@ public class CultivationManual extends Item {
 		if (Qi.immortal(hero)) return "IMMORTAL";
 		if (hero.heroClass == HeroClass.DEMONIC) return "DEMONIC";
 		if (hero.heroClass == HeroClass.YAO) return "YAO";
+		if (hero.heroClass == HeroClass.WANDERER) return "WANDERER";
 		return "ORTHODOX";
 	}
 
@@ -103,6 +104,7 @@ public class CultivationManual extends Item {
 			case "IMMORTAL": return ItemSpriteSheet.MANUAL_IMMORTAL;
 			case "DEMONIC":  return ItemSpriteSheet.MANUAL_DEMONIC;
 			case "YAO":      return ItemSpriteSheet.MANUAL_YAO;
+			case "WANDERER": return ItemSpriteSheet.MANUAL_WANDERER;
 			default:         return ItemSpriteSheet.MANUAL_ORTHODOX;
 		}
 	}
@@ -123,6 +125,12 @@ public class CultivationManual extends Item {
 			}
 			String rebirth = com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.summary();
 			if (rebirth != null) sb.append("\n\n").append(rebirth);
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.SpiritRoot root = hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.SpiritRoot.class);
+			if (root != null) sb.append("\n\n").append(root.summary());
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Origin origin = hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.Origin.class);
+			if (origin != null && origin.chosen) sb.append("\n\n").append(origin.summary());
+			String chal = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.summary();
+			if (chal != null) sb.append("\n\n").append(chal);
 		}
 		return sb.toString();
 	}

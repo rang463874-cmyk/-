@@ -35,6 +35,7 @@ icons = [
     manual((70, 130, 60, 255), (150, 100, 50, 255)),     # +2 yao manual
     manual((240, 230, 200, 255), (250, 210, 80, 255)),   # +3 immortal manual (after ascension)
     pill((230, 150, 40, 255), (255, 240, 170, 255)),     # +4 qi gathering pill
+    manual((120, 100, 80, 255), (60, 50, 40, 255)),      # +5 wanderer manual (산수)
 ]
 
 im = Image.open(PNG).convert('RGBA')

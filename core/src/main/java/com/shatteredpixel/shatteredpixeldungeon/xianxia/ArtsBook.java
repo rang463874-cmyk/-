@@ -79,7 +79,7 @@ public class ArtsBook extends Buff {
 		}
 		if (exp[i] >= Art.MAX_EXP) return;
 		float gain = a.expPerUse * mult / (1f + 0.35f*rank[i]);
-		if (a.favoredBy(((Hero)target).heroClass)) gain *= 1.5f;
+		gain *= a.growthMult(((Hero)target).heroClass);
 		exp[i] = Math.min(Art.MAX_EXP, exp[i] + gain);
 		if (exp[i] >= Art.MAX_EXP){
 			if (rank[i] < Math.min(rankCap(), Art.MAX_RANK)){

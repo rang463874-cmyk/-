@@ -60,9 +60,17 @@ public enum Art {
 				return this == BLOOD || this == HIDDEN_WEAPON || this == SPELL || this == TALISMAN;
 			case YAO:
 				return this == FIST || this == MOVEMENT || this == BEAST || this == GUARD;
+			//the wanderer has no class arts; every art grows 20% faster instead (growthMult)
 			default:
 				return false;
 		}
+	}
+
+	//experience multiplier for this class: class arts x1.5, the wanderer x1.2 on everything
+	public float growthMult(HeroClass cls){
+		if (favoredBy(cls)) return 1.5f;
+		if (cls == HeroClass.WANDERER) return 1.2f;
+		return 1f;
 	}
 
 	public String title(){

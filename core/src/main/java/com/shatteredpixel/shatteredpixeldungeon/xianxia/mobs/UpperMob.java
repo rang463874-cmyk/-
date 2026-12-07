@@ -57,15 +57,15 @@ public abstract class UpperMob extends Mob implements UpperSprites.Tinted {
 
 	protected void applyStats(boolean setHP) {
 		if (setHP) {
-			HT = Math.round((90 + 10 * tier) * hpFactor());
+			HT = Math.round((90 + 10 * tier) * hpFactor() * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.upperMight());
 			HP = HT;
 		}
 		defenseSkill = Math.round((30 + tier) * defFactor());
 		EXP = 25 + tier;
 	}
 
-	public int baseMin() { return Math.round((14 + tier) * dmgFactor()); }
-	public int baseMax() { return Math.round((28 + 2 * tier) * dmgFactor()); }
+	public int baseMin() { return Math.round((14 + tier) * dmgFactor() * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.upperMight()); }
+	public int baseMax() { return Math.round((28 + 2 * tier) * dmgFactor() * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.upperMight()); }
 
 	@Override
 	public int damageRoll() {

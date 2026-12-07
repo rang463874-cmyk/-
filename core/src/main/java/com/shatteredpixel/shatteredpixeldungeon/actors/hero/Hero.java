@@ -863,6 +863,7 @@ public class Hero extends Char {
 		}
 		
 		checkVisibleMobs();
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.tick(this); //Xianxia: origin choice, samsara
 		BuffIndicator.refreshHero();
 		BuffIndicator.refreshBoss();
 		

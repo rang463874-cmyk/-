@@ -807,12 +807,14 @@ public class ItemSpriteSheet {
 	public static final int MANUAL_YAO      = XIANXIA+2;
 	public static final int MANUAL_IMMORTAL = XIANXIA+3;
 	public static final int SPIRIT_PILL     = XIANXIA+4;
+	public static final int MANUAL_WANDERER = XIANXIA+5;
 	static{
 		assignItemRect(MANUAL_ORTHODOX, 16, 16);
 		assignItemRect(MANUAL_DEMONIC, 16, 16);
 		assignItemRect(MANUAL_YAO, 16, 16);
 		assignItemRect(MANUAL_IMMORTAL, 16, 16);
 		assignItemRect(SPIRIT_PILL,     16, 16);
+		assignItemRect(MANUAL_WANDERER, 16, 16);
 	}
 
 	private static final int DOCUMENTS  =                                   xy(1, 32);  //16 slots

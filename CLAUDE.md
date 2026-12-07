@@ -24,10 +24,12 @@ Use only genre-common elements; never characters or settings from specific novel
 - Dec 7 2026 (0.4): nothing grows past daluo; after the upper realm's final boss the hero reincarnates to unlock perks
   and other content (what content: open); floor 46's final boss is a doppelganger of the two paths the hero did not
   choose; the owner will write prompts for upper-realm monster/boss art later.
+- Dec 7 2026 (0.5): add all rebirth content (new class, spirit roots, origins, challenges, a reborn-only floor);
+  the six perks stay as they are for now, more perks come with new techniques/arts/pills.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.4.0, `appVersionCode` 4),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.5.0, `appVersionCode` 5),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -91,6 +93,24 @@ Use only genre-common elements; never characters or settings from specific novel
     Kept in SPDSettings (`xianxia_rebirths`, `xianxia_perk_<PERK>` 0..3): PAST_LIFE (meditationFactor), SPIRIT_ROOT
     (Qi.max), REBORN_BODY (Hero.updateHT -> `XianxiaHooks.heroHT`), TREASURE (initHero pills), TALENT
     (XianxiaHooks.train), HEAVEN_FAVOR (Tribulation strike). `Rebirth.summary` is appended to the manual's description.
+
+- 0.5 (Dec 7 2026), rebirth content (`Rebirth.Content`: WANDERER 1, SPIRIT_ROOT 1, ORIGIN 2, SAMSARA 3, CHALLENGES 4
+  rebirths; `unlocked()` is always true in debug builds; `unlockList` in the rebirth prompt):
+  - `HeroClass.WANDERER` (산수, ordinal 9, `isXianxia`, warrior sheet/splash placeholder, avatar frame 9; spear + throwing stones,
+    healing potion, magic mapping; techniques SWORD_QI/SHADOW_STEP/BEAST_ROAR; `Art.growthMult` 1.2 for every art; Qi kind
+    WANDERER; manual icon `MANUAL_WANDERER`).
+  - `xianxia/SpiritRoot` (hero buff rolled in `Rebirth.onInitHero`: 1-3 elements, purity 2/1.4/1, cultivation x1.4/1.2/1;
+    metal damage, wood HP, water qi, fire techniques, earth armor).
+  - `xianxia/Origin` (hero buff added unchosen in initHero; `XianxiaHooks.tick` (from `Hero.act` after checkVisibleMobs) opens the
+    choice on the render thread; COMMONER/CLAN/HERMIT/SECT/HALFBLOOD/GREAT, multipliers read in XianxiaHooks/Qi/Technique/Tribulation).
+  - Challenges: `Challenges.HEAVEN_WRATH..UPPER_MIGHT` (512..8192, `MAX_VALUE` 16383, `MAX_CHALS` stays 9 so the randomizer only
+    rolls vanilla ones), `Challenges.shown` hides them until unlocked (WndChallenges keeps a mask list); rules in
+    `xianxia/XianxiaChallenges` (tribulation x1.5, qi x0.5, no pills via `pillsAllowed`, meditation x0.5, upper mobs x1.3).
+  - Samsara realm: `xianxia/Samsara` (`State` hero buff: gates/cleared depths; `tick` puts a visible `SamsaraGate` trap on an
+    empty tile on the first visit of `GATE_DEPTHS` 3/8/13/18/23/29/34/39/44), branch `Samsara.BRANCH` 7 -> `SamsaraLevel`
+    (17x17 hall, stairs = BRANCH_ENTRANCE back to the floor's exit) with `mobs/PastLifeEcho` (HeartDemon subclass with both forms =
+    the hero's path; lower floors HP 40+18d, upper floors half the boss HP; death -> `Samsara.onCleared`: every art +25).
+    Challenge strings `challenges.<id>(_desc)` in messages/misc.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

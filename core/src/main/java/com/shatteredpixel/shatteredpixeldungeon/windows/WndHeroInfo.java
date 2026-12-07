@@ -86,6 +86,9 @@ public class WndHeroInfo extends WndTabbed {
 			case YAO:
 				tabIcon = new ItemSprite(ItemSpriteSheet.GLOVES, null);
 				break;
+			case WANDERER:
+				tabIcon = new ItemSprite(ItemSpriteSheet.SPEAR, null);
+				break;
 		}
 
 		int finalHeight = MIN_HEIGHT;
@@ -234,6 +237,11 @@ public class WndHeroInfo extends WndTabbed {
 				case YAO:
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.GLOVES),
 							Icons.GRASS.get(),
+							Icons.TALENT.get()};
+					break;
+				case WANDERER:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.SPEAR),
+							new ItemSprite(ItemSpriteSheet.THROWING_STONE),
 							Icons.TALENT.get()};
 					break;
 			}
