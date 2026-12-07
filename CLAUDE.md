@@ -3,7 +3,8 @@
 A total-conversion mod of Shattered Pixel Dungeon v4.0.2 (GPLv3) into a xianxia (cultivation fantasy) world.
 The owner plays and tests on an Android phone and talks in Korean, so reply in Korean.
 The design draft (Korean) is `docs/XIANXIA_DESIGN.md`; keep it up to date when the owner decides something.
-Use only genre-common elements; never characters or settings from specific novels.
+Use only genre-common elements; never characters or settings from specific novels. Exception: names the owner
+supplies themselves (0.8: the method list the owner pasted) are used as given.
 
 ## Owner's decisions
 - Own repository and app, total conversion (Dec 7 2026).
@@ -27,10 +28,11 @@ Use only genre-common elements; never characters or settings from specific novel
 - Dec 7 2026 (0.5): add all rebirth content (new class, spirit roots, origins, challenges, a reborn-only floor);
   the six perks stay as they are for now, more perks come with new techniques/arts/pills.
 - Dec 7 2026 (0.7): methods and spells besides the starting ones are learned only from manual items; add elixirs (단약).
+- Dec 7 2026 (0.8): add the methods from the owner's pasted list by realm; its immortal (선가) methods only after the ascension.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.7.0, `appVersionCode` 7),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.8.0, `appVersionCode` 8),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -134,6 +136,11 @@ Use only genre-common elements; never characters or settings from specific novel
     `XianxiaHooks.tryRevive`). 10 two-ingredient recipes in `Recipe.XIANXIA_PILLS` (checked in `findRecipes`); SpiritPill is
     identified so it works as an ingredient. Icons: manuals +6..9 and slips +10..13 on row 32, pills on row 33
     (`ItemSpriteSheet.XIANXIA_PILLS`, TX_HEIGHT 544). Pill descs are fetched without args: single `%`.
+- 0.8 (Dec 7 2026), the owner's method list (61 more, 96 in all): `Gongfa` grades 4..6 (`MAX_GRADE`; `gradeRealm` TRIBULATION/
+  GREAT_VEHICLE/TRUE_IMMORTAL, mult 2.8/3.5/4.4) for the immortal methods; new `Trait`s BLADE/SPEAR/SWORD/FIST/PALM/FINGER/MIND/CURSE/
+  BIND (on hit: `DaoBook.onHit` from `XianxiaHooks.onHeroHit`), CRIT (`DaoBook.critMult` in heroDamage), ARTS (`artsMult` in
+  ArtsBook gain), SENSE (accuracy), WARD (damage taken). `DaoLoot.maxGrade` 4/5/6 on floors 27-31/32-38/39+, spells capped at 3.
+  Manual icons for grades 4..6: `ItemSpriteSheet.UPPER_MANUAL` (row 33 +12..14). Nine lower methods were renamed (strings only).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

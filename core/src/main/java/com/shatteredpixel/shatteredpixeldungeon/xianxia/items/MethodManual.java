@@ -44,7 +44,8 @@ public class MethodManual extends Item {
 
 	@Override
 	public int image() {
-		return ItemSpriteSheet.METHOD_MANUAL + Math.max(0, Math.min(3, method.grade));
+		if (method.grade >= 4) return ItemSpriteSheet.UPPER_MANUAL + Math.min(2, method.grade - 4);
+		return ItemSpriteSheet.METHOD_MANUAL + Math.max(0, method.grade);
 	}
 
 	@Override

@@ -23,8 +23,9 @@ import java.util.ArrayList;
  */
 public class DaoLoot {
 
+	/** methods: the immortal grades are found only in the upper realm (27-31 immortal, 32-38 divine, 39+ saint) */
 	public static int maxGrade(int depth) {
-		if (XianxiaHooks.isUpper(depth)) return 3;
+		if (XianxiaHooks.isUpper(depth)) return depth <= 31 ? 4 : depth <= 38 ? 5 : 6;
 		if (depth <= 5) return 0;
 		if (depth <= 10) return 1;
 		if (depth <= 20) return 2;
@@ -32,7 +33,7 @@ public class DaoLoot {
 	}
 
 	public static int rollGrade(int depth, int bonus) {
-		int g = Math.min(3, maxGrade(depth) + bonus);
+		int g = Math.min(Gongfa.MAX_GRADE, maxGrade(depth) + bonus);
 		float down = XianxiaHooks.isUpper(depth) ? 0.35f : 0.5f;
 		while (g > 0 && Random.Float() < down) g--;
 		return g;
@@ -40,7 +41,9 @@ public class DaoLoot {
 
 	/** a manual or a slip (spells are found more often) */
 	public static Item random(int depth, int bonus) {
-		return Random.Int(100) < 35 ? method(rollGrade(depth, bonus)) : spell(rollGrade(depth, bonus));
+		//spells stop at heaven grade; upper floors favour methods a little more
+		boolean upper = XianxiaHooks.isUpper(depth);
+		return Random.Int(100) < (upper ? 50 : 35) ? method(rollGrade(depth, bonus)) : spell(Math.min(3, rollGrade(depth, bonus)));
 	}
 
 	public static MethodManual method(int grade) {

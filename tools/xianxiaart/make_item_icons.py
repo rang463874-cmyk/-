@@ -76,6 +76,12 @@ PILLS = [  # row 33 = ItemSpriteSheet.XIANXIA_PILLS, Elixir.icon()
     ((60, 200, 120, 255), (255, 255, 255, 255)),   # 11 revival
 ]
 
+UPPER = [  # row 33 +12..14 = ItemSpriteSheet.UPPER_MANUAL: immortal, divine, saint grade manuals
+    ((120, 220, 230, 255), (255, 255, 255, 255)),
+    ((230, 120, 200, 255), (255, 230, 120, 255)),
+    ((255, 215, 90, 255), (180, 40, 40, 255)),
+]
+
 im = Image.open(PNG).convert('RGBA')
 need = (ROW + 2) * 16
 if im.size[1] < need:
@@ -86,5 +92,7 @@ for i, ic in enumerate(icons):
 im.paste(Image.new('RGBA', (256, 16)), (0, (ROW + 1) * 16))
 for i, (c, hi) in enumerate(PILLS):
     im.paste(pill(c, hi), (i * 16, (ROW + 1) * 16))
+for i, (c1, c2) in enumerate(UPPER):
+    im.paste(manual(c1, c2), ((12 + i) * 16, (ROW + 1) * 16))
 im.save(PNG)
 print('items.png', im.size)

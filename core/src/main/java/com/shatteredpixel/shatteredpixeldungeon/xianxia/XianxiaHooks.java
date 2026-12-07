@@ -346,7 +346,7 @@ public class XianxiaHooks {
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h);
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h);
 		return Math.round(d);
 	}
 
@@ -355,6 +355,7 @@ public class XianxiaHooks {
 		Art a = weaponArt(h);
 		book(h).train(a, 1f);
 		if (h.heroClass.isXianxia()) Qi.get(h).onHit();
+		DaoBook.onHit(h, enemy, damage);
 
 		float blood = power(h, Art.BLOOD);
 		if (blood > 0 && damage > 0 && a != Art.HIDDEN_WEAPON && h.HP < h.HT){

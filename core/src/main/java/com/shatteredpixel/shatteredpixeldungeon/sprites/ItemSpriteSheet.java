@@ -811,10 +811,11 @@ public class ItemSpriteSheet {
 	public static final int METHOD_MANUAL   = XIANXIA+6;  //+6..+9 by grade
 	public static final int SPELL_SLIP      = XIANXIA+10; //+10..+13 by grade
 	public static final int XIANXIA_PILLS   = xy(1, 34);  //Xianxia: the pills (단약), 12 slots
+	public static final int UPPER_MANUAL    = XIANXIA_PILLS+12; //immortal-grade method manuals, +12..+14 (grades 4..6)
 	static{
 		for (int i = 0; i < 4; i++) assignItemRect(METHOD_MANUAL + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(SPELL_SLIP + i, 16, 16);
-		for (int i = 0; i < 12; i++) assignItemRect(XIANXIA_PILLS + i, 16, 16);
+		for (int i = 0; i < 15; i++) assignItemRect(XIANXIA_PILLS + i, 16, 16);
 		assignItemRect(MANUAL_ORTHODOX, 16, 16);
 		assignItemRect(MANUAL_DEMONIC, 16, 16);
 		assignItemRect(MANUAL_YAO, 16, 16);

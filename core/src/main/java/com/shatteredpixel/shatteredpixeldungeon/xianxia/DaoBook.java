@@ -5,7 +5,16 @@
 package com.shatteredpixel.shatteredpixeldungeon.xianxia;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -261,7 +270,7 @@ public class DaoBook extends Buff {
 	}
 
 	public static float accuracyMult(Char ch) {
-		return 1f + (exact(ch, Element.THUNDER) ? 0.05f * eff(ch) : 0f);
+		return 1f + (exact(ch, Element.THUNDER) ? 0.05f * eff(ch) : 0f) + (trait(ch, Gongfa.Trait.SENSE) ? 0.06f * eff(ch) : 0f);
 	}
 
 	public static float evasionMult(Char ch) {
@@ -270,7 +279,89 @@ public class DaoBook extends Buff {
 	}
 
 	public static float damageTakenMult(Char ch) {
-		return exact(ch, Element.ICE) ? Math.max(0.7f, 1f - 0.03f * eff(ch)) : 1f;
+		float m = exact(ch, Element.ICE) ? Math.max(0.7f, 1f - 0.03f * eff(ch)) : 1f;
+		if (trait(ch, Gongfa.Trait.WARD)) m *= wardMult(eff(ch));
+		return m;
+	}
+
+	private static float wardMult(float e) {
+		return Math.max(0.6f, 1f - 0.03f * e);
+	}
+
+	private static float chance(float per, float e, float cap) {
+		return Math.min(cap, per * e);
+	}
+
+	/** 0.8, heart method 대법: critical hits (x1.75) */
+	public static float critMult(Char ch) {
+		if (!trait(ch, Gongfa.Trait.CRIT)) return 1f;
+		return Random.Float() < chance(0.05f, eff(ch), 0.4f) ? 1.75f : 1f;
+	}
+
+	/** 0.8, heart method 신공 / samadhi fire: arts grow faster */
+	public static float artsMult(Char ch) {
+		return trait(ch, Gongfa.Trait.ARTS) ? 1f + 0.1f * eff(ch) : 1f;
+	}
+
+	/** 0.8: the weapon schools and forbidden paths act when the hero's attack lands (XianxiaHooks.onHeroHit) */
+	public static void onHit(Hero h, Char enemy, int damage) {
+		DaoBook b = of(h);
+		Gongfa g = b == null ? null : b.main();
+		if (g == null || damage <= 0 || enemy == null) return;
+		float e = b.efficiency();
+		boolean big = enemy.properties().contains(Char.Property.BOSS) || enemy.properties().contains(Char.Property.MINIBOSS);
+		switch (g.trait) {
+			case BLADE: //blood-cleaving blade: lifesteal
+				int heal = Math.min(h.HT - h.HP, Math.round(damage * 0.03f * e));
+				if (heal > 0) {
+					h.HP += heal;
+					if (h.sprite != null) h.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText.HEALING);
+				}
+				break;
+			case SPEAR: //armor break
+				if (Random.Float() < chance(0.08f, e, 0.4f)) Buff.prolong(enemy, Vulnerable.class, 3f);
+				break;
+			case SWORD: //bleeding cuts, the sword's rhythm cools spells
+				if (enemy.isAlive() && Random.Float() < chance(0.08f, e, 0.4f)) Buff.affect(enemy, Bleeding.class).set(Math.max(1, damage * 0.3f));
+				if (Random.Float() < chance(0.06f, e, 0.3f)) {
+					for (int i = 0; i < b.cool.length; i++) if (b.cool[i] > 0) b.cool[i]--;
+				}
+				break;
+			case FIST: //blows turn into a shield
+				Barrier bar = Buff.affect(h, Barrier.class);
+				int cap = h.HT / 4;
+				int add = Math.min(Math.round(damage * 0.04f * e) + 1, cap - bar.shielding());
+				if (add > 0) bar.incShield(add); else if (bar.shielding() <= 0) bar.detach();
+				break;
+			case PALM: //internal injury: part of the hit goes past the armor
+				if (enemy.isAlive()) {
+					int extra = Math.round(damage * 0.06f * e);
+					if (extra > 0) enemy.damage(extra, h);
+					if (enemy.isAlive() && Random.Float() < chance(0.05f, e, 0.3f)) Buff.prolong(enemy, Weakness.class, 3f);
+				}
+				break;
+			case FINGER: //sealed acupoints
+				if (enemy.isAlive() && Random.Float() < chance(0.05f, e, 0.3f)) {
+					if (big) Buff.prolong(enemy, Cripple.class, 2f); else Buff.prolong(enemy, Paralysis.class, 1f);
+					Buff.prolong(enemy, Hex.class, 3f);
+				}
+				break;
+			case MIND: //the gaze shakes the soul
+				if (enemy.isAlive() && Random.Float() < chance(0.06f, e, 0.3f)) Buff.prolong(enemy, Vertigo.class, 2f);
+				break;
+			case CURSE: //curses and poisons gnaw at the foe
+				if (enemy.isAlive() && Random.Float() < chance(0.07f, e, 0.35f)) {
+					Buff.prolong(enemy, Weakness.class, 4f);
+					Buff.prolong(enemy, Hex.class, 4f);
+				}
+				break;
+			case BIND: //chains, ice or the mountain's weight hold the foe
+				if (enemy.isAlive() && !big && Random.Float() < chance(0.06f, e, 0.3f)) Buff.prolong(enemy, Roots.class, 2f);
+				else if (enemy.isAlive() && big && Random.Float() < chance(0.04f, e, 0.2f)) Buff.prolong(enemy, Cripple.class, 2f);
+				break;
+			default:
+				break;
+		}
 	}
 
 	public static float spellMult(Char ch) {
@@ -285,6 +376,10 @@ public class DaoBook extends Buff {
 		int heal = Math.min(h.HT - h.HP, Math.round(h.HT * 0.03f * e));
 		if (heal > 0) h.HP += heal;
 		Qi.get(h).gain(e);
+	}
+
+	private static int pct(float per, float e, float cap) {
+		return Math.round(100 * chance(per, e, cap));
 	}
 
 	/** effect lines for the method's window */
@@ -314,6 +409,19 @@ public class DaoBook extends Buff {
 			case REGEN: sb.append("\n").append(Messages.get(DaoBook.class, "eff_regen", Math.round(e * 10) / 10f)); break;
 			case KILL: sb.append("\n").append(Messages.get(DaoBook.class, "eff_kill", Math.round(3 * e), Math.round(e))); break;
 			case CYCLE: sb.append("\n").append(Messages.get(DaoBook.class, "eff_cycle")); break;
+			case BLADE: sb.append("\n").append(Messages.get(DaoBook.class, "eff_blade", Math.round(3 * e))); break;
+			case SPEAR: sb.append("\n").append(Messages.get(DaoBook.class, "eff_spear", pct(0.08f, e, 0.4f))); break;
+			case SWORD: sb.append("\n").append(Messages.get(DaoBook.class, "eff_sword", pct(0.08f, e, 0.4f), pct(0.06f, e, 0.3f))); break;
+			case FIST: sb.append("\n").append(Messages.get(DaoBook.class, "eff_fist", Math.round(4 * e))); break;
+			case PALM: sb.append("\n").append(Messages.get(DaoBook.class, "eff_palm", Math.round(6 * e), pct(0.05f, e, 0.3f))); break;
+			case FINGER: sb.append("\n").append(Messages.get(DaoBook.class, "eff_finger", pct(0.05f, e, 0.3f))); break;
+			case CRIT: sb.append("\n").append(Messages.get(DaoBook.class, "eff_crit", pct(0.05f, e, 0.4f))); break;
+			case ARTS: sb.append("\n").append(Messages.get(DaoBook.class, "eff_arts", Math.round(10 * e))); break;
+			case SENSE: sb.append("\n").append(Messages.get(DaoBook.class, "eff_accuracy", Math.round(6 * e))); break;
+			case WARD: sb.append("\n").append(Messages.get(DaoBook.class, "eff_cold", Math.round(100 - 100 * wardMult(e)))); break;
+			case MIND: sb.append("\n").append(Messages.get(DaoBook.class, "eff_mind", pct(0.06f, e, 0.3f))); break;
+			case CURSE: sb.append("\n").append(Messages.get(DaoBook.class, "eff_curse", pct(0.07f, e, 0.35f))); break;
+			case BIND: sb.append("\n").append(Messages.get(DaoBook.class, "eff_bind", pct(0.06f, e, 0.3f))); break;
 			default: break;
 		}
 		return sb.toString();
