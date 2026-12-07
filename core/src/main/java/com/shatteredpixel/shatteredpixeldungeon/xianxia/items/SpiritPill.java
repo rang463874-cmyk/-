@@ -71,6 +71,7 @@ public class SpiritPill extends Item {
 			GLog.p(Messages.get(this, "taken"));
 			XianxiaHooks.train(Art.ALCHEMY);
 			hero.earnExp(exp, SpiritPill.class);
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.DaoBook.get(hero).addExp(30f); //a pill also feeds the main method
 		}
 	}
 

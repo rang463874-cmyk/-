@@ -14,6 +14,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.Qi;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.Technique;
+import com.shatteredpixel.shatteredpixeldungeon.xianxia.DaoBook;
+import com.shatteredpixel.shatteredpixeldungeon.xianxia.Spell;
 
 import java.util.ArrayList;
 
@@ -22,6 +24,7 @@ import java.util.ArrayList;
 public class CultivationManual extends Item {
 
 	public static final String AC_TECHNIQUE = "TECHNIQUE";
+	public static final String AC_DAO = "DAO";
 
 	{
 		image = ItemSpriteSheet.MANUAL_ORTHODOX;
@@ -36,12 +39,14 @@ public class CultivationManual extends Item {
 		actions.remove(AC_DROP);
 		actions.remove(AC_THROW);
 		actions.add(AC_TECHNIQUE);
+		actions.add(AC_DAO);
 		return actions;
 	}
 
 	@Override
 	public String actionName(String action, Hero hero) {
 		if (action.equals(AC_TECHNIQUE)) return Messages.get(this, "ac_technique");
+		if (action.equals(AC_DAO)) return Messages.get(this, "ac_dao");
 		return super.actionName(action, hero);
 	}
 
@@ -50,22 +55,34 @@ public class CultivationManual extends Item {
 		super.execute(hero, action);
 		if (action.equals(AC_TECHNIQUE)) {
 			showTechniques(hero);
+		} else if (action.equals(AC_DAO)) {
+			GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDao());
 		}
 	}
 
+	//the class techniques, then the spells in the slots (WndDao)
 	private void showTechniques(final Hero hero){
 		final ArrayList<Technique> list = Technique.known(hero);
+		final ArrayList<Spell> spells = DaoBook.get(hero).slottedSpells();
 		final Qi qi = Qi.get(hero);
-		String[] options = new String[list.size()];
+		final DaoBook book = DaoBook.get(hero);
+		String[] options = new String[list.size() + spells.size()];
 		for (int i = 0; i < list.size(); i++){
 			Technique t = list.get(i);
 			options[i] = Messages.get(this, "option", t.title(), t.cost, qi.kind().title());
+		}
+		for (int i = 0; i < spells.size(); i++){
+			Spell s = spells.get(i);
+			int cd = book.cooldown(s);
+			options[list.size() + i] = cd > 0 ? Messages.get(this, "option_cd", s.title(), cd)
+					: Messages.get(this, "option_spell", s.title(), s.cost, qi.kind().title());
 		}
 		GameScene.show(new WndOptions(new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite(this),
 				name(), Messages.get(this, "pick", qi.kind().title(), qi.current(), qi.max()), options){
 			@Override
 			protected boolean enabled(int index) {
-				return list.get(index).usable(hero);
+				if (index < list.size()) return list.get(index).usable(hero);
+				return spells.get(index - list.size()).ready(hero);
 			}
 
 			@Override
@@ -75,15 +92,25 @@ public class CultivationManual extends Item {
 
 			@Override
 			protected void onInfo(int index) {
-				Technique t = list.get(index);
+				String title, text;
+				if (index < list.size()){
+					Technique t = list.get(index);
+					title = t.title();
+					text = t.desc(hero);
+				} else {
+					Spell s = spells.get(index - list.size());
+					title = s.title();
+					text = s.desc(hero);
+				}
 				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage(
 						new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite(CultivationManual.this),
-						t.title(), t.desc(hero)));
+						title, text));
 			}
 
 			@Override
 			protected void onSelect(int index) {
-				list.get(index).use(hero);
+				if (index < list.size()) list.get(index).use(hero);
+				else spells.get(index - list.size()).use(hero);
 			}
 		});
 	}
@@ -123,6 +150,8 @@ public class CultivationManual extends Item {
 			for (Technique t : Technique.known(hero)){
 				sb.append("\n_- ").append(t.title()).append("_ (").append(t.cost).append(")");
 			}
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Gongfa main = DaoBook.get(hero).main();
+			if (main != null) sb.append("\n\n").append(Messages.get(this, "main_line", main.title(), DaoBook.get(hero).layer(main)));
 			String rebirth = com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.summary();
 			if (rebirth != null) sb.append("\n\n").append(rebirth);
 			com.shatteredpixel.shatteredpixeldungeon.xianxia.SpiritRoot root = hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.SpiritRoot.class);

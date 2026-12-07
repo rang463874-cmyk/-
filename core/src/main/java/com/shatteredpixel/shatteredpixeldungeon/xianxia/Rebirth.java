@@ -53,7 +53,7 @@ public class Rebirth {
 	/** what rebirths unlock, and after how many (debug builds unlock everything, for testing) */
 	public enum Content {
 		WANDERER(1),     //the wanderer class (산수)
-		SPIRIT_ROOT(1),  //a random spirit root every run
+		SPIRIT_ROOT(1),  //variant spirit roots (thunder, ice, wind); every run has a root since 0.6
 		ORIGIN(2),       //choosing an origin at the start of a run
 		SAMSARA(3),      //the samsara realm, a side floor in every region
 		CHALLENGES(4);   //the cultivation challenges
@@ -99,7 +99,7 @@ public class Rebirth {
 	public static void onInitHero(Hero h) {
 		int pills = 2 * level(Perk.TREASURE);
 		if (pills > 0 && XianxiaChallenges.pillsAllowed()) new SpiritPill().quantity(pills).collect();
-		if (unlocked(Content.SPIRIT_ROOT)) SpiritRoot.roll(h);
+		SpiritRoot.roll(h); //0.6: every run (methods need it); the rebirth unlock adds variant roots
 	}
 
 	// ---- the rebirth itself ----

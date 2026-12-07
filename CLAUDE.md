@@ -29,7 +29,7 @@ Use only genre-common elements; never characters or settings from specific novel
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.5.0, `appVersionCode` 5),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.6.0, `appVersionCode` 6),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -111,6 +111,17 @@ Use only genre-common elements; never characters or settings from specific novel
     (17x17 hall, stairs = BRANCH_ENTRANCE back to the floor's exit) with `mobs/PastLifeEcho` (HeartDemon subclass with both forms =
     the hero's path; lower floors HP 40+18d, upper floors half the boss HP; death -> `Samsara.onCleared`: every art +25).
     Challenge strings `challenges.<id>(_desc)` in messages/misc.
+- 0.6 (Dec 7 2026), cultivation methods and spells (owner asked for a separate window, methods gated by spirit roots
+  with efficiency by layer, spells by root/method element; names are genre-common, not from the novel/game the owner named):
+  - `SpiritRoot` is rolled every run now (`Rebirth.onInitHero`; old saves in `XianxiaHooks.tick`); Element gained THUNDER/ICE/WIND
+    (`variant()`, `base()`), `relation()` (SAME/KIN/GENERATING/NEUTRAL/OVERCOMING), `bond()`; Content.SPIRIT_ROOT = variant roots
+    (1 in 4 runs one root becomes its variant). Bundle array padded from 5.
+  - `Gongfa` (35 methods: element or null, grade 0..3 = `gradeRealm`, class or null, `Trait`), `layerCap` 3 + 2 x realm, `efficiency`
+    = gradeMult x layerMult x rootMult. `Spell` (47: Form, Effect, cost, cooldown, power, size; `efficiency` = rootFactor x methodFactor
+    x spell art x `Technique.power` x `DaoBook.spellMult`; cast logic inside). `DaoBook` (hero buff: main method, layers/exp per method,
+    slotted spells, cooldowns, passives `meditationMult/qiMult/damageMult/hpMult/armor/accuracyMult/evasionMult/damageTakenMult/
+    spellMult/onKill`; saved by name). `WndDao` (WndTabbed, two scrolling lists) from the manual's AC_DAO; slotted spells are cast
+    from the manual's technique list. Keys `xianxia.gongfa.*`, `xianxia.spell.*` must be lowercase (Messages lowercases lookups).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

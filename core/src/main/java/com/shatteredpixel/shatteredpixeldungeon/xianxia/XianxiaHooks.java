@@ -164,12 +164,12 @@ public class XianxiaHooks {
 			default:       f = 1f; break;
 		}
 		return f * Rebirth.meditationMult() * SpiritRoot.cultivationMult(h) * Origin.meditationMult(h)
-				* XianxiaChallenges.meditationMult();
+				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h);
 	}
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h));
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * DaoBook.hpMult(h));
 	}
 
 	public static boolean canMeditate(Hero h){
@@ -185,6 +185,7 @@ public class XianxiaHooks {
 		if (!h.heroClass.isXianxia()) return;
 		Qi qi = Qi.get(h);
 		qi.onRest();
+		if (h.visibleEnemies() == 0) DaoBook.get(h).onMeditate(); //the main method grows even at a bottleneck
 		if (!canMeditate(h)) return;
 		qi.cultivation += h.maxExp() * meditationFactor(h) / meditationTurns(h);
 		qi.meditated++;
@@ -208,6 +209,7 @@ public class XianxiaHooks {
 		Hero h = hero();
 		if (h == null || !h.heroClass.isXianxia()) return;
 		Qi.get(h).onKill();
+		DaoBook.onKill(h);
 		float pill = isUpper(Dungeon.depth) ? 0.04f : 0.02f;
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
 			Dungeon.level.drop(new SpiritPill(), mob.pos).sprite.drop();
@@ -235,19 +237,27 @@ public class XianxiaHooks {
 		com.shatteredpixel.shatteredpixeldungeon.Dungeon.quickslot.setSlot(1, manual);
 		Rebirth.onInitHero(h);
 		Origin.onInitHero(h);
+		DaoBook.onInitHero(h);
 	}
 
 	//Hero.act, every turn
 	public static void tick(Hero h){
 		if (!h.heroClass.isXianxia()) return;
+		//saves from before 0.6: a spirit root and a first method
+		if (h.buff(DaoBook.class) == null){
+			if (SpiritRoot.get(h) == null) SpiritRoot.roll(h);
+			DaoBook.onInitHero(h);
+		}
 		Origin.tick(h);
 		Samsara.tick(h);
 	}
 
 	//Hero.damage: immortal qi hardens the body
 	public static int heroDamageTaken(Hero h, int dmg){
-		if (h.heroClass.isXianxia() && Qi.immortal(h)) return Math.round(dmg * 0.9f);
-		return dmg;
+		if (!h.heroClass.isXianxia()) return dmg;
+		float d = dmg * DaoBook.damageTakenMult(h);
+		if (Qi.immortal(h)) d *= 0.9f;
+		return Math.round(d);
 	}
 
 	//========== realms ==========
@@ -301,7 +311,7 @@ public class XianxiaHooks {
 
 	//Hero.attackSkill
 	public static float accuracyMult(Hero h){
-		return 1f + 0.04f * power(h, weaponArt(h));
+		return (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h);
 	}
 
 	//Hero.damageRoll
@@ -311,7 +321,7 @@ public class XianxiaHooks {
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h);
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h);
 		return Math.round(d);
 	}
 
@@ -341,7 +351,7 @@ public class XianxiaHooks {
 
 	//Hero.defenseSkill
 	public static float evasionMult(Hero h){
-		return 1f + 0.04f * power(h, Art.MOVEMENT);
+		return (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h);
 	}
 
 	//Hero.drRoll
@@ -350,7 +360,7 @@ public class XianxiaHooks {
 		int dr = p <= 0 ? 0 : Random.IntRange(0, Math.round(p));
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null) dr += form.armor();
-		dr += SpiritRoot.armor(h) + Origin.armor(h);
+		dr += SpiritRoot.armor(h) + Origin.armor(h) + DaoBook.armor(h);
 		return dr;
 	}
 
