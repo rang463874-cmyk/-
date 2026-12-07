@@ -972,6 +972,9 @@ public enum Talent {
 			talents.add(new LinkedHashMap<>());
 		}
 
+		//Xianxia: the new classes have no talents (owner: talent trees and subclasses are removed)
+		if (cls.isXianxia()) return;
+
 		ArrayList<Talent> tierTalents = new ArrayList<>();
 
 		//tier 1

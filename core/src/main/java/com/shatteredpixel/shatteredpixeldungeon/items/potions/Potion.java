@@ -292,6 +292,7 @@ public class Potion extends Item {
 		hero.spend( TIME_TO_DRINK );
 		hero.busy();
 		apply( hero );
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onPotionDrunk( hero ); //Xianxia: alchemy art
 		
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		

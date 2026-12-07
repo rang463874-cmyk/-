@@ -89,7 +89,21 @@ public enum HeroClass {
 	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
-	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN );
+	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
+
+	//Xianxia: the only three selectable classes (owner, Dec 7 2026). No subclasses, no talents; their growth comes
+	//from realms (xianxia/Realm) and arts (xianxia/Art). The six vanilla classes stay in the code but are hidden.
+	ORTHODOX(),
+	DEMONIC(),
+	YAO();
+
+	public boolean isXianxia(){
+		return ordinal() >= ORTHODOX.ordinal();
+	}
+
+	public static HeroClass[] selectable(){
+		return new HeroClass[]{ ORTHODOX, DEMONIC, YAO };
+	}
 
 	private HeroSubClass[] subClasses;
 
@@ -140,7 +154,21 @@ public enum HeroClass {
 			case CLERIC:
 				initCleric( hero );
 				break;
+
+			case ORTHODOX:
+				initOrthodox( hero );
+				break;
+
+			case DEMONIC:
+				initDemonic( hero );
+				break;
+
+			case YAO:
+				initYao( hero );
+				break;
 		}
+
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsBook.get(hero); //Xianxia: start the arts record
 
 		if (SPDSettings.quickslotWaterskin()) {
 			for (int s = 0; s < QuickSlot.SIZE; s++) {
@@ -260,6 +288,37 @@ public enum HeroClass {
 		new ScrollOfRemoveCurse().identify();
 	}
 
+	//Xianxia: placeholder kits until the classes get their own items
+	private static void initOrthodox( Hero hero ) {
+		(hero.belongings.weapon = new WornShortsword()).identify();
+		ThrowingStone stones = new ThrowingStone();
+		stones.identify().collect();
+		Dungeon.quickslot.setSlot(0, stones);
+
+		new PotionOfHealing().identify();
+		new ScrollOfUpgrade().identify();
+	}
+
+	private static void initDemonic( Hero hero ) {
+		(hero.belongings.weapon = new Dagger()).identify();
+		ThrowingKnife knives = new ThrowingKnife();
+		knives.identify().collect();
+		Dungeon.quickslot.setSlot(0, knives);
+
+		new PotionOfLiquidFlame().identify();
+		new ScrollOfRage().identify();
+	}
+
+	private static void initYao( Hero hero ) {
+		(hero.belongings.weapon = new Gloves()).identify();
+		ThrowingStone stones = new ThrowingStone();
+		stones.identify().collect();
+		Dungeon.quickslot.setSlot(0, stones);
+
+		new PotionOfMindVision().identify();
+		new ScrollOfMagicMapping().identify();
+	}
+
 	public String title() {
 		return Messages.get(HeroClass.class, name());
 	}
@@ -290,6 +349,11 @@ public enum HeroClass {
 				return new ArmorAbility[]{new Challenge(), new ElementalStrike(), new Feint()};
 			case CLERIC:
 				return new ArmorAbility[]{new AscendedForm(), new Trinity(), new PowerOfMany()};
+			//Xianxia: borrowed until the classes get their own
+			case ORTHODOX:
+				return new ArmorAbility[]{new ElementalBlast(), new WildMagic(), new WarpBeacon()};
+			case DEMONIC:
+				return new ArmorAbility[]{new SmokeBomb(), new DeathMark(), new ShadowClone()};
 		}
 	}
 
@@ -307,6 +371,13 @@ public enum HeroClass {
 				return Assets.Sprites.DUELIST;
 			case CLERIC:
 				return Assets.Sprites.CLERIC;
+			//Xianxia: placeholder art
+			case ORTHODOX:
+				return Assets.Sprites.MAGE;
+			case DEMONIC:
+				return Assets.Sprites.ROGUE;
+			case YAO:
+				return Assets.Sprites.HUNTRESS;
 		}
 	}
 
@@ -324,10 +395,19 @@ public enum HeroClass {
 				return Assets.Splashes.DUELIST;
 			case CLERIC:
 				return Assets.Splashes.CLERIC;
+			//Xianxia: placeholder art
+			case ORTHODOX:
+				return Assets.Splashes.MAGE;
+			case DEMONIC:
+				return Assets.Splashes.ROGUE;
+			case YAO:
+				return Assets.Splashes.HUNTRESS;
 		}
 	}
 	
 	public boolean isUnlocked(){
+		//Xianxia: only the three cultivator classes can be played
+		if (!isXianxia()) return false;
 		//always unlock on debug builds
 		if (DeviceCompat.isDebug()) return true;
 
@@ -344,6 +424,8 @@ public enum HeroClass {
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_DUELIST);
 			case CLERIC:
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_CLERIC);
+			case ORTHODOX: case DEMONIC: case YAO:
+				return true;
 		}
 	}
 	

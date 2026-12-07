@@ -1110,8 +1110,10 @@ public abstract class Level implements Bundlable {
 	public void discover( int cell ) {
 		set( cell, Terrain.discover( map[cell] ) );
 		Trap trap = traps.get( cell );
-		if (trap != null)
+		if (trap != null) {
+			if (!trap.visible) com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onFormation(); //Xianxia: formation art
 			trap.reveal();
+		}
 		GameScene.updateMap( cell );
 	}
 

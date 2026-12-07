@@ -450,6 +450,8 @@ public abstract class Char extends Actor {
 				dmg *= buff.meleeDamageFactor();
 			}
 
+			dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.allyDamage(this, enemy, dmg); //Xianxia: beast art
+
 			dmg *= AscensionChallenge.statModifier(this);
 
 			//friendly endure
@@ -581,6 +583,8 @@ public abstract class Char extends Actor {
 			return true;
 			
 		} else if (!Char.hasProp(enemy, Property.OBJECT)) {
+
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onMiss(this, enemy); //Xianxia: movement art
 
 			if (enemy.sprite != null){
 				if (hitMissIcon != -1){

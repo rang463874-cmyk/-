@@ -956,6 +956,7 @@ public class Badges {
 				badge = Badge.MASTERY_CLERIC;
 				break;
 		}
+		if (badge == null) return; //Xianxia: the new classes have no mastery badge
 		
 		unlock(badge);
 	}

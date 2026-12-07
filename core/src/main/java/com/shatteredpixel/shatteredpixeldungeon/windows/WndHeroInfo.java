@@ -76,6 +76,16 @@ public class WndHeroInfo extends WndTabbed {
 			case CLERIC:
 				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME, null);
 				break;
+			//Xianxia
+			case ORTHODOX:
+				tabIcon = new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD, null);
+				break;
+			case DEMONIC:
+				tabIcon = new ItemSprite(ItemSpriteSheet.DAGGER, null);
+				break;
+			case YAO:
+				tabIcon = new ItemSprite(ItemSpriteSheet.GLOVES, null);
+				break;
 		}
 
 		int finalHeight = MIN_HEIGHT;
@@ -93,20 +103,23 @@ public class WndHeroInfo extends WndTabbed {
 			}
 		});
 
-		talentInfo = new TalentInfoTab(cl);
-		add(talentInfo);
-		talentInfo.setSize(WIDTH, MIN_HEIGHT);
-		finalHeight = (int)Math.max(finalHeight, talentInfo.height());
+		//Xianxia: the cultivator classes have no talents or subclasses
+		if (!cl.isXianxia()) {
+			talentInfo = new TalentInfoTab(cl);
+			add(talentInfo);
+			talentInfo.setSize(WIDTH, MIN_HEIGHT);
+			finalHeight = (int) Math.max(finalHeight, talentInfo.height());
 
-		add( new IconTab( Icons.get(Icons.TALENT) ){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				talentInfo.visible = talentInfo.active = value;
-			}
-		});
+			add(new IconTab(Icons.get(Icons.TALENT)) {
+				@Override
+				protected void select(boolean value) {
+					super.select(value);
+					talentInfo.visible = talentInfo.active = value;
+				}
+			});
+		}
 
-		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_2) || DeviceCompat.isDebug()) {
+		if (!cl.isXianxia() && (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_2) || DeviceCompat.isDebug())) {
 			subclassInfo = new SubclassInfoTab(cl);
 			add(subclassInfo);
 			subclassInfo.setSize(WIDTH, MIN_HEIGHT);
@@ -139,7 +152,7 @@ public class WndHeroInfo extends WndTabbed {
 		resize(WIDTH, finalHeight);
 
 		layoutTabs();
-		talentInfo.layout();
+		if (talentInfo != null) talentInfo.layout();
 
 		select(0);
 
@@ -148,7 +161,7 @@ public class WndHeroInfo extends WndTabbed {
 	@Override
 	public void offset(int xOffset, int yOffset) {
 		super.offset(xOffset, yOffset);
-		talentInfo.layout();
+		if (talentInfo != null) talentInfo.layout();
 	}
 
 	private static class HeroInfoTab extends Component {
@@ -207,6 +220,22 @@ public class WndHeroInfo extends WndTabbed {
 							new ItemSprite(ItemSpriteSheet.CUDGEL),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
+				//Xianxia
+				case ORTHODOX:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD),
+							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ),
+							Icons.TALENT.get()};
+					break;
+				case DEMONIC:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.DAGGER),
+							new ItemSprite(ItemSpriteSheet.THROWING_KNIFE),
+							Icons.TALENT.get()};
+					break;
+				case YAO:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.GLOVES),
+							Icons.GRASS.get(),
+							Icons.TALENT.get()};
+					break;
 			}
 			for (Image im : icons) {
 				add(im);
@@ -226,9 +255,11 @@ public class WndHeroInfo extends WndTabbed {
 				info[i].maxWidth((int)width - 20);
 				info[i].setPos(20, pos);
 
-				icons[i].x = (20-icons[i].width())/2;
-				icons[i].y = info[i].top() + (info[i].height() - icons[i].height())/2;
-				PixelScene.align(icons[i]);
+				if (i < icons.length) { //Xianxia: tolerate more paragraphs than icons
+					icons[i].x = (20 - icons[i].width()) / 2;
+					icons[i].y = info[i].top() + (info[i].height() - icons[i].height()) / 2;
+					PixelScene.align(icons[i]);
+				}
 
 				pos = info[i].bottom() + 4*MARGIN;
 			}

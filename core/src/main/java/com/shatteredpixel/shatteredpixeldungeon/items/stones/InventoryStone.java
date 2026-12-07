@@ -67,6 +67,7 @@ public abstract class InventoryStone extends Runestone {
 	}
 	
 	protected void useAnimation() {
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onFormation(); //Xianxia: formation art
 		curUser.spend( 1f );
 		curUser.busy();
 		curUser.sprite.operate(curUser.pos);

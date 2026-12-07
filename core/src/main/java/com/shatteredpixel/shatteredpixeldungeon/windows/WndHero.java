@@ -55,10 +55,11 @@ import java.util.Locale;
 public class WndHero extends WndTabbed {
 	
 	private static final int WIDTH		= 120;
-	private static final int HEIGHT		= 120;
+	private static final int HEIGHT		= 150; //Xianxia: room for the realm line and the breakthrough button (was 120)
 	
 	private StatsTab stats;
 	private TalentsTab talents;
+	private com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsTab arts; //Xianxia: arts instead of talents
 	private BuffsTab buffs;
 
 	public static int lastIdx = 0;
@@ -72,9 +73,15 @@ public class WndHero extends WndTabbed {
 		stats = new StatsTab();
 		add( stats );
 
-		talents = new TalentsTab();
-		add(talents);
-		talents.setRect(0, 0, WIDTH, HEIGHT);
+		if (Dungeon.hero.heroClass.isXianxia()) {
+			arts = new com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsTab();
+			add(arts);
+			arts.setRect(0, 0, WIDTH, HEIGHT);
+		} else {
+			talents = new TalentsTab();
+			add(talents);
+			talents.setRect(0, 0, WIDTH, HEIGHT);
+		}
 
 		buffs = new BuffsTab();
 		add( buffs );
@@ -98,7 +105,11 @@ public class WndHero extends WndTabbed {
 				super.select( value );
 				if (selected) lastIdx = 1;
 				if (selected) StatusPane.talentBlink = 0;
-				talents.visible = talents.active = selected;
+				if (talents != null) talents.visible = talents.active = selected;
+				if (arts != null) {
+					arts.visible = arts.active = selected;
+					if (selected) arts.refresh();
+				}
 			}
 		} );
 		add( new IconTab( Icons.get(Icons.BUFFS) ) {
@@ -111,9 +122,12 @@ public class WndHero extends WndTabbed {
 
 		layoutTabs();
 
-		talents.setRect(0, 0, WIDTH, HEIGHT);
-		talents.pane.scrollTo(0, talents.pane.content().height() - talents.pane.height());
-		talents.layout();
+		if (talents != null) {
+			talents.setRect(0, 0, WIDTH, HEIGHT);
+			talents.pane.scrollTo(0, talents.pane.content().height() - talents.pane.height());
+			talents.layout();
+		}
+		if (arts != null) arts.setRect(0, 0, WIDTH, HEIGHT);
 
 		select( lastIdx );
 	}
@@ -131,7 +145,8 @@ public class WndHero extends WndTabbed {
 	@Override
 	public void offset(int xOffset, int yOffset) {
 		super.offset(xOffset, yOffset);
-		talents.layout();
+		if (talents != null) talents.layout();
+		if (arts != null) arts.setRect(0, 0, WIDTH, HEIGHT);
 		buffs.layout();
 	}
 
@@ -192,7 +207,18 @@ public class WndHero extends WndTabbed {
 			else                        statSlot( Messages.get(this, "str"), hero.STR() );
 			if (hero.shielding() > 0)   statSlot( Messages.get(this, "health"), hero.HP + "+" + hero.shielding() + "/" + hero.HT );
 			else                        statSlot( Messages.get(this, "health"), (hero.HP) + "/" + hero.HT );
-			statSlot( Messages.get(this, "exp"), hero.exp + "/" + hero.maxExp() );
+			//Xianxia: the realm, the bottleneck and the breakthrough
+			if (hero.heroClass.isXianxia()) {
+				statSlot( Messages.get(WndHero.class, "realm"), com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(hero.lvl) );
+				if (com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.isPeak(hero.lvl) && hero.exp >= hero.maxExp()) {
+					statSlot( Messages.get(this, "exp"), Messages.get(WndHero.class, "exp_full") );
+				} else {
+					statSlot( Messages.get(this, "exp"), hero.exp + "/" + hero.maxExp() );
+				}
+				addXianxiaButtons(hero);
+			} else {
+				statSlot( Messages.get(this, "exp"), hero.exp + "/" + hero.maxExp() );
+			}
 
 			pos += GAP;
 
@@ -211,6 +237,69 @@ public class WndHero extends WndTabbed {
 			}
 
 			pos += GAP;
+		}
+
+		//Xianxia: "break through" when the tribulation can start, plus dev buttons in debug builds
+		private void addXianxiaButtons(final Hero hero){
+			if (com.shatteredpixel.shatteredpixeldungeon.xianxia.Tribulation.canStart(hero)) {
+				final boolean asc = com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.isAscension(hero.lvl);
+				com.shatteredpixel.shatteredpixeldungeon.ui.RedButton btn = new com.shatteredpixel.shatteredpixeldungeon.ui.RedButton(
+						Messages.get(WndHero.class, asc ? "ascend" : "breakthrough"), 7) {
+					@Override
+					protected void onClick() {
+						GameScene.show(new WndOptions(
+								Messages.get(WndHero.class, asc ? "ascend" : "breakthrough"),
+								Messages.get(WndHero.class, asc ? "ascend_confirm" : "breakthrough_confirm"),
+								Messages.get(WndHero.class, "yes"), Messages.get(WndHero.class, "no")) {
+							@Override
+							protected void onSelect(int index) {
+								if (index == 0) {
+									WndHero.this.hide();
+									com.shatteredpixel.shatteredpixeldungeon.xianxia.Tribulation.start(hero);
+								}
+							}
+						});
+					}
+				};
+				btn.textColor(Window.TITLE_COLOR);
+				btn.setRect(0, pos, WIDTH, 16);
+				add(btn);
+				pos = btn.bottom() + GAP;
+			} else if (hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.Injury.class) != null
+					&& com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.isPeak(hero.lvl)) {
+				statSlot(Messages.get(WndHero.class, "injured"), "");
+			}
+
+			if (com.watabou.utils.DeviceCompat.isDebug()) {
+				String[] labels = {"Lv+1", "Lv+10", "Arts+50"};
+				float w = WIDTH / 3f;
+				for (int i = 0; i < 3; i++) {
+					final int which = i;
+					com.shatteredpixel.shatteredpixeldungeon.ui.RedButton b = new com.shatteredpixel.shatteredpixeldungeon.ui.RedButton(labels[i], 6) {
+						@Override
+						protected void onClick() {
+							if (which == 2) {
+								for (com.shatteredpixel.shatteredpixeldungeon.xianxia.Art a : com.shatteredpixel.shatteredpixeldungeon.xianxia.Art.values()) {
+									com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsBook.get(hero).addExp(a, 50);
+								}
+							} else {
+								int n = which == 0 ? 1 : 10;
+								for (int k = 0; k < n && hero.lvl < Hero.MAX_LEVEL; k++) {
+									if (com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.isPeak(hero.lvl)) {
+										com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.breakthrough(hero);
+									} else {
+										hero.earnExp(hero.maxExp() - hero.exp, Hero.class);
+									}
+								}
+							}
+							initialize();
+						}
+					};
+					b.setRect(i * w, pos, w, 14);
+					add(b);
+				}
+				pos += 14 + GAP;
+			}
 		}
 
 		private void statSlot( String label, String value ) {

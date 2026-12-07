@@ -763,6 +763,7 @@ public class AlchemyScene extends PixelScene {
 
 		Statistics.itemsCrafted++;
 		Badges.validateItemsCrafted();
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onCraft(); //Xianxia: alchemy art
 
 		saveNeeded = false;
 		try {

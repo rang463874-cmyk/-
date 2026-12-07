@@ -211,7 +211,8 @@ public class Tengu extends Mob {
 	@Override
 	public void die( Object cause ) {
 		
-		if (Dungeon.hero.subClass == HeroSubClass.NONE) {
+		//Xianxia: no subclasses (owner), so no mask
+		if (Dungeon.hero.subClass == HeroSubClass.NONE && !Dungeon.hero.heroClass.isXianxia()) {
 			Dungeon.level.drop( new TengusMask(), pos ).sprite.drop();
 		}
 		

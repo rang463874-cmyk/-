@@ -57,6 +57,7 @@ public abstract class Runestone extends Item {
 				Catalog.countUse(getClass());
 				Talent.onRunestoneUsed(curUser, cell, getClass());
 			}
+			if (!(this instanceof InventoryStone)) com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onFormation(); //Xianxia: formation art
 			activate(cell);
 			if (Actor.findChar(cell) == null) Dungeon.level.pressCell( cell );
 			Invisibility.dispel();

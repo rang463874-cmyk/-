@@ -192,7 +192,7 @@ public class HeroSelectScene extends PixelScene {
 		infoButton.setSize(20, 21);
 		add(infoButton);
 
-		for (HeroClass cl : HeroClass.values()){
+		for (HeroClass cl : HeroClass.selectable()){ //Xianxia: only the three cultivators
 			HeroBtn button = new HeroBtn(cl);
 			add(button);
 			heroBtns.add(button);

@@ -202,7 +202,7 @@ public class Hero extends Char {
 		alignment = Alignment.ALLY;
 	}
 	
-	public static final int MAX_LEVEL = 30;
+	public static final int MAX_LEVEL = com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.MAX_LEVEL; //Xianxia: realms run to level 200 (was 30)
 
 	public static final int STARTING_STR = 10;
 	
@@ -391,6 +391,7 @@ public class Hero extends Char {
 	}
 
 	public int talentPointsAvailable(int tier){
+		if (heroClass.isXianxia()) return 0; //Xianxia: talents are removed (owner)
 		if (lvl < (Talent.tierLevelThresholds[tier] - 1)
 			|| (tier == 3 && subClass == HeroSubClass.NONE)
 			|| (tier == 4 && armorAbility == null)) {
@@ -557,6 +558,8 @@ public class Hero extends Char {
 			accuracy *= 1.50f;
 		}
 		
+		accuracy *= com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.accuracyMult(this); //Xianxia: weapon arts
+
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
 		} else {
@@ -581,6 +584,7 @@ public class Hero extends Char {
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
+		evasion *= com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.evasionMult(this); //Xianxia: movement art
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -661,6 +665,8 @@ public class Hero extends Char {
 		if (buff(HoldFast.class) != null){
 			dr += buff(HoldFast.class).armorBonus();
 		}
+
+		dr += com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.drBonus(this); //Xianxia: guard art
 		
 		return dr;
 	}
@@ -696,6 +702,8 @@ public class Hero extends Char {
 				&& (buff(Recharging.class) != null || buff(ArtifactRecharge.class) != null)){
 			dmg = Math.round(dmg * (1.025f + .025f*pointsInTalent(Talent.WEAPON_RECHARGING)));
 		}
+
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.heroDamage(this, dmg); //Xianxia: weapon arts, injury
 
 		if (dmg < 0) dmg = 0;
 		return dmg;
@@ -1523,6 +1531,7 @@ public class Hero extends Char {
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onHeroHit(this, enemy, damage); //Xianxia: weapon/blood arts
 
 		KindOfWeapon wep;
 		if (RingOfForce.fightingUnarmed(this) && !RingOfForce.unarmedGetsWeaponEnchantment(this)){
@@ -1584,6 +1593,7 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onHeroStruck(this, enemy, damage); //Xianxia: guard art
 		
 		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
 			Berserk berserk = Buff.affect(this, Berserk.class);
@@ -2056,6 +2066,11 @@ public class Hero extends Char {
 		
 		boolean levelUp = false;
 		while (this.exp >= maxExp()) {
+			//Xianxia: a realm's peak is a bottleneck until the hero breaks through
+			if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.blocksLevel(this)){
+				this.exp = maxExp();
+				break;
+			}
 			this.exp -= maxExp();
 
 			if (buff(Talent.WandPreservationCounter.class) != null
@@ -2093,7 +2108,7 @@ public class Hero extends Char {
 				GLog.p( Messages.get(this, "new_level") );
 				sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, "level_up") );
 				Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
-				if (lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){
+				if (!heroClass.isXianxia() && lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){ //Xianxia: no talents
 					GLog.newLine();
 					GLog.p( Messages.get(this, "new_talent") );
 					StatusPane.talentBlink = 10f;
