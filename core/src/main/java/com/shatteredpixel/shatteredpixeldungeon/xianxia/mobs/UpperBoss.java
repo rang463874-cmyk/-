@@ -394,12 +394,17 @@ public abstract class UpperBoss extends UpperMob {
 		super.damage(dmg, src);
 		if (isAlive() && !wasEnraged && enraged()) {
 			BossHealthBar.bleed(true);
-			yell(Messages.get(this, "enraged"));
+			String line = enragedLine();
+			if (line != null) yell(line);
 			onEnraged();
 		}
 	}
 
 	protected void onEnraged() {
+	}
+
+	protected String enragedLine() {
+		return Messages.get(this, "enraged");
 	}
 
 	@Override

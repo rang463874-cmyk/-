@@ -21,10 +21,13 @@ Use only genre-common elements; never characters or settings from specific novel
 - Dec 7 2026 (0.3): app label 선도 픽셀 던전; per-level growth tuned later; upper-realm monsters = orthodox cultivators,
   demonic cultivators and yao beasts, with bosses in the same spirit; consult the Korean xianxia setting summaries on
   Namuwiki (namu.wiki refuses automated fetches behind a Cloudflare challenge, so ask the owner to paste the parts).
+- Dec 7 2026 (0.4): nothing grows past daluo; after the upper realm's final boss the hero reincarnates to unlock perks
+  and other content (what content: open); floor 46's final boss is a doppelganger of the two paths the hero did not
+  choose; the owner will write prompts for upper-realm monster/boss art later.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.3.0, `appVersionCode` 3),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.4.0, `appVersionCode` 4),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -78,10 +81,21 @@ Use only genre-common elements; never characters or settings from specific novel
     while one lives (`UpperMobs.bossAlive` in `XianxiaHooks.transitionAllowed`).
   - `UpperMobs.rotation`: bands 27-31 yao, 32-36 demonic, 37-41 orthodox, 42-46 mixed; `UpperRealmLevel.createMob`
     uses it (no more CelestialMight on new mobs; the class stays for 0.2 saves). All in the bestiary (REGIONAL/BOSSES).
+- 0.4 (Dec 7 2026):
+  - `xianxia/mobs/HeartDemon` (심마, floor 46 via `UpperMobs.bossFor`): `forms` = the two of ORTHODOX/DEMONIC/YAO that
+    aren't the hero's class (random order, saved); `phase` 0 -> 1 at half health (`onEnraged`, `enragedLine` null) -> 2
+    (merged, all skills, cooldowns -1) below 20%. Nine skill ids, three per path, gated by `usable`. Sprite
+    `HeartDemon.DoppelSprite` = the path's hero sheet (vanilla 12x15 frames) tinted, rebuilt on `setForm`.
+  - `xianxia/Rebirth`: with the final boss dead, floor 46's exit (in `transitionAllowed`) shows a hint, and tapping it
+    while standing on it opens `offer()` -> perk choice -> `Dungeon.win(Amulet.class)`, delete save, RankingsScene.
+    Kept in SPDSettings (`xianxia_rebirths`, `xianxia_perk_<PERK>` 0..3): PAST_LIFE (meditationFactor), SPIRIT_ROOT
+    (Qi.max), REBORN_BODY (Hero.updateHT -> `XianxiaHooks.heroHT`), TREASURE (initHero pills), TALENT
+    (XianxiaHooks.train), HEAVEN_FAVOR (Tribulation strike). `Rebirth.summary` is appended to the manual's description.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
-- Strings: English and Korean only, appended directly to messages/*.properties under `###### Xianxia: ... ######`
+- Strings: English and Korean only; `%%` only in strings fetched with format args (Messages.get without args returns
+  the raw text), appended directly to messages/*.properties under `###### Xianxia: ... ######`
   headers (no source copies). Keys of classes in `xianxia/` start with `xianxia.` and live in actors*.properties.
 - Compile check without Gradle/Maven access: `bash tools/compilecheck/check.sh` (prints `exit: 0`).
 - Headless level generation test: Gdx.app/files/Preferences stubbed with java.lang.reflect.Proxy,

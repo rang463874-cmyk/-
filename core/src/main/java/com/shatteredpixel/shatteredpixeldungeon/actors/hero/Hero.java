@@ -263,6 +263,7 @@ public class Hero extends Char {
 		HT = 20 + 5*(lvl-1) + HTBoost;
 		float multiplier = RingOfMight.HTMultiplier(this);
 		HT = Math.round(multiplier * HT);
+		if (heroClass.isXianxia()) HT = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.heroHT(this, HT); //Xianxia: rebirth perk
 		
 		if (buff(ElixirOfMight.HTBoost.class) != null){
 			HT += buff(ElixirOfMight.HTBoost.class).boost();

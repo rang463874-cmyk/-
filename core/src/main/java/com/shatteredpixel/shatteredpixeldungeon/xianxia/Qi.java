@@ -63,6 +63,7 @@ public class Qi extends Buff {
 		Hero hero = (Hero) target;
 		int m = 20 + 8 * Realm.of(hero.lvl).ordinal();
 		if (kind() == Kind.IMMORTAL) m = Math.round(m * 1.5f);
+		m = Math.round(m * Rebirth.qiMult());
 		return m;
 	}
 

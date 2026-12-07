@@ -55,7 +55,7 @@ public class XianxiaHooks {
 
 	public static void train(Art a, float mult){
 		Hero h = hero();
-		if (h != null && h.isAlive()) book(h).train(a, mult);
+		if (h != null && h.isAlive()) book(h).train(a, mult * Rebirth.artsMult());
 	}
 
 	public static void train(Art a){
@@ -92,9 +92,11 @@ public class XianxiaHooks {
 			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "no_way_down"));
 			return false;
 		}
-		//the upper realm's last floor: nothing is built past it yet
-		if (Dungeon.depth == UPPER_LAST && t.type == LevelTransition.Type.REGULAR_EXIT){
-			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "sealed_beyond"));
+		//the upper realm's last floor: past the final boss lies only rebirth (환생)
+		if (Dungeon.depth == UPPER_LAST && t.type == LevelTransition.Type.REGULAR_EXIT
+				&& !com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperMobs.bossAlive(Dungeon.level)){
+			if (cell == h.pos) Rebirth.offer();
+			else GLog.i(Messages.get(XianxiaHooks.class, "rebirth_hint"));
 			return false;
 		}
 		//an upper realm boss seals the way up while it lives
@@ -154,11 +156,18 @@ public class XianxiaHooks {
 	}
 
 	public static float meditationFactor(Hero h){
+		float f;
 		switch (h.heroClass){
-			case ORTHODOX: return 1.25f;
-			case DEMONIC:  return 0.6f;
-			default:       return 1f;
+			case ORTHODOX: f = 1.25f; break;
+			case DEMONIC:  f = 0.6f; break;
+			default:       f = 1f; break;
 		}
+		return f * Rebirth.meditationMult();
+	}
+
+	//max HP: the rebirth perk
+	public static int heroHT(Hero h, int ht){
+		return Math.round(ht * Rebirth.hpMult());
 	}
 
 	public static boolean canMeditate(Hero h){
@@ -222,6 +231,7 @@ public class XianxiaHooks {
 		CultivationManual manual = new CultivationManual();
 		manual.collect();
 		com.shatteredpixel.shatteredpixeldungeon.Dungeon.quickslot.setSlot(1, manual);
+		Rebirth.onInitHero(h);
 	}
 
 	//Hero.damage: immortal qi hardens the body

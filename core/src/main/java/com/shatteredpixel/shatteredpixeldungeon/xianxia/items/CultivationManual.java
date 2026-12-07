@@ -121,6 +121,8 @@ public class CultivationManual extends Item {
 			for (Technique t : Technique.known(hero)){
 				sb.append("\n_- ").append(t.title()).append("_ (").append(t.cost).append(")");
 			}
+			String rebirth = com.shatteredpixel.shatteredpixeldungeon.xianxia.Rebirth.summary();
+			if (rebirth != null) sb.append("\n\n").append(rebirth);
 		}
 		return sb.toString();
 	}

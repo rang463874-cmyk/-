@@ -243,7 +243,8 @@ public enum Bestiary {
 		//Xianxia: the upper realm's bosses
 		BOSSES.addEntities(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FloodDragonKing.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.BloodSeaPatriarch.class,
-				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.SwordImmortal.class);
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.SwordImmortal.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.HeartDemon.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
 

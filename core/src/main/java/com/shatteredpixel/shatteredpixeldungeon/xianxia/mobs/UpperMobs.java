@@ -18,7 +18,8 @@ import java.util.ArrayList;
 /**
  * Xianxia: who lives where in the upper realm. Four bands of five floors; each of the first three leans on
  * one faction and ends with that faction's boss (yao 27-31 -> flood dragon king, demonic 32-36 -> blood sea
- * patriarch, orthodox 37-41 -> sword immortal); 42-46 mixes all three.
+ * patriarch, orthodox 37-41 -> sword immortal); 42-46 mixes all three and ends with the heart demon, the doppelganger
+ * of the two paths the hero did not choose.
  */
 public class UpperMobs {
 
@@ -31,6 +32,7 @@ public class UpperMobs {
 			case 31: return FloodDragonKing.class;
 			case 36: return BloodSeaPatriarch.class;
 			case 41: return SwordImmortal.class;
+			case 46: return HeartDemon.class;
 			default: return null;
 		}
 	}

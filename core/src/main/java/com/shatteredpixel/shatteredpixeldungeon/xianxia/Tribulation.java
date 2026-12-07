@@ -130,7 +130,7 @@ public class Tribulation extends Buff {
 
 	//false when the tribulation failed
 	private boolean strike(Hero hero){
-		int dmg = Math.max(1, Math.round(hero.HT * strikePercent()));
+		int dmg = Math.max(1, Math.round(hero.HT * strikePercent() * Rebirth.tribulationMult()));
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		for (int c : marked){
 			PointF to = DungeonTilemap.tileCenterToWorld(c);
