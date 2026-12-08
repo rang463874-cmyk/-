@@ -55,8 +55,11 @@ public class Belongings implements Iterable<Item> {
 		{
 			image = ItemSpriteSheet.BACKPACK;
 		}
+		//Xianxia 0.16: the worn storage pouch's grade (xianxia/items/StoragePouch), 0 = none
+		public int pouch = 0;
+
 		public int capacity(){
-			int cap = super.capacity();
+			int cap = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.StoragePouch.capacity(super.capacity(), pouch); //Xianxia
 			for (Item item : items){
 				if (item instanceof Bag){
 					cap++;
@@ -67,6 +70,21 @@ public class Belongings implements Iterable<Item> {
 				cap--;
 			}
 			return cap;
+		}
+
+		//Xianxia: the pouch is read before the items, so a full big bag loads whole
+		private static final String POUCH = "xianxia_pouch";
+
+		@Override
+		public void storeInBundle(com.watabou.utils.Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(POUCH, pouch);
+		}
+
+		@Override
+		public void restoreFromBundle(com.watabou.utils.Bundle bundle) {
+			pouch = bundle.getInt(POUCH);
+			super.restoreFromBundle(bundle);
 		}
 	}
 

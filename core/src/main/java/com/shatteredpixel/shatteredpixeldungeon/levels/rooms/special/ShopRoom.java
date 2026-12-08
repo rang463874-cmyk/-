@@ -225,7 +225,7 @@ public class ShopRoom extends SpecialRoom {
 
 		MeleeWeapon w;
 		MissileWeapon m;
-		switch (Dungeon.depth) {
+		switch (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.shopDepth(Dungeon.depth)) { //Xianxia: upper shops stock like the last one
 		case 6: default:
 			w = (MeleeWeapon) Generator.random(Generator.wepTiers[1]);
 			m = (MissileWeapon) Generator.random(Generator.misTiers[1]);
@@ -268,6 +268,8 @@ public class ShopRoom extends SpecialRoom {
 		itemsToSpawn.add( TippedDart.randomTipped(2) );
 
 		itemsToSpawn.add( new Alchemize().quantity(Random.IntRange(2, 3)));
+
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.addShopStock(itemsToSpawn); //Xianxia: storage pouch, upper realm goods
 
 		Bag bag = ChooseBag(Dungeon.hero.belongings);
 		if (bag != null) {

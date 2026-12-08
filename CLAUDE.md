@@ -42,10 +42,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   as given, numbers Claude's.
 - Dec 8 2026 (0.15): regular floors larger by walkable area, x2 below (1..25) and x3 in the upper realm; far-away
   enemies stay frozen instead of the whole floor acting.
+- Dec 8 2026 (0.16): storage pouches (저물대) bought in shops enlarge the backpack (x2, x3, x5, ...), a higher grade on a
+  later floor replaces the old one; the catalog drops the vanilla classes' items and lists the mod's items, methods,
+  spells, techniques and arts.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.15.0, `appVersionCode` 16),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.16.0, `appVersionCode` 17),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -240,6 +243,18 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `scaleItems` loose items x1.5/x2. `XianxiaHooks.dormant(mob)` at the top of `Mob.act`: an ENEMY that isn't HUNTING, not
   boss/miniboss, more than `DORMANT_RANGE` 24 from the hero on an enlarged RegularLevel just spends a turn. The gu jar
   falls back to a 3x3 clearing when no 5x5 one exists.
+- 0.16 (Dec 8 2026): `xianxia/items/StoragePouch` (tier 1..8, `MULT` 2/3/5/7/10/12/15/20 x the backpack's 20; icons
+  `ItemSpriteSheet.STORAGE_POUCH` = xy(1, 49) +0..7, row 49, TX_HEIGHT 784; `doPickUp` sets `Belongings.Backpack.pouch`
+  (saved as `xianxia_pouch`, read before the items) and the pouch is used up; a worse one just goes in the pack;
+  `tierForDepth`: 6/11/16/imp 20-21/upper 27,32,37,42). `XianxiaHooks.addShopStock` from `ShopRoom.generateItems` (pouch via
+  `forShop` unless one as good is worn; upper shops add pills, a talisman, a disk, a spirit pill), `upperShop` in
+  `Dungeon.shopOnLevel`, `shopDepth` maps upper floors to the 20/21 stock table. `WndBag` pages (`bagSlots`, 20 slots a page,
+  `placePageBar` < n/m >, static `page`); `InventoryPane` pages by tapping the backpack button again. `Catalog`: `removeItems`
+  for the vanilla classes' items (MagesStaff, class armors, CloakOfShadows, HolyTome, BrokenSeal, SpiritBow, TengusMask,
+  KingsCrown, remains but SealShard), new TREASURES/PILLS/HERBS/TALISMANS/FORMATIONS/MANUALS/MATERIALS first in their lists
+  (`Elixir.ALL`, `SpiritHerb.ALL`, `Talisman.ALL`, `FormationDisk.ALL`, `Treasure.all()` are public for it).
+  `xianxia/DaoCodex`: the catalog tab's fifth button (`WndJournal.CatalogTab.DAO_IDX`), Gongfa/Spell/Technique/Art entries,
+  seen keys "M:/S:/T:/A:NAME" synced from `XianxiaHooks.tick`, stored in the journal file (`Journal` load/save, `dirty`).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

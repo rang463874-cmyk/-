@@ -581,6 +581,13 @@ public abstract class Treasure extends Artifact {
 					WujiCauldron.class, EdictSlip.class, GenesisHammer.class, ChaosDisk.class},
 	};
 
+	/** 0.16: all 90 in book order, for the catalog */
+	public static Class<?>[] all() {
+		java.util.ArrayList<Class<?>> out = new java.util.ArrayList<>();
+		for (Class<?>[] t : BY_TIER) java.util.Collections.addAll(out, t);
+		return out.toArray(new Class<?>[0]);
+	}
+
 	public static Class<?>[] ofTier(int tier) {
 		return BY_TIER[tier];
 	}

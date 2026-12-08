@@ -435,7 +435,8 @@ public class Dungeon {
 	}
 	
 	public static boolean shopOnLevel() {
-		return depth == 6 || depth == 11 || depth == 16;
+		return depth == 6 || depth == 11 || depth == 16
+				|| (branch == 0 && com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.upperShop(depth)); //Xianxia: shops in the upper realm
 	}
 	
 	public static boolean bossLevel() {

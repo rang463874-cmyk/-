@@ -152,7 +152,16 @@ public enum Catalog {
 	TIPPED_DARTS,
 	BREWS_ELIXIRS,
 	SPELLS,
-	MISC_CONSUMABLES;
+	MISC_CONSUMABLES,
+
+	//Xianxia 0.16: the mod's items
+	TREASURES,
+	PILLS,
+	HERBS,
+	TALISMANS,
+	FORMATIONS,
+	MANUALS,
+	MATERIALS;
 
 	//tracks whether an item has been collected while identified
 	private final LinkedHashMap<Class<?>, Boolean> seen = new LinkedHashMap<>();
@@ -264,6 +273,57 @@ public enum Catalog {
 				LiquidMetal.class, ArcaneResin.class,
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class);
 
+		//Xianxia 0.16 (owner): the vanilla classes' own items can't be had any more (their starting gear, class armor,
+		//Tengu's mask, the dwarf king's crown, their remains; the xianxia heroes leave a seal shard), so they leave the
+		//catalog, and the mod's items join it
+		MELEE_WEAPONS.removeItems(com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff.class);
+		ARMOR.removeItems(com.shatteredpixel.shatteredpixeldungeon.items.armor.WarriorArmor.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.armor.MageArmor.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.armor.RogueArmor.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.armor.HuntressArmor.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.armor.DuelistArmor.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.armor.ClericArmor.class);
+		ARTIFACTS.removeItems(com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome.class);
+		MISC_EQUIPMENT.removeItems(BrokenSeal.class, SpiritBow.class);
+		MISC_EQUIPMENT.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.StoragePouch.class);
+		MISC_CONSUMABLES.removeItems(TengusMask.class, KingsCrown.class, BrokenStaff.class, CloakScrap.class,
+				BowFragment.class, BrokenHilt.class, TornPage.class);
+
+		TREASURES.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.all());
+		PILLS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill.class);
+		PILLS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ALL);
+		PILLS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.QiBloodPill.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.GreenwoodAntidote.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.SpiritQiPill.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.TemperPill.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.ClearSoulPill.class);
+		HERBS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.ALL);
+		TALISMANS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.ALL);
+		FORMATIONS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.ALL);
+		MANUALS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.CultivationManual.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MethodManual.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpellSlip.class);
+		MATERIALS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.BloodGrass.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.HeartSap.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.FoxTailPowder.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.IronMarrow.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.DreamHerb.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.SwordShard.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.SpiritRattan.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.FoxPearl.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.IronPlate.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.PhantomCrystal.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.GuKingCore.class);
+
+	}
+
+	//Xianxia
+	private void removeItems( Class<?>... items){
+		for (Class<?> item : items){
+			seen.remove(item);
+			useCount.remove(item);
+		}
 	}
 
 	public static ArrayList<Catalog> equipmentCatalogs = new ArrayList<>();
@@ -278,6 +338,7 @@ public enum Catalog {
 		equipmentCatalogs.add(ARTIFACTS);
 		equipmentCatalogs.add(TRINKETS);
 		equipmentCatalogs.add(MISC_EQUIPMENT);
+		equipmentCatalogs.add(0, TREASURES); //Xianxia: the mod's items first
 	}
 
 	public static ArrayList<Catalog> consumableCatalogs = new ArrayList<>();
@@ -294,6 +355,8 @@ public enum Catalog {
 		consumableCatalogs.add(BREWS_ELIXIRS);
 		consumableCatalogs.add(SPELLS);
 		consumableCatalogs.add(MISC_CONSUMABLES);
+		//Xianxia: the mod's items first
+		consumableCatalogs.addAll(0, java.util.Arrays.asList(PILLS, HERBS, TALISMANS, FORMATIONS, MANUALS, MATERIALS));
 	}
 	
 	public static boolean isSeen(Class<?> cls){

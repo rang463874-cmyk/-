@@ -519,3 +519,35 @@ for j, k in enumerate(LOOT):
     im.paste(loot(k), (j * 16, (ROW + 15) * 16))
 im.save(PNG)
 print('items.png', im.size)
+
+# ---- 0.16: storage pouches (저물대), ItemSpriteSheet.STORAGE_POUCH = xy(1, 49), StoragePouch.tier 1..8 -> +0..7 ----
+def pouch(cloth, tie, gem):
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    d.polygon([(4, 5), (11, 5), (14, 13), (12, 15), (3, 15), (1, 13)], fill=(30, 20, 15, 255))
+    d.polygon([(5, 6), (10, 6), (13, 13), (11, 14), (4, 14), (2, 13)], fill=cloth)
+    d.line((3, 11, 12, 11), fill=tuple(max(0, v - 40) if i < 3 else 255 for i, v in enumerate(cloth)))
+    d.polygon([(5, 1), (10, 1), (11, 4), (4, 4)], fill=(30, 20, 15, 255))
+    d.polygon([(6, 2), (9, 2), (10, 3), (5, 3)], fill=cloth)
+    d.line((4, 5, 11, 5), fill=tie)
+    if gem is not None:
+        d.ellipse((6, 8, 9, 11), fill=(30, 20, 15, 255)); d.rectangle((7, 9, 8, 10), fill=gem)
+    return im
+
+POUCHES = [
+    ((150, 110, 70, 255), (90, 60, 30, 255), None),                       # 1 하품: plain hemp
+    ((120, 150, 90, 255), (200, 180, 80, 255), None),                     # 2 중품: green, gold tie
+    ((80, 110, 170, 255), (220, 200, 90, 255), (180, 230, 255, 255)),     # 3 상품: blue, jade
+    ((150, 60, 70, 255), (240, 210, 90, 255), (255, 230, 120, 255)),      # 4 극품: crimson, gold
+    ((200, 200, 215, 255), (120, 200, 230, 255), (120, 230, 255, 255)),   # 5 영품: silver
+    ((235, 215, 120, 255), (255, 250, 210, 255), (255, 120, 120, 255)),   # 6 선품: gold
+    ((120, 70, 170, 255), (240, 220, 120, 255), (255, 255, 255, 255)),    # 7 천품: violet
+    ((250, 250, 240, 255), (255, 200, 60, 255), (255, 90, 200, 255)),     # 8 성품: white jade
+]
+need = (ROW + 17) * 16
+if im.size[1] < need:
+    big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
+im.paste(Image.new('RGBA', (256, 16)), (0, (ROW + 16) * 16))
+for j, (c, t, g) in enumerate(POUCHES):
+    im.paste(pouch(c, t, g), (j * 16, (ROW + 16) * 16))
+im.save(PNG)
+print('items.png', im.size)

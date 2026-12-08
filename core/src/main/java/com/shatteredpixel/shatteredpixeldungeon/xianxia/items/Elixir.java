@@ -167,6 +167,15 @@ public abstract class Elixir extends Item {
 	private static final Class<?>[] PRECIOUS_UPPER = {GoldenCorePill.class, RevivalPill.class, DivinePill.class,
 			NineGatePill.class, GreatRevivalPill.class};
 
+	/** 0.16: every pill in book order, for the catalog */
+	public static final Class<?>[] ALL = {HealingPill.class, QiPill.class, FastingPill.class, ClearHeartPill.class, VajraPill.class,
+			SwiftPill.class, FuryPill.class, InsightPill.class, BreakthroughPill.class, MarrowPill.class, GoldenCorePill.class,
+			RevivalPill.class, InvisPill.class, SensePill.class, AntidotePill.class, BloodPill.class, FoundationPill.class,
+			RootPill.class, QiCapPill.class, CrystalPill.class, NascentPill.class, DivinePill.class, NineGatePill.class,
+			SoulPill.class, LifePill.class, GreatRevivalPill.class, IronSkinPill.class, SwordHeartPill.class, RegrowthPill.class,
+			PurgePill.class, FrostHeartPill.class, OceanPill.class, BlazePill.class, PureYangPill.class, MeridianPill.class,
+			UnmovingPill.class, ThunderPill.class, TribulationWardPill.class};
+
 	private static Class<?>[] precious(int depth) {
 		return XianxiaHooks.isUpper(depth) ? PRECIOUS_UPPER : PRECIOUS;
 	}

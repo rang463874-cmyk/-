@@ -266,7 +266,7 @@ public abstract class Talisman extends Item {
 
 	// ---- loot ----
 
-	private static final Class<?>[] ALL = {
+	public static final Class<?>[] ALL = { //public for the catalog
 			FireT.class, FrostT.class, ThunderT.class, WardT.class, SwiftT.class,
 			KarmaTransfer.class, Fortune.class, KarmaSever.class, BorrowedLife.class,
 			Bloom.class, MirrorFlower.class, Oblivion.class, ReturnLight.class,

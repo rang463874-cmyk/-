@@ -89,6 +89,10 @@ public abstract class SpiritHerb extends Item {
 
 	// ---- loot ----
 
+	/** 0.16: every herb, for the catalog */
+	public static final Class<?>[] ALL = {Ginseng.class, Lingzhi.class, SnowLotus.class, VermilionFruit.class,
+			BloodGrass.class, DragonFruit.class, NineLeaf.class};
+
 	private static final Class<?>[] COMMON = {Ginseng.class, BloodGrass.class, SnowLotus.class};
 	private static final Class<?>[] UNCOMMON = {Lingzhi.class, VermilionFruit.class, NineLeaf.class};
 

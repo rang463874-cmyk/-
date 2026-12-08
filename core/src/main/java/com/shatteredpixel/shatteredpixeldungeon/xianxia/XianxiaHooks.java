@@ -114,6 +114,28 @@ public class XianxiaHooks {
 		return Dungeon.level.distance(m.pos, h.pos) > DORMANT_RANGE;
 	}
 
+	//0.16: shops in the upper realm, at the start of each five-floor band
+	public static boolean upperShop(int depth){
+		return isUpper(depth) && (depth - UPPER_FIRST) % 5 == 0 && depth < UPPER_LAST;
+	}
+
+	//ShopRoom.generateItems' stock table: the upper realm's shops stock like the imp's
+	public static int shopDepth(int depth){
+		return isUpper(depth) ? 20 : depth;
+	}
+
+	public static void addShopStock(java.util.ArrayList<com.shatteredpixel.shatteredpixeldungeon.items.Item> stock){
+		com.shatteredpixel.shatteredpixeldungeon.items.Item p = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.StoragePouch.forShop();
+		if (p != null) stock.add(p);
+		if (isUpper(Dungeon.depth)){
+			stock.add(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill());
+			stock.add(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill());
+			stock.add(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman());
+			stock.add(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk());
+			stock.add(new com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill());
+		}
+	}
+
 	//the depth that level generation tables (indexed by depth, 0..26) read: the upper realm uses the halls' rows
 	public static int genDepth(int depth){
 		if (depth <= 26) return depth;
@@ -331,6 +353,7 @@ public class XianxiaHooks {
 	//Hero.act, every turn
 	public static void tick(Hero h){
 		if (!h.heroClass.isXianxia()) return;
+		DaoCodex.sync(h); //0.16: the catalog's dao page
 		//saves from before 0.6: a spirit root and a first method
 		if (h.buff(DaoBook.class) == null){
 			if (SpiritRoot.get(h) == null) SpiritRoot.roll(h);

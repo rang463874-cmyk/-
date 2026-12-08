@@ -49,6 +49,7 @@ public class Journal {
 		Catalog.restore( bundle );
 		Bestiary.restore( bundle );
 		Document.restore( bundle );
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.DaoCodex.restore( bundle ); //Xianxia: the dao page
 		
 		loaded = true;
 	}
@@ -61,7 +62,7 @@ public class Journal {
 	}
 
 	public static void saveGlobal(boolean force){
-		if (!force && !saveNeeded){
+		if (!force && !saveNeeded && !com.shatteredpixel.shatteredpixeldungeon.xianxia.DaoCodex.dirty){ //Xianxia
 			return;
 		}
 		
@@ -70,6 +71,7 @@ public class Journal {
 		Catalog.store(bundle);
 		Bestiary.store(bundle);
 		Document.store(bundle);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.DaoCodex.store(bundle); //Xianxia
 		
 		try {
 			FileUtils.bundleToFile( JOURNAL_FILE, bundle );

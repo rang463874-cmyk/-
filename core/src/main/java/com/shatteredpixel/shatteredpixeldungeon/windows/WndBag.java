@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventorySlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -109,6 +110,10 @@ public class WndBag extends WndTabbed {
 		int windowWidth = slotWidth * nCols + SLOT_MARGIN * (nCols - 1);
 		int windowHeight = TITLE_HEIGHT + slotHeight * nRows + SLOT_MARGIN * (nRows - 1);
 
+		//Xianxia 0.16: a backpack enlarged by a storage pouch is shown a page of slots at a time
+		pages = (int)Math.ceil(bagSlots(bag).size() / (float)(nCols * (nRows - 1)));
+		if (pages > 1) windowHeight += PAGE_BAR;
+
 		if (PixelScene.landscape()){
 			while (slotHeight >= 24 && (windowHeight + 20 + chrome.marginTop()) > PixelScene.uiCamera.height){
 				slotHeight--;
@@ -124,6 +129,8 @@ public class WndBag extends WndTabbed {
 		placeTitle( bag, windowWidth );
 		
 		placeItems( bag );
+
+		if (pages > 1) placePageBar( bag, windowWidth, windowHeight - PAGE_BAR ); //Xianxia
 
 		resize( windowWidth, windowHeight );
 
@@ -250,30 +257,75 @@ public class WndBag extends WndTabbed {
 		placeItem( stuff.misc != null ? stuff.misc : new Placeholder( ItemSpriteSheet.SOMETHING ) );
 		placeItem( stuff.ring != null ? stuff.ring : new Placeholder( ItemSpriteSheet.RING_HOLDER ) );
 
-		int equipped = 5;
-
-		//the container itself if it's not the root backpack
-		if (container != Dungeon.hero.belongings.backpack){
-			placeItem(container);
-			count--; //don't count this one, as it's not actually inside of itself
-		} else if (stuff.secondWep != null) {
-			//second weapon always goes to the front of view on main bag
-			placeItem(stuff.secondWep);
-			equipped++;
-		}
-
-		// Items in the bag, except other containers (they have tags at the bottom)
-		for (Item item : container.items.toArray(new Item[0])) {
-			if (!(item instanceof Bag)) {
-				placeItem( item );
-			} else {
-				count++;
+		//Xianxia 0.16: the slots after the equipment row, a page of them when the bag holds more than fit
+		java.util.ArrayList<Item> list = bagSlots(container);
+		int perPage = nCols * (nRows - 1);
+		if (pages > 1) {
+			page = Math.max(0, Math.min(pages - 1, page));
+			for (int i = page * perPage; i < Math.min(list.size(), (page + 1) * perPage); i++) {
+				placeItem(list.get(i));
 			}
+		} else {
+			for (Item item : list) placeItem(item);
 		}
-		
-		// Free Space
-		while ((count - equipped) < container.capacity()) {
-			placeItem( null );
+	}
+
+	//Xianxia 0.16: the bag itself (if not the backpack) or the second weapon, its items (bags have tabs instead),
+	//then null for each free slot; matches the vanilla count (bags take a slot and add one to the capacity)
+	private static java.util.ArrayList<Item> bagSlots( Bag container ){
+		Belongings stuff = Dungeon.hero.belongings;
+		java.util.ArrayList<Item> list = new java.util.ArrayList<>();
+		if (container != stuff.backpack){
+			list.add(container);
+		} else if (stuff.secondWep != null) {
+			list.add(stuff.secondWep);
+		}
+		int used = 0;
+		for (Item item : container.items.toArray(new Item[0])) {
+			if (!(item instanceof Bag)) list.add(item);
+			used++;
+		}
+		for (int i = used; i < container.capacity(); i++) list.add(null);
+		return list;
+	}
+
+	private static final int PAGE_BAR = 18;
+	private int pages = 1;
+	private static int page = 0;
+
+	private void placePageBar( final Bag bag, int width, int top ){
+		RedButton prev = new RedButton("<"){
+			@Override
+			protected void onClick() {
+				page = (page + pages - 1) % pages;
+				reopen(bag);
+			}
+		};
+		prev.setRect(0, top + 2, 30, PAGE_BAR - 2);
+		add(prev);
+		RedButton next = new RedButton(">"){
+			@Override
+			protected void onClick() {
+				page = (page + 1) % pages;
+				reopen(bag);
+			}
+		};
+		next.setRect(width - 30, top + 2, 30, PAGE_BAR - 2);
+		add(next);
+		RenderedTextBlock txt = PixelScene.renderTextBlock((page + 1) + " / " + pages, 8);
+		txt.hardlight(TITLE_COLOR);
+		txt.setPos((width - txt.width()) / 2f, top + 2 + (PAGE_BAR - 2 - txt.height()) / 2f);
+		PixelScene.align(txt);
+		add(txt);
+	}
+
+	private void reopen( Bag bag ){
+		hide();
+		Window w = new WndBag(bag, selector);
+		if (Game.scene() instanceof GameScene){
+			GameScene.show(w);
+		} else {
+			Game.scene().addToFront(w);
 		}
 	}
 	

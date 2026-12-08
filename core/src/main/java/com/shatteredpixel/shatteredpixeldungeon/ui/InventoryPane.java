@@ -89,6 +89,9 @@ public class InventoryPane extends Component {
 	private WndBag.ItemSelector selector;
 
 	public static Bag lastBag;
+	//Xianxia 0.16: pages of an enlarged backpack
+	private static int page = 0;
+	private static int pages = 1;
 
 	private boolean lastEnabled = true;
 
@@ -307,6 +310,16 @@ public class InventoryPane extends Component {
 
 		if (lastBag == stuff.backpack && stuff.secondWep != null){
 			items.add(0, stuff.secondWep);
+		}
+
+		//Xianxia 0.16: a backpack enlarged by a storage pouch shows 20 slots a page; tapping its button again turns the page
+		if (lastBag == stuff.backpack){
+			items.removeIf(it -> it instanceof Bag);
+			pages = Math.max(1, (int)Math.ceil(Math.max(items.size(), lastBag.capacity()) / 20f));
+			page = Math.max(0, Math.min(pages - 1, page));
+			for (int i = 0; i < page * 20 && !items.isEmpty(); i++) items.remove(0);
+		} else {
+			pages = 1;
 		}
 
 		int j = 0;
@@ -672,6 +685,11 @@ public class InventoryPane extends Component {
 		protected void onClick() {
 			super.onClick();
 			GameScene.cancel();
+			//Xianxia 0.16: the backpack's button turns its pages
+			if (lastBag == bag && bag == Dungeon.hero.belongings.backpack && pages > 1){
+				page = (page + 1) % pages;
+				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.i(Messages.get(InventoryPane.class, "page", page + 1, pages));
+			}
 			lastBag = bag;
 			refresh();
 		}

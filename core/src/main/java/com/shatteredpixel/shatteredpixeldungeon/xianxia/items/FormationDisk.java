@@ -165,7 +165,8 @@ public abstract class FormationDisk extends Item {
 	@Override public boolean isIdentified() { return true; }
 	@Override public int value() { return 40 * quantity; }
 
-	private static final Class<?>[] ALL = {Killing.class, Trapping.class, Gathering.class, Guardian.class, Illusion.class,
+	//public for the catalog
+	public static final Class<?>[] ALL = {Killing.class, Trapping.class, Gathering.class, Guardian.class, Illusion.class,
 			FiveElements.class, BigDipper.class, NinePalaces.class, ZhuxianSword.class, Starfield.class, HeavenSeal.class,
 			TenThousandSwords.class, GengMetal.class, WoodBind.class, GreenEmperor.class, IceSeal.class, WeakWater.class,
 			BaguaFurnace.class, VermilionBird.class, EarthWall.class, KunlunGravity.class, NineHeavensThunder.class,
