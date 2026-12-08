@@ -84,4 +84,58 @@ public class UpperSprites {
 		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
 		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
 	}
+	public static class Rat extends com.shatteredpixel.shatteredpixeldungeon.sprites.RatSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Lasher extends com.shatteredpixel.shatteredpixeldungeon.sprites.RotLasherSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Brute extends com.shatteredpixel.shatteredpixeldungeon.sprites.BruteSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Shaman extends com.shatteredpixel.shatteredpixeldungeon.sprites.ShamanSprite.Purple {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Skeleton extends com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Wraith extends com.shatteredpixel.shatteredpixeldungeon.sprites.WraithSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Golem extends com.shatteredpixel.shatteredpixeldungeon.sprites.GolemSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Slime extends com.shatteredpixel.shatteredpixeldungeon.sprites.SlimeSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Necro extends com.shatteredpixel.shatteredpixeldungeon.sprites.NecromancerSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Piranha extends com.shatteredpixel.shatteredpixeldungeon.sprites.PiranhaSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
+
+	public static class Gnoll extends com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSprite {
+		@Override public void link(Char ch) { super.link(ch); apply(this, ch, true); }
+		@Override public void resetColor() { super.resetColor(); apply(this, ch, false); }
+	}
 }

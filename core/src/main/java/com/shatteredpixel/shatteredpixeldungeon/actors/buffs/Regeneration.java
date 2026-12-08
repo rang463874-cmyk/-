@@ -112,6 +112,7 @@ public class Regeneration extends Buff {
 	}
 
 	public static boolean regenOn(){
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidTouched.on(Dungeon.hero)) return false; //Xianxia: the ancient remnant's void
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 		if (lock != null && !lock.regenOn()){
 			return false;

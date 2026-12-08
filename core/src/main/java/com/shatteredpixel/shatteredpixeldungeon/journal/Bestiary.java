@@ -234,6 +234,20 @@ public enum Bestiary {
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.SwordCultivator.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.TalismanCultivator.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FormationMaster.class);
+		//Xianxia 0.14: the lower realm's monsters (owner's design book)
+		REGIONAL.addEntities(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.Bandit.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.Vine.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.QiFox.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.IronBear.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.IllusionCaster.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.SwordStraggler.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.BloodShade.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.LeyGolem.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.PillMutant.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.Hexer.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.ThunderJiao.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.DemonAvatar.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.AncientRemnant.class);
 
 		BOSSES.addEntities(Goo.class,
 				Tengu.class,
@@ -259,6 +273,8 @@ public enum Bestiary {
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
+		//Xianxia 0.14: the design book's encounters
+		QUEST.addEntities(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.FourSymbolsGuardian.class, com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.MirrorDemon.class, com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.GuInsect.class);
 
 		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class);
 

@@ -144,7 +144,7 @@ public abstract class Elixir extends Item {
 		return Messages.get(this, "desc") + (recipe.contains("!!!") ? "" : "\n\n" + recipe);
 	}
 
-	private static void healBy(Hero h, int amount) {
+	static void healBy(Hero h, int amount) {
 		int heal = Math.min(h.HT - h.HP, amount);
 		if (heal > 0) {
 			h.HP += heal;
@@ -432,7 +432,7 @@ public abstract class Elixir extends Item {
 
 	/** two-ingredient recipes, added to Recipe.twoIngredientRecipes */
 	public static Recipe[] recipes() {
-		return new Recipe[]{
+		Recipe[] base = new Recipe[]{
 				new PillRecipe(Sungrass.Seed.class, Earthroot.Seed.class, 2, HealingPill.class),
 				new PillRecipe(Mageroyal.Seed.class, Stormvine.Seed.class, 2, QiPill.class),
 				new PillRecipe(Earthroot.Seed.class, Fadeleaf.Seed.class, 1, FastingPill.class),
@@ -516,6 +516,10 @@ public abstract class Elixir extends Item {
 				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, Stormvine.Seed.class, 5, Talisman.LesserTribulation.class),
 				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping.class, Earthroot.Seed.class, 5, Talisman.Sumeru.class),
 		};
+		Recipe[] loot = MonsterLoot.recipes(); //0.14: the lower monsters' materials
+		Recipe[] all = java.util.Arrays.copyOf(base, base.length + loot.length);
+		System.arraycopy(loot, 0, all, base.length, loot.length);
+		return all;
 	}
 
 	// ========== 0.9 pills ==========
@@ -1047,7 +1051,7 @@ public abstract class Elixir extends Item {
 		@Override public void tintIcon(com.watabou.noosa.Image icon) { icon.hardlight(0.8f, 0.6f, 0.3f); }
 		/** WandOfBlastWave.throwChar */
 		public static boolean holds(com.shatteredpixel.shatteredpixeldungeon.actors.Char ch) {
-			return ch.buff(Unmoving.class) != null;
+			return ch.buff(Unmoving.class) != null || ch.buff(MonsterLoot.Tempered.class) != null;
 		}
 	}
 

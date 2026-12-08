@@ -106,6 +106,8 @@ public class Qi extends Buff {
 		if (k == Kind.SPIRIT) rate = 0.25f;
 		else if (k == Kind.IMMORTAL) rate = 0.34f;
 		else if (k == Kind.WANDERER) rate = 0.15f;
+		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.qiBonus(target); //0.14: the heart demon overcome
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidTouched.on(target)) rate = 0; //the ancient remnant's void
 		if (rate > 0 && qi < max()){
 			passive += rate;
 			if (passive >= 1){

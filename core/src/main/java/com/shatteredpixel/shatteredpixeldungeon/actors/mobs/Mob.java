@@ -938,6 +938,8 @@ public abstract class Mob extends Char {
 	@Override
 	public void damage( int dmg, Object src ) {
 
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.RealmSuppression.mobTaken(this, dmg, src); //Xianxia: realm suppression
+
 		if (!isInvulnerable(src.getClass())) {
 			if (state == SLEEPING) {
 				state = WANDERING;

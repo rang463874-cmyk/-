@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 752; //Xianxia: rows 33-47 hold the mod's items (was 512)
+	private static final int TX_HEIGHT = 768; //Xianxia: rows 33-48 hold the mod's items (was 512)
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -818,6 +818,7 @@ public class ItemSpriteSheet {
 	public static final int XIANXIA_PILLS3  = xy(1, 38);  //Xianxia 0.10: pills (Elixir.icon 19+) +0..+18 (rows 38-39)
 	public static final int TALISMANS       = xy(1, 40);  //Xianxia 0.11: talismans (부적) +0..+28 (rows 40-41)
 	public static final int TREASURES       = xy(1, 42);  //Xianxia 0.13: treasures (법보) +0..+89 (rows 42-47)
+	public static final int MONSTER_LOOT    = xy(1, 48);  //Xianxia 0.14: lower monsters' materials +0..4, treasure materials +5..9, gu king core +10
 	static{
 		for (int i = 0; i < 4; i++) assignItemRect(METHOD_MANUAL + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(SPELL_SLIP + i, 16, 16);
@@ -827,6 +828,7 @@ public class ItemSpriteSheet {
 		for (int i = 0; i < 32; i++) assignItemRect(XIANXIA_PILLS3 + i, 16, 16);
 		for (int i = 0; i < 32; i++) assignItemRect(TALISMANS + i, 16, 16);
 		for (int i = 0; i < 96; i++) assignItemRect(TREASURES + i, 16, 16);
+		for (int i = 0; i < 16; i++) assignItemRect(MONSTER_LOOT + i, 16, 16);
 		assignItemRect(MANUAL_ORTHODOX, 16, 16);
 		assignItemRect(MANUAL_DEMONIC, 16, 16);
 		assignItemRect(MANUAL_YAO, 16, 16);

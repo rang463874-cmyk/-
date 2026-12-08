@@ -144,10 +144,12 @@ public class Tribulation extends Buff {
 		Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
 		PixelScene.shake(1, 0.2f);
 
+		boolean dodged = true;
 		for (int c : marked){
 			Char ch = Actor.findChar(c);
 			if (ch == null) continue;
 			if (ch == hero){
+				dodged = false;
 				if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.TribulationWard.absorb(hero)) continue;
 				if (dmg >= hero.HP + hero.shielding()){
 					fail(hero);
@@ -159,6 +161,12 @@ public class Tribulation extends Buff {
 			}
 		}
 		marked = null;
+		//0.14 (owner's book 4.1): a dodged strike leaves tribulation qi to take in
+		if (dodged && hero.isAlive() && Qi.get(hero) != null){
+			int gain = 2 + realm;
+			Qi.get(hero).gain(gain);
+			if (hero.sprite != null) hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Tribulation.class, "dodged", gain));
+		}
 		return true;
 	}
 
@@ -174,6 +182,13 @@ public class Tribulation extends Buff {
 				hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Tribulation.class, "breakthrough"));
 			}
 			Qi.get(hero).refill();
+			//0.14 (owner's book 4.1): the body renewed and the spirit root awakened a little
+			hero.HP = hero.HT;
+			SpiritRoot root = SpiritRoot.get(hero);
+			if (root != null) {
+				root.refine(0.05f);
+				GLog.p(Messages.get(Tribulation.class, "root_awakened"));
+			}
 		}
 		if (ascension) XianxiaHooks.ascend(hero);
 	}

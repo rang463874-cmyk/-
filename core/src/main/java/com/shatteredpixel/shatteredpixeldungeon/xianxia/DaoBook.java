@@ -193,6 +193,11 @@ public class DaoBook extends Buff {
 		return true;
 	}
 
+	/** 0.14: the clear soul pill */
+	public void shorten(int turns) {
+		for (int i = 0; i < cool.length; i++) cool[i] = Math.max(0, cool[i] - turns);
+	}
+
 	public int cooldown(Spell s) {
 		return cool[s.ordinal()];
 	}

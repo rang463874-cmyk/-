@@ -47,7 +47,7 @@ public abstract class FormationDisk extends Item {
 	protected abstract Class<? extends Formation.Field> field();
 
 	/** 0.10: 0 = lower realms' formations, 1 = middle (golden core..nascent soul), 2 = the high formations */
-	protected int tier() { return 0; }
+	public int tier() { return 0; }
 
 	/** 0.10: an element formation is stronger for a hero with that spirit root */
 	protected SpiritRoot.Element element() { return null; }
@@ -217,42 +217,42 @@ public abstract class FormationDisk extends Item {
 	public static class BigDipper extends FormationDisk {
 		@Override protected int icon() { return 6; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.BigDipper.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override public int value() { return 60 * quantity; }
 	}
 
 	public static class NinePalaces extends FormationDisk {
 		@Override protected int icon() { return 7; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.NinePalaces.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override public int value() { return 60 * quantity; }
 	}
 
 	public static class ZhuxianSword extends FormationDisk {
 		@Override protected int icon() { return 8; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.ZhuxianSword.class; }
-		@Override protected int tier() { return 2; }
+		@Override public int tier() { return 2; }
 		@Override public int value() { return 120 * quantity; }
 	}
 
 	public static class Starfield extends FormationDisk {
 		@Override protected int icon() { return 9; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.Starfield.class; }
-		@Override protected int tier() { return 2; }
+		@Override public int tier() { return 2; }
 		@Override public int value() { return 120 * quantity; }
 	}
 
 	public static class HeavenSeal extends FormationDisk {
 		@Override protected int icon() { return 10; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.HeavenSeal.class; }
-		@Override protected int tier() { return 2; }
+		@Override public int tier() { return 2; }
 		@Override public int value() { return 120 * quantity; }
 	}
 
 	public static class TenThousandSwords extends FormationDisk {
 		@Override protected int icon() { return 11; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.TenThousandSwords.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.METAL; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -260,7 +260,7 @@ public abstract class FormationDisk extends Item {
 	public static class GengMetal extends FormationDisk {
 		@Override protected int icon() { return 12; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.GengMetal.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.METAL; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -268,7 +268,7 @@ public abstract class FormationDisk extends Item {
 	public static class WoodBind extends FormationDisk {
 		@Override protected int icon() { return 13; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.WoodBind.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.WOOD; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -276,7 +276,7 @@ public abstract class FormationDisk extends Item {
 	public static class GreenEmperor extends FormationDisk {
 		@Override protected int icon() { return 14; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.GreenEmperor.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.WOOD; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -284,7 +284,7 @@ public abstract class FormationDisk extends Item {
 	public static class IceSeal extends FormationDisk {
 		@Override protected int icon() { return 15; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.IceSeal.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.WATER; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -292,7 +292,7 @@ public abstract class FormationDisk extends Item {
 	public static class WeakWater extends FormationDisk {
 		@Override protected int icon() { return 16; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.WeakWater.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.WATER; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -300,7 +300,7 @@ public abstract class FormationDisk extends Item {
 	public static class BaguaFurnace extends FormationDisk {
 		@Override protected int icon() { return 17; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.BaguaFurnace.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.FIRE; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -308,7 +308,7 @@ public abstract class FormationDisk extends Item {
 	public static class VermilionBird extends FormationDisk {
 		@Override protected int icon() { return 18; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.VermilionBird.class; }
-		@Override protected int tier() { return 2; }
+		@Override public int tier() { return 2; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.FIRE; }
 		@Override public int value() { return 120 * quantity; }
 	}
@@ -316,7 +316,7 @@ public abstract class FormationDisk extends Item {
 	public static class EarthWall extends FormationDisk {
 		@Override protected int icon() { return 19; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.EarthWall.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.EARTH; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -324,7 +324,7 @@ public abstract class FormationDisk extends Item {
 	public static class KunlunGravity extends FormationDisk {
 		@Override protected int icon() { return 20; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.KunlunGravity.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.EARTH; }
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -332,7 +332,7 @@ public abstract class FormationDisk extends Item {
 	public static class NineHeavensThunder extends FormationDisk {
 		@Override protected int icon() { return 21; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.NineHeavensThunder.class; }
-		@Override protected int tier() { return 2; }
+		@Override public int tier() { return 2; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.THUNDER; }
 		@Override public int value() { return 120 * quantity; }
 	}
@@ -340,7 +340,7 @@ public abstract class FormationDisk extends Item {
 	public static class ThunderPrison extends FormationDisk {
 		@Override protected int icon() { return 22; }
 		@Override protected Class<? extends Formation.Field> field() { return Formation.ThunderPrison.class; }
-		@Override protected int tier() { return 1; }
+		@Override public int tier() { return 1; }
 		@Override protected SpiritRoot.Element element() { return SpiritRoot.Element.THUNDER; }
 		@Override public int value() { return 60 * quantity; }
 	}

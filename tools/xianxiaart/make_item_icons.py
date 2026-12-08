@@ -222,6 +222,11 @@ PILLS3 = [  # Elixir.icon() 19..37
     ((130, 100, 70, 255), (220, 220, 200, 255)),   # 35 unmoving
     ((150, 80, 230, 255), (240, 220, 255, 255)),   # 36 thunder essence
     ((90, 60, 160, 255), (255, 255, 160, 255)),    # 37 tribulation ward
+    ((200, 40, 40, 255), (255, 170, 160, 255)),    # 38 qi-blood (0.14 MonsterLoot)
+    ((60, 150, 60, 255), (200, 255, 190, 255)),    # 39 greenwood antidote
+    ((240, 150, 50, 255), (255, 240, 200, 255)),   # 40 spirit qi
+    ((70, 70, 85, 255), (200, 200, 215, 255)),     # 41 temper
+    ((170, 120, 230, 255), (250, 240, 255, 255)),  # 42 clear soul
 ]
 
 # ---- 0.11: rows 39-40 = talismans (Talisman.icon 0..28) ----
@@ -454,3 +459,63 @@ im.paste(Image.new('RGBA', (256, 96)), (0, (ROW + 9) * 16))
 for j, (sh, c, a) in enumerate(TREASURES):
     im.paste(treasure(sh, c, a, j // 10 + 1), ((j % 16) * 16, (ROW + 9 + j // 16) * 16))
 im.save(PNG)
+
+# ---- 0.14: lower monsters' loot, ItemSpriteSheet.MONSTER_LOOT = xy(1, 48): materials +0..4, treasure materials +5..9 ----
+def loot(kind):
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    if kind == 'grass':      # 화혈초: red-veined blades
+        for x, h in ((5, 3), (7, 1), (9, 2), (11, 4)):
+            d.line((x, 13, x, h + 2), fill=(30, 20, 15, 255), width=2)
+            d.line((x, 13, x, h + 2), fill=(170, 30, 40, 255))
+        d.line((4, 13, 12, 13), fill=(80, 50, 30, 255))
+    elif kind == 'sap':      # 목심수액: green drop in a vial
+        d.rectangle((6, 2, 9, 4), fill=(140, 100, 60, 255))
+        d.ellipse((3, 4, 12, 14), fill=(30, 20, 15, 255)); d.ellipse((4, 5, 11, 13), fill=(80, 190, 90, 255))
+        d.point((6, 7), fill=(230, 255, 220, 255))
+    elif kind == 'powder':   # 호미분말: a tied pouch with orange dust
+        d.polygon([(4, 6), (11, 6), (13, 13), (2, 13)], fill=(30, 20, 15, 255))
+        d.polygon([(5, 7), (10, 7), (12, 12), (3, 12)], fill=(240, 150, 60, 255))
+        d.line((6, 5, 9, 5), fill=(120, 80, 40, 255)); d.point((7, 3), fill=(255, 220, 140, 255)); d.point((10, 2), fill=(255, 220, 140, 255))
+    elif kind == 'marrow':   # 흑철골수: dark bone
+        d.line((4, 12, 11, 4), fill=(30, 20, 15, 255), width=4)
+        d.line((4, 12, 11, 4), fill=(90, 95, 110, 255), width=2)
+        for c in ((3, 11), (5, 13), (10, 3), (12, 5)):
+            d.ellipse((c[0] - 1, c[1] - 1, c[0] + 1, c[1] + 1), fill=(120, 125, 140, 255))
+    elif kind == 'herb':     # 몽환영초: violet flower
+        d.line((8, 14, 8, 7), fill=(60, 120, 60, 255))
+        for c in ((6, 5), (10, 5), (8, 3), (8, 7)):
+            d.ellipse((c[0] - 2, c[1] - 2, c[0] + 1, c[1] + 1), fill=(180, 120, 240, 255))
+        d.point((8, 5), fill=(255, 250, 200, 255))
+    elif kind == 'shard':    # 철검편: broken blade
+        d.polygon([(3, 13), (6, 13), (12, 4), (10, 2)], fill=(30, 20, 15, 255))
+        d.polygon([(4, 12), (6, 12), (11, 4), (10, 3)], fill=(200, 205, 220, 255))
+        d.line((4, 12, 10, 3), fill=(255, 255, 255, 255))
+    elif kind == 'rattan':   # 등나무: coiled vine
+        d.ellipse((2, 3, 13, 13), outline=(30, 20, 15, 255), width=3)
+        d.ellipse((3, 4, 12, 12), outline=(150, 110, 60, 255), width=1)
+        d.ellipse((5, 6, 10, 10), outline=(90, 140, 60, 255), width=1)
+    elif kind == 'pearl':    # 요주: glowing orange pearl
+        d.ellipse((3, 3, 12, 12), fill=(30, 20, 15, 255)); d.ellipse((4, 4, 11, 11), fill=(255, 170, 70, 255))
+        d.ellipse((5, 5, 7, 7), fill=(255, 245, 220, 255))
+    elif kind == 'plate':    # 판금: iron plate with rivets
+        d.rectangle((2, 4, 13, 12), fill=(30, 20, 15, 255)); d.rectangle((3, 5, 12, 11), fill=(110, 115, 130, 255))
+        for c in ((4, 6), (11, 6), (4, 10), (11, 10)):
+            d.point(c, fill=(220, 220, 230, 255))
+    elif kind == 'core':     # 만년 고왕의 내단: golden core with a dark heart
+        d.ellipse((2, 2, 13, 13), fill=(30, 20, 15, 255)); d.ellipse((3, 3, 12, 12), fill=(240, 190, 50, 255))
+        d.ellipse((6, 6, 9, 9), fill=(90, 40, 110, 255)); d.point((5, 4), fill=(255, 250, 220, 255)); d.point((4, 5), fill=(255, 250, 220, 255))
+    else:                    # 허상수정: pale crystal
+        d.polygon([(8, 1), (12, 6), (8, 14), (4, 6)], fill=(30, 20, 15, 255))
+        d.polygon([(8, 2), (11, 6), (8, 13), (5, 6)], fill=(200, 180, 255, 200))
+        d.line((8, 3, 8, 11), fill=(250, 245, 255, 255))
+    return im
+
+LOOT = ['grass', 'sap', 'powder', 'marrow', 'herb', 'shard', 'rattan', 'pearl', 'plate', 'crystal', 'core']
+need = (ROW + 16) * 16
+if im.size[1] < need:
+    big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
+im.paste(Image.new('RGBA', (256, 16)), (0, (ROW + 15) * 16))
+for j, k in enumerate(LOOT):
+    im.paste(loot(k), (j * 16, (ROW + 15) * 16))
+im.save(PNG)
+print('items.png', im.size)

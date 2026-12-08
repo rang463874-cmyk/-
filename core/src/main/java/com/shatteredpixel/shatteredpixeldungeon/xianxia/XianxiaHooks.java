@@ -171,7 +171,7 @@ public class XianxiaHooks {
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * DaoBook.hpMult(h))
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h))
 				+ com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Marrow.bonus(h);
 	}
 
@@ -208,41 +208,50 @@ public class XianxiaHooks {
 	}
 
 	//Mob.destroy, enemies only: resource and medicine drops
+	/** a drop on the floor (no sprite when there is no scene: headless tests) */
+	public static void dropAt(com.shatteredpixel.shatteredpixeldungeon.items.Item it, int cell){
+		com.shatteredpixel.shatteredpixeldungeon.items.Heap heap = Dungeon.level.drop(it, cell);
+		if (heap.sprite != null) heap.sprite.drop();
+	}
+
 	public static void onEnemyDeath(Mob mob){
 		Hero h = hero();
 		if (h == null || !h.heroClass.isXianxia()) return;
 		Qi.get(h).onKill();
+		int rd = RealmSuppression.diff(h, mob);
+		if (rd > 0) Qi.get(h).gain((RealmSuppression.qiMult(rd) - 1f) * (2 + RealmSuppression.mobRealm(mob))); //realm suppression: more qi taken in
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.onDeath(mob, h);
 		DaoBook.onKill(h);
 		float pill = isUpper(Dungeon.depth) ? 0.04f : 0.02f;
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
-			Dungeon.level.drop(new SpiritPill(), mob.pos).sprite.drop();
+			dropAt(new SpiritPill(), mob.pos);
 		}
 		if (Dungeon.level == null || Dungeon.level.solid[mob.pos] || mob.EXP <= 0) return;
 		boolean upper = isUpper(Dungeon.depth);
 		//vanilla bosses (the upper realm's drop their own in UpperBoss.die): a precious pill and a better manual
 		if (mob.properties().contains(Char.Property.BOSS) && !(mob instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperBoss)){
-			if (XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), mob.pos).sprite.drop();
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 1), mob.pos).sprite.drop();
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 1), mob.pos).sprite.drop();
+			if (XianxiaChallenges.pillsAllowed()) dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), mob.pos);
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 1), mob.pos);
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 1), mob.pos);
 			return;
 		}
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < (upper ? 0.04f : 0.025f)){
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill(), mob.pos).sprite.drop();
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill(), mob.pos);
 		}
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < (upper ? 0.02f : 0.01f)){
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb(), mob.pos).sprite.drop();
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb(), mob.pos);
 		}
 		if (Random.Float() < (upper ? 0.02f : 0.012f)){
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman(), mob.pos).sprite.drop();
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman(), mob.pos);
 		}
 		if (Random.Float() < 0.005f){
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 0), mob.pos).sprite.drop();
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 0), mob.pos);
 		}
 		if (Random.Float() < 0.008f){
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk(), mob.pos).sprite.drop();
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk(), mob.pos);
 		}
 		if (Random.Float() < (upper ? 0.02f : 0.012f)){
-			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0), mob.pos).sprite.drop();
+			dropAt(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0), mob.pos);
 		}
 	}
 
@@ -292,6 +301,7 @@ public class XianxiaHooks {
 		}
 		Origin.tick(h);
 		Samsara.tick(h);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Trace.record(h);
 	}
 
@@ -308,6 +318,9 @@ public class XianxiaHooks {
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.onHeroHurt(h, dmg, src);
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.onHeroHurt(h, dmg, src);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.TAKEN);
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.Tempered.taken(h, dmg, src);
+		dmg = RealmSuppression.heroTaken(h, dmg, src);
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.taken(h, dmg);
 		return heroDamageTaken(h, dmg);
 	}
 

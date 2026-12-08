@@ -42,6 +42,8 @@ public abstract class UpperMob extends Mob implements UpperSprites.Tinted {
 		applyStats(true);
 	}
 
+	public int tier() { return tier; }
+
 	public static int tierFor(int depth) {
 		return Math.max(1, Math.min(20, depth - XianxiaHooks.UPPER_FIRST + 1));
 	}

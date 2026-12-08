@@ -37,10 +37,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   above the quickslots (max 4), long-press it there again to take it off.
 - Dec 8 2026 (0.13): add the treasures (법보/선보) of the owner's treasure book: 9 grades x (6 battle + 4 craft aids for
   연단/제부/연기/포진), names and lines as given, effects Claude's; bonding (본명법보), item spirits and restrictions not done yet.
+- Dec 8 2026 (0.14): add the monsters of the owner's monster book (realm suppression, 13 lower-realm monsters with gimmicks,
+  drops, the four symbols guardian, the heart demon mirror room, the gu jar room, tribulation advantages); names and lines
+  as given, numbers Claude's.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.13.0, `appVersionCode` 14),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.14.0, `appVersionCode` 15),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -208,6 +211,27 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   Buffs `EarthBody`, `SixSoulCurse`, `Robbed`; reuses Talisman.Sealed/Mirror/Luck, TimeBubble, SpiritSummon.Wraith,
   Formation.ZhuxianSword. Loot: 30%/40% upper per floor in `onCreateItems`, 0.5% per kill, every vanilla boss and UpperBoss
   (`random(depth, 1)`). `Talisman.burst`/`strike` and Treasure's effects skip visuals when no GameScene/sprite (tests).
+- 0.14 (Dec 8 2026), the owner's monster book:
+  - `xianxia/RealmSuppression` (realmOfDepth 0..7, mobRealm (+1 boss/miniboss), diff = hero realm - mob realm; takenMult/
+    dealtMult/qiMult/dropMult): `mobTaken` at the top of `Mob.damage` (hero's own sources: `fromHero`), `heroTaken` in
+    `XianxiaHooks.heroDamageTaken(h, dmg, src)`, extra qi on kills in `onEnemyDeath`.
+  - `xianxia/mobs/LowerMob` (base: `level` = depth 1..26, stats (6+5l)HP etc. x kind factors, `rewards(diff)` from
+    `LowerMobs.onDeath` in onEnemyDeath) and `xianxia/mobs/LowerMobs` (13 nested mobs + Clone, BloodGhost, LeyFlag; `Charger`
+    = telegraphed line strike; buffs `Possessed` (a ChampionEnemy, so Char.attack applies its damage factor; frees the ghost in
+    `detach` when the host's HP is 0, because buffs detach when a dead char leaves the actors), `HeartDemonDaze` (+Vertigo),
+    `CurseDoll`, `VoidTouched` (Regeneration.regenOn, Qi.act), `VoidSickness` (heroHT); blob `VoidZone`). `LowerMobs.addTo`
+    from `MobSpawner.getMobRotation` adds the floor band's kinds. Sprites: `UpperSprites` wrappers (Rat, Lasher, Brute, Shaman,
+    Skeleton, Wraith, Golem, Slime, Necro, Piranha, Gnoll). All 13 in the bestiary (REGIONAL).
+  - `xianxia/items/MonsterLoot`: 5 `Material`s, 5 `ForgeMaterial`s (TEMPER: `Treasure.temperStep` x `steps()`), 5 pills
+    (`Elixir` icons 38..42 = PILLS3 +19..23), `Tempered` buff (Elixir.Unmoving.holds), `GuKingCore` (REFINE), `MaterialRecipe`
+    (refined material = +1 pill; `recipes()` appended to `Elixir.recipes()`, 82 now). Icons `ItemSpriteSheet.MONSTER_LOOT` =
+    xy(1, 48) +0..10 (row 48, TX_HEIGHT 768). `XianxiaHooks.dropAt` (sprite-safe drop) replaces the `.sprite.drop()` chains.
+  - `xianxia/mobs/LowerEvents` (`State` hero buff: rolled floors guardian 11-14, mirror 6-9, gu 16-19; `tick` from
+    XianxiaHooks.tick places them out of sight on the first visit via `guardianSpot`/`spot`): `FourSymbolsGuardian` +
+    `SymbolStatue`s (`Symbol` enum; seal = Talisman, Spell of the overcoming element, or a blow when the hero's root holds it),
+    `MirrorDemon` (copies the hero; `MirrorSprite` = the class sheet) + `Brazier`s, `HeartVictory` (permanent choice: Qi.act
+    bonus or heavy blows -25%), `GuJar` -> `GuInsect`s (chooseEnemy = own brood; `devour`, `crown` = gu king). Bestiary QUEST.
+  - `Tribulation`: a dodged strike gives qi 2 + realm; a breakthrough fills HP and refines the spirit root by 0.05.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

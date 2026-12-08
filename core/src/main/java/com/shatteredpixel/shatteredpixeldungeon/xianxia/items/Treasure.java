@@ -227,6 +227,15 @@ public abstract class Treasure extends Artifact {
 
 	protected void effect(Hero h, Integer cell) { }
 
+	public int cap() { return levelCap; }
+
+	/** a treasure material (MonsterLoot.ForgeMaterial): one whole refinement step */
+	void temperStep(Hero h) {
+		if (level() >= levelCap) return;
+		exp = Math.max(exp, 2 + level());
+		gainExp(h);
+	}
+
 	/** refinement: 3 + level uses (crafts for an aid) per level */
 	protected void gainExp(Hero h) {
 		if (level() >= levelCap) return;
