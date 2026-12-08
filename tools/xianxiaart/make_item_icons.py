@@ -520,7 +520,7 @@ for j, k in enumerate(LOOT):
 im.save(PNG)
 print('items.png', im.size)
 
-# ---- 0.16: storage pouches (저물대), ItemSpriteSheet.STORAGE_POUCH = xy(1, 49), StoragePouch.tier 1..8 -> +0..7 ----
+# ---- 0.16: storage pouches (저물대), ItemSpriteSheet.STORAGE_POUCH = xy(1, 49), StoragePouch.tier 1..5 -> +0..4 ----
 def pouch(cloth, tie, gem):
     im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
     d.polygon([(4, 5), (11, 5), (14, 13), (12, 15), (3, 15), (1, 13)], fill=(30, 20, 15, 255))
@@ -533,15 +533,25 @@ def pouch(cloth, tie, gem):
         d.ellipse((6, 8, 9, 11), fill=(30, 20, 15, 255)); d.rectangle((7, 9, 8, 10), fill=gem)
     return im
 
+def world(sea, land, glow):
+    # 소세계/대세계: a folded little world, an orb with seas, land and a halo
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, 15, 15), fill=glow[:3] + (90,))
+    d.ellipse((2, 2, 13, 13), fill=(20, 20, 35, 255))
+    d.ellipse((3, 3, 12, 12), fill=sea)
+    d.polygon([(4, 6), (7, 4), (9, 6), (7, 8)], fill=land)
+    d.polygon([(8, 9), (11, 8), (11, 11), (9, 11)], fill=land)
+    d.point((5, 4), fill=(255, 255, 255, 255)); d.point((4, 5), fill=(255, 255, 255, 200))
+    return im
+
 POUCHES = [
-    ((150, 110, 70, 255), (90, 60, 30, 255), None),                       # 1 하품: plain hemp
-    ((120, 150, 90, 255), (200, 180, 80, 255), None),                     # 2 중품: green, gold tie
-    ((80, 110, 170, 255), (220, 200, 90, 255), (180, 230, 255, 255)),     # 3 상품: blue, jade
-    ((150, 60, 70, 255), (240, 210, 90, 255), (255, 230, 120, 255)),      # 4 극품: crimson, gold
-    ((200, 200, 215, 255), (120, 200, 230, 255), (120, 230, 255, 255)),   # 5 영품: silver
-    ((235, 215, 120, 255), (255, 250, 210, 255), (255, 120, 120, 255)),   # 6 선품: gold
-    ((120, 70, 170, 255), (240, 220, 120, 255), (255, 255, 255, 255)),    # 7 천품: violet
-    ((250, 250, 240, 255), (255, 200, 60, 255), (255, 90, 200, 255)),     # 8 성품: white jade
+    ((150, 110, 70, 255), (90, 60, 30, 255), None),                       # 1 하품 저물대: plain hemp
+    ((120, 150, 90, 255), (200, 180, 80, 255), None),                     # 2 중품 저물대: green, gold tie
+    ((80, 110, 170, 255), (220, 200, 90, 255), (180, 230, 255, 255)),     # 3 상품 저물대: blue, jade
+]
+WORLDS = [
+    ((60, 120, 200, 255), (90, 170, 80, 255), (150, 220, 255, 255)),      # 4 소세계
+    ((120, 60, 180, 255), (230, 200, 90, 255), (255, 230, 140, 255)),     # 5 대세계
 ]
 need = (ROW + 17) * 16
 if im.size[1] < need:
@@ -549,5 +559,7 @@ if im.size[1] < need:
 im.paste(Image.new('RGBA', (256, 16)), (0, (ROW + 16) * 16))
 for j, (c, t, g) in enumerate(POUCHES):
     im.paste(pouch(c, t, g), (j * 16, (ROW + 16) * 16))
+for j, (sea, land, glow) in enumerate(WORLDS):
+    im.paste(world(sea, land, glow), ((len(POUCHES) + j) * 16, (ROW + 16) * 16))
 im.save(PNG)
 print('items.png', im.size)

@@ -37,12 +37,13 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 
 //Xianxia 0.16 (owner): storage pouches (저물대) sold in the shops. Each grade multiplies the backpack's room
-//(x2, x3, x5, ...); buying a higher grade on a later floor replaces the one worn. The grade lives on the backpack
+//(x2, x3, x5, ...); buying a higher grade on a later floor replaces the one worn. Owner's names (0.16.1): 하품/중품/상품
+//저물대, then the small world (소세계) and the great world (대세계). The grade lives on the backpack
 //(Belongings.Backpack.pouch), so it is restored before the bag's items are, and the pouch itself is used up.
 public class StoragePouch extends Item {
 
-	//backpack room multiplier per grade 1..8 (grade 0 = the plain backpack)
-	public static final int[] MULT = {1, 2, 3, 5, 7, 10, 12, 15, 20};
+	//backpack room multiplier per grade 1..5 (grade 0 = the plain backpack)
+	public static final int[] MULT = {1, 2, 3, 5, 10, 20};
 	public static final int MAX_TIER = MULT.length - 1;
 
 	public int tier = 1;
@@ -67,12 +68,9 @@ public class StoragePouch extends Item {
 		return h == null ? 0 : h.belongings.backpack.pouch;
 	}
 
-	/** the grade a shop on this floor sells: 6/11/16 below, the imp's shop (20/21), and the upper realm's shops */
+	/** the grade a shop on this floor sells: 하품 6, 중품 11, 상품 16 and the imp's shop, 소세계 27/32, 대세계 37/42 */
 	public static int tierForDepth(int depth){
-		if (XianxiaHooks.isUpper(depth)){
-			return Math.min(MAX_TIER, 5 + (depth - XianxiaHooks.UPPER_FIRST) / 5);
-		}
-		if (depth >= 20) return 4;
+		if (XianxiaHooks.isUpper(depth)) return depth >= 37 ? 5 : 4;
 		if (depth >= 16) return 3;
 		if (depth >= 11) return 2;
 		return 1;
@@ -111,7 +109,7 @@ public class StoragePouch extends Item {
 	@Override
 	public String desc() {
 		Hero h = Dungeon.hero;
-		String d = Messages.get(this, "desc", MULT[tier], 20 * MULT[tier]);
+		String d = Messages.get(this, tier >= 4 ? "desc_world" : "desc", MULT[tier], 20 * MULT[tier]);
 		if (h != null) {
 			int w = worn(h);
 			d += "\n\n" + (w >= tier ? Messages.get(this, "have_better") : Messages.get(this, "current", 20 * MULT[w]));

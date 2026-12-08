@@ -83,7 +83,7 @@ public class Belongings implements Iterable<Item> {
 
 		@Override
 		public void restoreFromBundle(com.watabou.utils.Bundle bundle) {
-			pouch = bundle.getInt(POUCH);
+			pouch = Math.min(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.StoragePouch.MAX_TIER, bundle.getInt(POUCH));
 			super.restoreFromBundle(bundle);
 		}
 	}

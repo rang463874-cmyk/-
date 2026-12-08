@@ -97,6 +97,10 @@ public class WndGame extends Window {
 			curBtn.icon(Icons.get(Icons.RANKINGS));
 		}
 
+		//Xianxia: developer tools (debug builds only)
+		RedButton devBtn = com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDevTools.menuButton(this);
+		if (devBtn != null) addButton(devBtn);
+
 		// Main menu
 		addButton(curBtn = new RedButton(Messages.get(this, "menu")) {
 			@Override
