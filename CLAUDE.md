@@ -38,7 +38,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.12.0, `appVersionCode` 12),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.12.1, `appVersionCode` 13),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -189,6 +189,8 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   number, dim when not castable; tap casts like the list, long-press shows the description) is added in GameScene after
   the toolbar; `syncQuickCasts` (every update) keeps it right-aligned above the toolbar and `toolbarAreaTop` makes the
   log and tags start above it.
+- 0.12.1: fixed a crash opening the hero window (ArtsTab's first refresh ran from createChildren and laid out its
+  ScrollPane before it had a camera; it now lays out only once attached).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

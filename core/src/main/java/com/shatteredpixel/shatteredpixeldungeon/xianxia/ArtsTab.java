@@ -68,7 +68,9 @@ public class ArtsTab extends Component {
 			header.text(Messages.get(ArtsTab.class, "header", Art.rankName(book.rankCap())));
 		}
 		for (Row r : rows) r.refresh(book);
-		layout();
+		//the first refresh runs from createChildren, before the tab is in a window: a ScrollPane can only be laid out
+		//once it has a camera (WndHero's setRect lays it out after adding it)
+		if (camera() != null) layout();
 	}
 
 	@Override
