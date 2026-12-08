@@ -131,6 +131,7 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			standards = (int)Math.ceil(standards * 1.5f);
 		}
+		standards = Math.round(standards * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.roomMult()); //Xianxia: larger floors
 		for (int i = 0; i < standards; i++) {
 			StandardRoom s;
 			do {
@@ -148,6 +149,7 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			specials++;
 		}
+		specials += com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult() - 1; //Xianxia: larger floors
 		SpecialRoom.initForFloor();
 		for (int i = 0; i < specials; i++) {
 			SpecialRoom s = SpecialRoom.createRoom();
@@ -191,7 +193,8 @@ public abstract class RegularLevel extends Level {
 	protected abstract Painter painter();
 	
 	protected int nTraps() {
-		return Random.NormalIntRange( 2, 3 + (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(Dungeon.depth)/5) ); //Xianxia
+		return Random.NormalIntRange( 2, 3 + (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(Dungeon.depth)/5) )
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult(); //Xianxia: genDepth, larger floors
 	}
 	
 	protected Class<?>[] trapClasses(){
@@ -213,13 +216,13 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			mobs = (int)Math.ceil(mobs * 1.33f);
 		}
-		return mobs;
+		return mobs * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult(); //Xianxia: larger floors
 	}
 	
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
-		int mobsToSpawn = Dungeon.depth == 1 ? 8 : mobLimit();
+		int mobsToSpawn = Dungeon.depth == 1 ? 8 * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult() : mobLimit(); //Xianxia: larger floors
 
 		ArrayList<Room> stdRooms = new ArrayList<>();
 		for (Room room : rooms) {
@@ -383,6 +386,7 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			nItems += 2;
 		}
+		nItems = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.scaleItems(nItems); //Xianxia: larger floors
 		
 		for (int i=0; i < nItems; i++) {
 

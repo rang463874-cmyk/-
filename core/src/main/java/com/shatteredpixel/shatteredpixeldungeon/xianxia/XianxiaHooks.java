@@ -77,6 +77,43 @@ public class XianxiaHooks {
 		return depth >= UPPER_FIRST && depth <= UPPER_LAST;
 	}
 
+	//Dec 2026, owner: regular floors are larger by area, x2 below (1..25) and x3 in the upper realm; branches and boss
+	//floors keep their size. Far-away enemies that aren't hunting stay frozen (see dormant).
+	public static int areaMult(){
+		if (Dungeon.branch != 0 || Dungeon.bossLevel()) return 1;
+		int d = Dungeon.depth;
+		if (isUpper(d)) return 3;
+		if (d >= 1 && d <= 25) return 2;
+		return 1;
+	}
+
+	//standard rooms needed for that area: corridors and the builder's packing don't grow with the room count, so twice
+	//the rooms gave only ~1.6x the walkable area; these factors were measured by generating floors 1..46 headless
+	public static float roomMult(){
+		switch (areaMult()){
+			case 2: return 2.8f;
+			case 3: return 4.2f;
+			default: return 1f;
+		}
+	}
+
+	//loose items scale by half the extra area (x1.5 below, x2 upper), so the economy doesn't double
+	public static int scaleItems(int n){
+		return Math.round(n * (1 + (areaMult() - 1) / 2f));
+	}
+
+	public static final int DORMANT_RANGE = 24;
+
+	//Mob.act: on enlarged floors an enemy far from the hero that isn't hunting does nothing this turn
+	public static boolean dormant(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob m){
+		Hero h = Dungeon.hero;
+		if (h == null || Dungeon.level == null || m.alignment != Char.Alignment.ENEMY) return false;
+		if (m.state == m.HUNTING || m.properties().contains(Char.Property.BOSS)
+				|| m.properties().contains(Char.Property.MINIBOSS)) return false;
+		if (areaMult() <= 1 || !(Dungeon.level instanceof com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel)) return false;
+		return Dungeon.level.distance(m.pos, h.pos) > DORMANT_RANGE;
+	}
+
 	//the depth that level generation tables (indexed by depth, 0..26) read: the upper realm uses the halls' rows
 	public static int genDepth(int depth){
 		if (depth <= 26) return depth;

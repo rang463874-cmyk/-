@@ -107,6 +107,7 @@ public class LowerEvents {
 			placeMirror(c, h);
 		} else if (d == s.gu && !s.guDone) {
 			int c = spot(h, 2);
+			if (c < 0) c = spot(h, 1); //cave-like layouts may have no 5x5 clearing
 			if (c < 0) return;
 			s.guDone = true;
 			GuJar j = new GuJar();

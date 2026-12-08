@@ -261,6 +261,12 @@ public abstract class Mob extends Char {
 	
 	@Override
 	protected boolean act() {
+
+		//Xianxia: enemies far away on the enlarged floors stay frozen until the hero comes near
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.dormant(this)){
+			spend(TICK);
+			return true;
+		}
 		
 		super.act();
 		

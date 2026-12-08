@@ -40,10 +40,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 8 2026 (0.14): add the monsters of the owner's monster book (realm suppression, 13 lower-realm monsters with gimmicks,
   drops, the four symbols guardian, the heart demon mirror room, the gu jar room, tribulation advantages); names and lines
   as given, numbers Claude's.
+- Dec 8 2026 (0.15): regular floors larger by walkable area, x2 below (1..25) and x3 in the upper realm; far-away
+  enemies stay frozen instead of the whole floor acting.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.14.0, `appVersionCode` 15),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.15.0, `appVersionCode` 16),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -232,6 +234,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
     `MirrorDemon` (copies the hero; `MirrorSprite` = the class sheet) + `Brazier`s, `HeartVictory` (permanent choice: Qi.act
     bonus or heavy blows -25%), `GuJar` -> `GuInsect`s (chooseEnemy = own brood; `devour`, `crown` = gu king). Bestiary QUEST.
   - `Tribulation`: a dodged strike gives qi 2 + realm; a breakthrough fills HP and refines the spirit root by 0.05.
+- 0.15 (Dec 8 2026), larger floors: `XianxiaHooks.areaMult()` (2 on floors 1..25, 3 upper, 1 on branches/boss floors) scales
+  `RegularLevel` mobLimit, floor 1's preset mobs and nTraps; `roomMult()` 2.8/4.2 multiplies the standard rooms (measured
+  headless: twice the rooms gave only ~1.6x walkable area; now 2.0x/3.07x, biggest floors ~110x55), specials + areaMult-1,
+  `scaleItems` loose items x1.5/x2. `XianxiaHooks.dormant(mob)` at the top of `Mob.act`: an ENEMY that isn't HUNTING, not
+  boss/miniboss, more than `DORMANT_RANGE` 24 from the hero on an enlarged RegularLevel just spends a turn. The gu jar
+  falls back to a 3x3 clearing when no 5x5 one exists.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
