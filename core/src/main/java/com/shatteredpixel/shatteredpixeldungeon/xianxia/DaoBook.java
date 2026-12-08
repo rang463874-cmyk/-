@@ -44,6 +44,8 @@ public class DaoBook extends Buff {
 	//0.7: methods and spells are learned from manuals (MethodManual, SpellSlip); the starting ones are known
 	private boolean[] knownM = new boolean[Gongfa.values().length];
 	private boolean[] knownS = new boolean[Spell.values().length];
+	//0.12: the spell quickslots above the toolbar (QuickCasts), "T:NAME" / "S:NAME"
+	public final java.util.ArrayList<String> quick = new java.util.ArrayList<>();
 
 	public static DaoBook get(Hero h) {
 		DaoBook b = h.buff(DaoBook.class);
@@ -458,6 +460,7 @@ public class DaoBook extends Buff {
 		java.util.ArrayList<String> ks = new java.util.ArrayList<>();
 		for (Spell sp : Spell.values()) if (knownS[sp.ordinal()]) ks.add(sp.name());
 		bundle.put("known_spells", ks.toArray(new String[0]));
+		bundle.put("quick_casts", quick.toArray(new String[0]));
 	}
 
 	@Override
@@ -492,6 +495,8 @@ public class DaoBook extends Buff {
 			try { cool[Spell.valueOf(sn[i]).ordinal()] = sc[i]; } catch (Exception ignored) { }
 		}
 		regen = bundle.getFloat("regen");
+		quick.clear();
+		if (bundle.contains("quick_casts")) java.util.Collections.addAll(quick, bundle.getStringArray("quick_casts"));
 		if (bundle.contains("known_methods")) {
 			for (String n : bundle.getStringArray("known_methods")) {
 				try { knownM[Gongfa.valueOf(n).ordinal()] = true; } catch (Exception ignored) { }

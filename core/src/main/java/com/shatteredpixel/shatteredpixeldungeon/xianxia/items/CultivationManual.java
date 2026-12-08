@@ -60,59 +60,9 @@ public class CultivationManual extends Item {
 		}
 	}
 
-	//the class techniques, then the spells in the slots (WndDao)
+	//the class techniques, then the spells in the slots (WndDao); long press puts one on the spell quickslots
 	private void showTechniques(final Hero hero){
-		final ArrayList<Technique> list = Technique.known(hero);
-		final ArrayList<Spell> spells = DaoBook.get(hero).slottedSpells();
-		final Qi qi = Qi.get(hero);
-		final DaoBook book = DaoBook.get(hero);
-		String[] options = new String[list.size() + spells.size()];
-		for (int i = 0; i < list.size(); i++){
-			Technique t = list.get(i);
-			options[i] = Messages.get(this, "option", t.title(), t.cost, qi.kind().title());
-		}
-		for (int i = 0; i < spells.size(); i++){
-			Spell s = spells.get(i);
-			int cd = book.cooldown(s);
-			options[list.size() + i] = cd > 0 ? Messages.get(this, "option_cd", s.title(), cd)
-					: Messages.get(this, "option_spell", s.title(), s.cost, qi.kind().title());
-		}
-		GameScene.show(new WndOptions(new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite(this),
-				name(), Messages.get(this, "pick", qi.kind().title(), qi.current(), qi.max()), options){
-			@Override
-			protected boolean enabled(int index) {
-				if (index < list.size()) return list.get(index).usable(hero);
-				return spells.get(index - list.size()).ready(hero);
-			}
-
-			@Override
-			protected boolean hasInfo(int index) {
-				return true;
-			}
-
-			@Override
-			protected void onInfo(int index) {
-				String title, text;
-				if (index < list.size()){
-					Technique t = list.get(index);
-					title = t.title();
-					text = t.desc(hero);
-				} else {
-					Spell s = spells.get(index - list.size());
-					title = s.title();
-					text = s.desc(hero);
-				}
-				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage(
-						new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite(CultivationManual.this),
-						title, text));
-			}
-
-			@Override
-			protected void onSelect(int index) {
-				if (index < list.size()) list.get(index).use(hero);
-				else spells.get(index - list.size()).use(hero);
-			}
-		});
+		GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndCasts(hero, this));
 	}
 
 	private String kindKey(){

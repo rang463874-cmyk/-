@@ -33,10 +33,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 8 2026 (0.10): add the pills and formations of the owner's pasted lists (by realm and by element); effects are Claude's.
 - Dec 8 2026 (0.11): add the talismans of the owner's talisman book (names and lines as given, effects Claude's); its
   section 3 (linked talisman arrays, blood-bound talismans, talisman-pill fusion) is not done yet.
+- Dec 8 2026 (0.12): spell quickslots: long-press a technique/spell in the manual's list to put it on a separate bar
+  above the quickslots (max 4), long-press it there again to take it off.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.11.0, `appVersionCode` 11),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.12.0, `appVersionCode` 12),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -180,6 +182,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   skills), `Concealed` (Char.stealth). `SpiritSummon.Wraith`. `Mob.wanderTo(cell)` added (forget without a notice).
   Loot: half the floors / every upper floor in `onCreateItems`, 1.2%/2% in `onEnemyDeath` (`randomTalisman`: 중품 from
   floor 11, 상품 upper realm only and drop-only). 23 recipes (scroll + seed/herb) -> 77 in `Elixir.recipes()`.
+- 0.12 (Dec 8 2026), spell quickslots: the manual's TECHNIQUE list is `xianxia/WndCasts` (tap = cast, long-press or
+  right-click = `QuickCasts.toggle`, yellow rows are on the bar, info buttons). `QuickCasts` (MAX 4, keys "T:NAME"/"S:NAME"
+  in `DaoBook.quick`, saved `quick_casts`; techniques no longer known / spells no longer slotted are hidden and freed on
+  the next add). `xianxia/QuickCastBar` (20px buttons with a short name: two Korean syllables or English initials, cooldown
+  number, dim when not castable; tap casts like the list, long-press shows the description) is added in GameScene after
+  the toolbar; `syncQuickCasts` (every update) keeps it right-aligned above the toolbar and `toolbarAreaTop` makes the
+  log and tags start above it.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

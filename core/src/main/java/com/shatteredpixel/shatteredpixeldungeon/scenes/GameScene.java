@@ -210,6 +210,7 @@ public class GameScene extends PixelScene {
 	private static boolean invVisible = true;
 
 	private Toolbar toolbar;
+	private com.shatteredpixel.shatteredpixeldungeon.xianxia.QuickCastBar quickCasts; //Xianxia: spell quickslots above the toolbar
 	private Toast prompt;
 
 	private AttackIndicator attack;
@@ -550,6 +551,13 @@ public class GameScene extends PixelScene {
 			toolbar.setRect( insets.left, uiCamera.height - toolbar.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height() );
 		}
 
+		//Xianxia: the spell quickslots, kept right above the toolbar by syncQuickCasts
+		quickCasts = new com.shatteredpixel.shatteredpixeldungeon.xianxia.QuickCastBar();
+		quickCasts.camera = uiCamera;
+		add( quickCasts );
+		quickCasts.refresh();
+		syncQuickCasts();
+
 		if (insets.bottom > 0){
 			SkinnedBlock bar = new SkinnedBlock(uiCamera.width, insets.bottom, TextureCache.createSolid(0x88000000));
 			bar.camera = uiCamera;
@@ -884,6 +892,7 @@ public class GameScene extends PixelScene {
 		}
 
 		super.update();
+		syncQuickCasts(); //Xianxia
 
 		if (notifyDelay > 0) notifyDelay -= Game.elapsed;
 
@@ -1003,7 +1012,7 @@ public class GameScene extends PixelScene {
 		float tagWidth = Tag.SIZE + (tagsOnLeft ? insets.left : insets.right);
 		float tagLeft = tagsOnLeft ? 0 : uiCamera.width - tagWidth;
 
-		float y = SPDSettings.interfaceSize() == 0 ? scene.toolbar.top()-2 : scene.status.top()-2;
+		float y = SPDSettings.interfaceSize() == 0 ? scene.toolbarAreaTop()-2 : scene.status.top()-2; //Xianxia: room for the spell quickslots
 		if (SPDSettings.interfaceSize() == 0){
 			if (tagsOnLeft) {
 				scene.log.setRect(tagWidth, y, uiCamera.width - tagWidth - insets.right, 0);
@@ -1018,7 +1027,7 @@ public class GameScene extends PixelScene {
 			}
 		}
 
-		float pos = scene.toolbar.top();
+		float pos = scene.toolbarAreaTop(); //Xianxia: room for the spell quickslots
 		if (tagsOnLeft && SPDSettings.interfaceSize() > 0){
 			pos = scene.status.top();
 		}
@@ -1475,6 +1484,22 @@ public class GameScene extends PixelScene {
 		}
 
 		return false;
+	}
+
+	//Xianxia: top of the toolbar, or of the spell quickslots above it when they're shown
+	private float toolbarAreaTop(){
+		float top = toolbar.top();
+		if (quickCasts != null && quickCasts.visible) top -= quickCasts.barHeight();
+		return top;
+	}
+
+	//Xianxia: right-aligned just above the toolbar, hidden whenever the toolbar is
+	private void syncQuickCasts(){
+		if (quickCasts == null || toolbar == null) return;
+		quickCasts.visible = quickCasts.active = toolbar.visible;
+		float x = toolbar.right() - quickCasts.barWidth() - 1;
+		float y = toolbar.top() - quickCasts.barHeight();
+		if (quickCasts.left() != x || quickCasts.top() != y) quickCasts.setPos(x, y);
 	}
 
 	public static void toggleInvPane(){
