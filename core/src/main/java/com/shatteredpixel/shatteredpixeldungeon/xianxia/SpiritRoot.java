@@ -131,13 +131,24 @@ public class SpiritRoot extends Buff {
 		return has[e.ordinal()];
 	}
 
-	/** purity: a single root 2, two roots 1.4, three 1 */
+	/** 0.9: purity washed in by root-washing pills (세령단), at most +1 */
+	private float refined = 0f;
+
+	public static final float MAX_REFINE = 1f;
+
+	public void refine(float amount) {
+		refined = Math.min(MAX_REFINE, refined + amount);
+	}
+
+	/** purity: a single root 2, two roots 1.4, three 1, plus what pills washed in */
 	public float purity() {
+		float p;
 		switch (count()) {
-			case 1: return 2f;
-			case 2: return 1.4f;
-			default: return 1f;
+			case 1: p = 2f; break;
+			case 2: p = 1.4f; break;
+			default: p = 1f; break;
 		}
+		return p + refined;
 	}
 
 	/** how strongly the hero holds this element (0 = not at all) */
@@ -219,11 +230,13 @@ public class SpiritRoot extends Buff {
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put("roots", has);
+		bundle.put("refined", refined);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
+		refined = bundle.getFloat("refined");
 		boolean[] b = bundle.getBooleanArray("roots");
 		if (b != null) {
 			has = new boolean[Element.values().length];

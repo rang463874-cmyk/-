@@ -67,7 +67,7 @@ public class Qi extends Buff {
 		if (kind() == Kind.IMMORTAL) m = Math.round(m * 1.5f);
 		m = Math.round(m * Rebirth.qiMult() * SpiritRoot.qiMult(hero) * Origin.qiMult(hero) * XianxiaChallenges.qiMult()
 				* DaoBook.qiMult(hero));
-		return m;
+		return m + com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.QiCap.bonus(hero);
 	}
 
 	public int current(){

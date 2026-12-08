@@ -29,10 +29,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   the six perks stay as they are for now, more perks come with new techniques/arts/pills.
 - Dec 7 2026 (0.7): methods and spells besides the starting ones are learned only from manual items; add elixirs (단약).
 - Dec 7 2026 (0.8): add the methods from the owner's pasted list by realm; its immortal (선가) methods only after the ascension.
+- Dec 8 2026 (0.9): add spirit arts (영술), spirit herbs (영약), more pills and formations (진법).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.8.0, `appVersionCode` 8),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.9.0, `appVersionCode` 9),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -141,6 +142,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   BIND (on hit: `DaoBook.onHit` from `XianxiaHooks.onHeroHit`), CRIT (`DaoBook.critMult` in heroDamage), ARTS (`artsMult` in
   ArtsBook gain), SENSE (accuracy), WARD (damage taken). `DaoLoot.maxGrade` 4/5/6 on floors 27-31/32-38/39+, spells capped at 3.
   Manual icons for grades 4..6: `ItemSpriteSheet.UPPER_MANUAL` (row 33 +12..14). Nine lower methods were renamed (strings only).
+- 0.9 (Dec 8 2026): spirit arts = 12 more `Spell`s (Form SUMMON; Effects FIRE_STEP/SHOCK/PULL/TORNADO/QI_SPRING/GOLEM/FLOWER/
+  INSECT; buffs `Spell.FireBody` (heroDamage), `QiSpring`, `Tornado`; chain jumps = `size`), allies `xianxia/mobs/SpiritSummon`
+  (Golem/FlowerSpirit/Insect, tinted Golem/Ghost/Bee sprites, lifespan, follow the hero, not held across floors).
+  `xianxia/items/SpiritHerb` (7 herbs, EAT, `randomHerb`), 7 more `Elixir` pills (icons 12..18 -> `XIANXIA_PILLS2`; `Antidote`
+  immunities, `QiCap` in Qi.max, `RootPill` -> `SpiritRoot.refine` (saved `refined`, max +1 purity)). Formations: `xianxia/Formation`
+  (`Field` Blob subclasses Killing/Trapping/Gathering/Guardian/Illusion, `strength` saved; Gathering in meditationFactor) laid by
+  `xianxia/items/FormationDisk` (SET within 4, radius 2/3, 15 + 3 x formation power turns). All recipes in `Elixir.recipes()` (24).
+  Loot in `onCreateItems`/`onEnemyDeath`. items.png rows 34 (herbs, pills 2) and 35 (disks), TX_HEIGHT 576.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

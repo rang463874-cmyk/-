@@ -164,7 +164,7 @@ public class XianxiaHooks {
 			default:       f = 1f; break;
 		}
 		return f * Rebirth.meditationMult() * SpiritRoot.cultivationMult(h) * Origin.meditationMult(h)
-				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h);
+				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h) * Formation.Gathering.meditationMult(h);
 	}
 
 	//max HP: the rebirth perk
@@ -226,6 +226,12 @@ public class XianxiaHooks {
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < (upper ? 0.04f : 0.025f)){
 			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill(), mob.pos).sprite.drop();
 		}
+		if (XianxiaChallenges.pillsAllowed() && Random.Float() < (upper ? 0.02f : 0.01f)){
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb(), mob.pos).sprite.drop();
+		}
+		if (Random.Float() < 0.008f){
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk(), mob.pos).sprite.drop();
+		}
 		if (Random.Float() < (upper ? 0.02f : 0.012f)){
 			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0), mob.pos).sprite.drop();
 		}
@@ -241,7 +247,11 @@ public class XianxiaHooks {
 		if (hero() == null || !hero().heroClass.isXianxia()) return;
 		//0.7: a manual or slip on half the floors (every upper floor)
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0));
+		//0.9: a formation disk on a quarter of the floors (every third upper floor)
+		if (Random.Int(isUpper(Dungeon.depth) ? 3 : 4) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk());
 		if (!XianxiaChallenges.pillsAllowed()) return;
+		//spirit herbs (영약): half the floors, every upper floor
+		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb());
 		level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.randomPill());
 		level.addItemToSpawn(new SpiritPill());
 		if (isUpper(Dungeon.depth)) level.addItemToSpawn(new SpiritPill());
@@ -346,7 +356,7 @@ public class XianxiaHooks {
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h);
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h);
 		return Math.round(d);
 	}
 

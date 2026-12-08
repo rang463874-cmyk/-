@@ -27,7 +27,13 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Fadeleaf;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Icecap;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Mageroyal;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Sorrowmoss;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Starflower;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlast;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfClairvoyance;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDeepSleep;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfFear;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
@@ -80,7 +86,7 @@ public abstract class Elixir extends Item {
 
 	@Override
 	public int image() {
-		return ItemSpriteSheet.XIANXIA_PILLS + icon();
+		return icon() < 12 ? ItemSpriteSheet.XIANXIA_PILLS + icon() : ItemSpriteSheet.XIANXIA_PILLS2 + icon() - 12;
 	}
 
 	@Override
@@ -144,8 +150,9 @@ public abstract class Elixir extends Item {
 	// ---- loot ----
 
 	private static final Class<?>[] COMMON = {HealingPill.class, QiPill.class, FastingPill.class, ClearHeartPill.class,
-			VajraPill.class, SwiftPill.class, FuryPill.class};
-	private static final Class<?>[] RARE = {InsightPill.class, BreakthroughPill.class, MarrowPill.class};
+			VajraPill.class, SwiftPill.class, FuryPill.class, InvisPill.class, SensePill.class, AntidotePill.class, BloodPill.class};
+	private static final Class<?>[] RARE = {InsightPill.class, BreakthroughPill.class, MarrowPill.class,
+			FoundationPill.class, RootPill.class, QiCapPill.class};
 	private static final Class<?>[] PRECIOUS = {GoldenCorePill.class, RevivalPill.class};
 
 	/** a random pill for a floor or a kill: mostly common, sometimes rare, very seldom precious */
@@ -360,7 +367,7 @@ public abstract class Elixir extends Item {
 
 	// ========== recipes (alchemy pot) ==========
 
-	private static class PillRecipe extends Recipe.SimpleRecipe {
+	static class PillRecipe extends Recipe.SimpleRecipe {
 		@SuppressWarnings("unchecked")
 		PillRecipe(Class<? extends Item> a, Class<? extends Item> b, int cost, Class<? extends Item> out) {
 			inputs = new Class[]{a, b};
@@ -384,6 +391,122 @@ public abstract class Elixir extends Item {
 				new PillRecipe(Starflower.Seed.class, Mageroyal.Seed.class, 4, InsightPill.class),
 				new PillRecipe(SpiritPill.class, Starflower.Seed.class, 6, BreakthroughPill.class),
 				new PillRecipe(SpiritPill.class, Sungrass.Seed.class, 5, MarrowPill.class),
+				//0.9: more pills, and the spirit herbs (영약) as ingredients
+				new PillRecipe(Blindweed.Seed.class, Fadeleaf.Seed.class, 2, InvisPill.class),
+				new PillRecipe(Stormvine.Seed.class, Blindweed.Seed.class, 2, SensePill.class),
+				new PillRecipe(Sorrowmoss.Seed.class, Sungrass.Seed.class, 2, AntidotePill.class),
+				new PillRecipe(SpiritHerb.BloodGrass.class, Sungrass.Seed.class, 3, BloodPill.class),
+				new PillRecipe(SpiritHerb.Ginseng.class, SpiritPill.class, 5, FoundationPill.class),
+				new PillRecipe(SpiritHerb.NineLeaf.class, SpiritHerb.Lingzhi.class, 8, RootPill.class),
+				new PillRecipe(SpiritHerb.SnowLotus.class, Mageroyal.Seed.class, 5, QiCapPill.class),
+				new PillRecipe(SpiritHerb.Lingzhi.class, SpiritHerb.VermilionFruit.class, 10, GoldenCorePill.class),
+				new PillRecipe(SpiritHerb.SnowLotus.class, SpiritHerb.Ginseng.class, 10, RevivalPill.class),
+				//formation disks (진반): a runestone and a seed
+				new PillRecipe(StoneOfBlast.class, Firebloom.Seed.class, 4, FormationDisk.Killing.class),
+				new PillRecipe(StoneOfDeepSleep.class, Earthroot.Seed.class, 4, FormationDisk.Trapping.class),
+				new PillRecipe(StoneOfIntuition.class, Mageroyal.Seed.class, 4, FormationDisk.Gathering.class),
+				new PillRecipe(StoneOfClairvoyance.class, Sungrass.Seed.class, 4, FormationDisk.Guardian.class),
+				new PillRecipe(StoneOfFear.class, Blindweed.Seed.class, 4, FormationDisk.Illusion.class),
 		};
+	}
+
+	// ========== 0.9 pills ==========
+
+	/** 은형단: invisibility */
+	public static class InvisPill extends Elixir {
+		@Override protected int icon() { return 12; }
+		@Override protected void take(Hero h) {
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility.class, 20f * potency(h));
+			h.sprite.emitter().burst(Speck.factory(Speck.SMOKE), 6);
+		}
+	}
+
+	/** 신식단: divine sense, every creature on the floor for a while */
+	public static class SensePill extends Elixir {
+		@Override protected int icon() { return 13; }
+		@Override protected void take(Hero h) {
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision.class, 30f * potency(h));
+			Dungeon.observe();
+		}
+	}
+
+	/** 벽독단: cures poison and wards off poison and foul gases */
+	public static class AntidotePill extends Elixir {
+		@Override protected int icon() { return 14; }
+		@Override protected void take(Hero h) {
+			Buff.detach(h, Poison.class);
+			Buff.prolong(h, Antidote.class, 60f * potency(h));
+			h.sprite.emitter().burst(Speck.factory(Speck.CALM), 6);
+		}
+	}
+
+	public static class Antidote extends FlavourBuff {
+		{
+			type = buffType.POSITIVE;
+			announced = true;
+			immunities.add(Poison.class);
+			immunities.add(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas.class);
+			immunities.add(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas.class);
+			immunities.add(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion.class);
+			immunities.add(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StenchGas.class);
+		}
+		@Override public int icon() { return BuffIndicator.IMMUNITY; }
+		@Override public float iconFadePercent() { return Math.max(0, (60f - visualcooldown()) / 60f); }
+	}
+
+	/** 혈기단: blood and qi flow back over time (60% of max HP) */
+	public static class BloodPill extends Elixir {
+		@Override protected int icon() { return 15; }
+		@Override protected void take(Hero h) {
+			int total = Math.round(h.HT * 0.6f * potency(h));
+			Buff.affect(h, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing.class).setHeal(total, 0f, Math.max(1, total / 20));
+		}
+	}
+
+	/** 축기단: lays the foundation: the main method +200 progress and a full pool of qi */
+	public static class FoundationPill extends Elixir {
+		@Override protected int icon() { return 16; }
+		@Override protected void take(Hero h) {
+			DaoBook.get(h).addExp(200f * potency(h));
+			Qi.get(h).refill();
+			h.sprite.emitter().burst(Speck.factory(Speck.STAR), 8);
+		}
+	}
+
+	/** 세령단: washes the spirit roots: +0.2 purity for good (at most +1) */
+	public static class RootPill extends Elixir {
+		@Override protected int icon() { return 17; }
+		@Override protected void take(Hero h) {
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.SpiritRoot r = com.shatteredpixel.shatteredpixeldungeon.xianxia.SpiritRoot.get(h);
+			if (r == null) return;
+			r.refine(0.2f);
+			h.updateHT(false);
+			GLog.p(Messages.get(RootPill.class, "taken", Math.round(r.purity() * 100)));
+			h.sprite.emitter().burst(Speck.factory(Speck.UP), 6);
+		}
+	}
+
+	/** 태청단: widens the sea of qi: max qi +10 for good */
+	public static class QiCapPill extends Elixir {
+		@Override protected int icon() { return 18; }
+		@Override protected void take(Hero h) {
+			QiCap c = Buff.affect(h, QiCap.class);
+			c.amount += Math.round(10 * potency(h));
+			GLog.p(Messages.get(QiCapPill.class, "taken", c.amount));
+			h.sprite.emitter().burst(Speck.factory(Speck.BLUE_LIGHT), 6);
+		}
+	}
+
+	public static class QiCap extends Buff {
+		{
+			revivePersists = true;
+		}
+		public int amount = 0;
+		public static int bonus(Hero h) {
+			QiCap c = h.buff(QiCap.class);
+			return c == null ? 0 : c.amount;
+		}
+		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("amount", amount); }
+		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); amount = b.getInt("amount"); }
 	}
 }
