@@ -164,7 +164,8 @@ public class XianxiaHooks {
 			default:       f = 1f; break;
 		}
 		return f * Rebirth.meditationMult() * SpiritRoot.cultivationMult(h) * Origin.meditationMult(h)
-				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h) * Formation.Gathering.meditationMult(h);
+				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h) * Formation.Gathering.meditationMult(h)
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill.Gathered.mult(h);
 	}
 
 	//max HP: the rebirth perk
@@ -283,7 +284,7 @@ public class XianxiaHooks {
 
 	//Hero.die: a revival pill (환혼단) in the pack
 	public static boolean tryRevive(Hero h){
-		return h.heroClass.isXianxia() && com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.RevivalPill.revive(h);
+		return h.heroClass.isXianxia() && com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.reviveAny(h);
 	}
 
 	//Hero.damage: immortal qi hardens the body
@@ -291,6 +292,7 @@ public class XianxiaHooks {
 		if (!h.heroClass.isXianxia()) return dmg;
 		float d = dmg * DaoBook.damageTakenMult(h);
 		if (Qi.immortal(h)) d *= 0.9f;
+		d *= Formation.EarthWard.mult(h);
 		return Math.round(d);
 	}
 
@@ -345,7 +347,10 @@ public class XianxiaHooks {
 
 	//Hero.attackSkill
 	public static float accuracyMult(Hero h){
-		return (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h);
+		float m = (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h);
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.ACCURACY;
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.ACCURACY;
+		return m;
 	}
 
 	//Hero.damageRoll
@@ -357,6 +362,7 @@ public class XianxiaHooks {
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
 		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h);
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
 		return Math.round(d);
 	}
 
@@ -387,7 +393,10 @@ public class XianxiaHooks {
 
 	//Hero.defenseSkill
 	public static float evasionMult(Hero h){
-		return (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h);
+		float m = (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h);
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.EVASION;
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.EVASION;
+		return m;
 	}
 
 	//Hero.drRoll
@@ -396,7 +405,7 @@ public class XianxiaHooks {
 		int dr = p <= 0 ? 0 : Random.IntRange(0, Math.round(p));
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null) dr += form.armor();
-		dr += SpiritRoot.armor(h) + Origin.armor(h) + DaoBook.armor(h);
+		dr += SpiritRoot.armor(h) + Origin.armor(h) + DaoBook.armor(h) + com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.IronSkin.armor(h);
 		return dr;
 	}
 

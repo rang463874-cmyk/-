@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Xianxia: draws the mod's item icons into rows 32-33 of items.png (ItemSpriteSheet XIANXIA = xy(1, 33),
 XIANXIA_PILLS = xy(1, 34)). Re-run after editing; it rebuilds both rows. ItemSpriteSheet.TX_HEIGHT must equal the
-PNG height (576); rows 34-35 hold herbs, more pills and formation disks."""
+PNG height (624); rows 34-35 hold herbs, more pills and formation disks."""
 import os
 from PIL import Image, ImageDraw
 
@@ -150,7 +150,81 @@ PILLS2 = [  # Elixir.icon() 12..18
 ]
 DISKS = [(230, 50, 40, 255), (150, 110, 50, 255), (80, 170, 255, 255), (250, 230, 120, 255), (200, 120, 230, 255)]
 
-need = (ROW + 4) * 16
+# ---- 0.10: rows 35-36 = formation disks +0..22, rows 37-38 = pills (Elixir.icon 19..37) ----
+def disk2(c, rim, mark):
+    """a formation disk with a coloured rim (tier) and a mark in the middle"""
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    d.ellipse((1, 1, 14, 14), fill=(40, 30, 20, 255))
+    d.ellipse((2, 2, 13, 13), fill=rim)
+    d.ellipse((4, 4, 11, 11), outline=c)
+    for (x, y) in ((7, 3), (8, 3), (7, 12), (8, 12), (3, 7), (3, 8), (12, 7), (12, 8)):
+        d.point((x, y), fill=c)
+    if mark == 'dot':
+        d.ellipse((6, 6, 9, 9), fill=c)
+    elif mark == 'star':
+        d.line((7, 5, 8, 10), fill=c); d.line((5, 7, 10, 8), fill=c); d.point((7, 7), fill=(255, 255, 255, 255))
+    elif mark == 'sword':
+        d.line((7, 4, 7, 10), fill=c); d.line((5, 9, 9, 9), fill=c)
+    elif mark == 'cross':
+        d.line((5, 5, 10, 10), fill=c); d.line((10, 5, 5, 10), fill=c)
+    elif mark == 'ring':
+        d.ellipse((6, 6, 9, 9), outline=c)
+    elif mark == 'bolt':
+        d.line((8, 4, 6, 8), fill=c); d.line((6, 8, 9, 8), fill=c); d.line((9, 8, 7, 11), fill=c)
+    elif mark == 'flame':
+        d.polygon([(7, 4), (10, 10), (5, 10)], fill=c)
+    elif mark == 'leaf':
+        d.ellipse((5, 6, 10, 9), fill=c); d.line((5, 10, 10, 5), fill=(40, 30, 20, 255))
+    elif mark == 'wave':
+        d.line((5, 7, 6, 6), fill=c); d.line((6, 6, 8, 8), fill=c); d.line((8, 8, 10, 6), fill=c)
+    elif mark == 'block':
+        d.rectangle((6, 6, 9, 9), fill=c)
+    return im
+
+LOW, MID, HIGH = (150, 120, 70, 255), (120, 130, 150, 255), (210, 170, 60, 255)
+DISKS2 = [  # FormationDisk.icon() 5..22
+    ((240, 240, 200, 255), LOW, 'ring'),     # 5 five elements
+    ((200, 220, 255, 255), MID, 'star'),     # 6 big dipper
+    ((220, 200, 120, 255), MID, 'cross'),    # 7 nine palaces
+    ((255, 80, 60, 255), HIGH, 'sword'),     # 8 zhuxian sword
+    ((180, 200, 255, 255), HIGH, 'star'),    # 9 starfield
+    ((120, 60, 160, 255), HIGH, 'block'),    # 10 heaven seal
+    ((240, 240, 230, 255), MID, 'sword'),    # 11 ten thousand swords
+    ((200, 200, 200, 255), MID, 'cross'),    # 12 geng metal
+    ((70, 160, 60, 255), MID, 'leaf'),       # 13 wood bind
+    ((120, 230, 140, 255), MID, 'ring'),     # 14 green emperor
+    ((170, 230, 255, 255), MID, 'dot'),      # 15 ice seal
+    ((60, 100, 200, 255), MID, 'wave'),      # 16 weak water
+    ((255, 150, 40, 255), MID, 'flame'),     # 17 bagua furnace
+    ((255, 60, 30, 255), HIGH, 'flame'),     # 18 vermilion bird
+    ((200, 150, 80, 255), MID, 'block'),     # 19 earth wall
+    ((110, 80, 50, 255), MID, 'dot'),        # 20 kunlun gravity
+    ((255, 240, 120, 255), HIGH, 'bolt'),    # 21 nine heavens thunder
+    ((190, 110, 255, 255), MID, 'bolt'),     # 22 purple thunder prison
+]
+PILLS3 = [  # Elixir.icon() 19..37
+    ((200, 230, 255, 255), (255, 255, 255, 255)),  # 19 crystal
+    ((250, 200, 220, 255), (255, 255, 255, 255)),  # 20 nascent
+    ((150, 130, 230, 255), (230, 220, 255, 255)),  # 21 soul
+    ((230, 180, 80, 255), (255, 240, 180, 255)),   # 22 life
+    ((120, 220, 230, 255), (240, 255, 255, 255)),  # 23 divine
+    ((255, 230, 140, 255), (255, 255, 230, 255)),  # 24 nine gates
+    ((255, 200, 60, 255), (255, 120, 60, 255)),    # 25 great revival
+    ((190, 190, 200, 255), (255, 255, 255, 255)),  # 26 iron skin
+    ((230, 230, 240, 255), (200, 220, 255, 255)),  # 27 sword heart
+    ((90, 200, 90, 255), (220, 255, 200, 255)),    # 28 regrowth
+    ((40, 110, 50, 255), (160, 240, 160, 255)),    # 29 purge
+    ((150, 210, 255, 255), (240, 250, 255, 255)),  # 30 frost heart
+    ((30, 70, 170, 255), (120, 180, 255, 255)),    # 31 ocean
+    ((230, 60, 20, 255), (255, 200, 60, 255)),     # 32 blaze
+    ((255, 170, 40, 255), (255, 250, 200, 255)),   # 33 pure yang
+    ((160, 110, 60, 255), (230, 200, 140, 255)),   # 34 meridian
+    ((130, 100, 70, 255), (220, 220, 200, 255)),   # 35 unmoving
+    ((150, 80, 230, 255), (240, 220, 255, 255)),   # 36 thunder essence
+    ((90, 60, 160, 255), (255, 255, 160, 255)),    # 37 tribulation ward
+]
+
+need = (ROW + 7) * 16
 if im.size[1] < need:
     big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
 im.paste(Image.new('RGBA', (256, 32)), (0, (ROW + 2) * 16))
@@ -158,7 +232,13 @@ for i, k in enumerate(HERBS):
     im.paste(herb(k), (i * 16, (ROW + 2) * 16))
 for i, (c, hi) in enumerate(PILLS2):
     im.paste(pill(c, hi), ((7 + i) * 16, (ROW + 2) * 16))
+im.paste(Image.new('RGBA', (256, 64)), (0, (ROW + 3) * 16))
 for i, c in enumerate(DISKS):
     im.paste(disk(c), (i * 16, (ROW + 3) * 16))
+for j, (c, rim, mark) in enumerate(DISKS2):
+    k = 5 + j
+    im.paste(disk2(c, rim, mark), ((k % 16) * 16, (ROW + 3 + k // 16) * 16))
+for j, (c, hi) in enumerate(PILLS3):
+    im.paste(pill(c, hi), ((j % 16) * 16, (ROW + 5 + j // 16) * 16))
 im.save(PNG)
 print('items.png', im.size)

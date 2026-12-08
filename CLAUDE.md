@@ -30,10 +30,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 7 2026 (0.7): methods and spells besides the starting ones are learned only from manual items; add elixirs (단약).
 - Dec 7 2026 (0.8): add the methods from the owner's pasted list by realm; its immortal (선가) methods only after the ascension.
 - Dec 8 2026 (0.9): add spirit arts (영술), spirit herbs (영약), more pills and formations (진법).
+- Dec 8 2026 (0.10): add the pills and formations of the owner's pasted lists (by realm and by element); effects are Claude's.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.9.0, `appVersionCode` 9),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.10.0, `appVersionCode` 10),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -150,6 +151,22 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (`Field` Blob subclasses Killing/Trapping/Gathering/Guardian/Illusion, `strength` saved; Gathering in meditationFactor) laid by
   `xianxia/items/FormationDisk` (SET within 4, radius 2/3, 15 + 3 x formation power turns). All recipes in `Elixir.recipes()` (24).
   Loot in `onCreateItems`/`onEnemyDeath`. items.png rows 34 (herbs, pills 2) and 35 (disks), TX_HEIGHT 576.
+
+- 0.10 (Dec 8 2026), the owner's pill and formation lists (names as given, effects Claude's): 19 more `Elixir`s (icons 19..37 ->
+  `ItemSpriteSheet.XIANXIA_PILLS3` = xy(1, 38), rows 38-39; TX_HEIGHT 624). `Elixir.RealmPill` (breakthrough pills: method exp +
+  full qi; at the peak of `realm()` `BreakAid.grant(h, factor)`, the lowest factor wins, saved; below that realm costs 1/5 HP):
+  FoundationPill (now one), CrystalPill, NascentPill, DivinePill, NineGatePill (+10 HP/qi for good); GoldenCore eases the
+  foundation peak. Buffs: `SoulNourish`, `LifeThread` (first in `Elixir.reviveAny`, then RevivalPill, then `GreatRevivalPill`),
+  `IronSkin` (drBonus), `SwordHeart` (Char.attack dr = 0), `PoisonWard` (permanent resistances), `ColdHeart`, `BoundlessSea`
+  (Qi.max x2), `Blaze` (damage/accuracy/evasion, then weakness + qi 0), `PureYang`, `MeridianAnchor` (Tribulation.fail costs
+  nothing), `Unmoving` (immunities + WandOfBlastWave.throwChar), `ThunderEssence`, `TribulationWard` (charges, Tribulation.strike).
+  `SpiritPill.Gathered` (meditation x2, 100 turns). Renamed strings only: 요상단 -> 회춘단, 회기단 -> 보원단, 파경단 -> 강진단,
+  호산진 -> 호산대진, 미혼진 -> 미혹진. 18 more `Formation` fields (`Field.base()/hurt()`, `shield()`, `EarthWard` buff in
+  heroDamageTaken); `FormationDisk.tier()` 0/1/2 (`tierRealmLevel`: core formation / soul formation to lay; `randomDisk` by depth:
+  tier 1 from floor 11, tier 2 upper realm only; tier 2 radius +1, made only by drops), `element()` (x1.25 strength with that root).
+  Disk icons +5..22 (rows 36-37). 54 recipes in `Elixir.recipes()`. Fixed in the same pass: raw line breaks in the
+  messages files (disk recipes, WndDao headers, spell info lines were cut off) and FlavourBuff descs, which are
+  formatted with the turns left (`%%`, "Turns left: %s").
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

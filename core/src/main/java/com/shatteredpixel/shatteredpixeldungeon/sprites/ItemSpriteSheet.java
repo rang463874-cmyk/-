@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 576; //Xianxia: rows 33-36 hold the mod's items (was 512)
+	private static final int TX_HEIGHT = 624; //Xianxia: rows 33-39 hold the mod's items (was 512)
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -814,13 +814,15 @@ public class ItemSpriteSheet {
 	public static final int UPPER_MANUAL    = XIANXIA_PILLS+12; //immortal-grade method manuals, +12..+14 (grades 4..6)
 	public static final int XIANXIA_HERBS   = xy(1, 35);  //Xianxia 0.9: spirit herbs (영약) +0..+6, later pills +7..+15
 	public static final int XIANXIA_PILLS2  = XIANXIA_HERBS+7;
-	public static final int FORMATION_DISKS = xy(1, 36);  //Xianxia 0.9: formation disks (진반) +0..+4
+	public static final int FORMATION_DISKS = xy(1, 36);  //Xianxia 0.9: formation disks (진반) +0..+22 (rows 36-37)
+	public static final int XIANXIA_PILLS3  = xy(1, 38);  //Xianxia 0.10: pills (Elixir.icon 19+) +0..+18 (rows 38-39)
 	static{
 		for (int i = 0; i < 4; i++) assignItemRect(METHOD_MANUAL + i, 16, 16);
 		for (int i = 0; i < 4; i++) assignItemRect(SPELL_SLIP + i, 16, 16);
 		for (int i = 0; i < 15; i++) assignItemRect(XIANXIA_PILLS + i, 16, 16);
 		for (int i = 0; i < 16; i++) assignItemRect(XIANXIA_HERBS + i, 16, 16);
-		for (int i = 0; i < 5; i++) assignItemRect(FORMATION_DISKS + i, 16, 16);
+		for (int i = 0; i < 32; i++) assignItemRect(FORMATION_DISKS + i, 16, 16);
+		for (int i = 0; i < 32; i++) assignItemRect(XIANXIA_PILLS3 + i, 16, 16);
 		assignItemRect(MANUAL_ORTHODOX, 16, 16);
 		assignItemRect(MANUAL_DEMONIC, 16, 16);
 		assignItemRect(MANUAL_YAO, 16, 16);

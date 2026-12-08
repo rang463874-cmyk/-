@@ -71,6 +71,7 @@ public class SpiritPill extends Item {
 			GLog.p(Messages.get(this, "taken"));
 			XianxiaHooks.train(Art.ALCHEMY);
 			hero.earnExp(exp, SpiritPill.class);
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.prolong(hero, Gathered.class, Gathered.DURATION); //0.10: cultivation x2
 			com.shatteredpixel.shatteredpixeldungeon.xianxia.DaoBook.get(hero).addExp(30f); //a pill also feeds the main method
 		}
 	}
@@ -93,5 +94,21 @@ public class SpiritPill extends Item {
 	@Override
 	public int value() {
 		return 25 * quantity;
+	}
+
+	/** 0.10 (owner's 취기단): the gathered qi doubles meditation for a while */
+	public static class Gathered extends com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff {
+		public static final float DURATION = 100f;
+		{
+			type = buffType.POSITIVE;
+			announced = true;
+		}
+		@Override public int icon() { return com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator.RECHARGING; }
+		@Override public void tintIcon(com.watabou.noosa.Image icon) { icon.hardlight(0.6f, 1f, 0.6f); }
+		@Override public float iconFadePercent() { return Math.max(0, (DURATION - visualcooldown()) / DURATION); }
+		/** XianxiaHooks.meditationFactor */
+		public static float mult(Hero h) {
+			return h.buff(Gathered.class) != null ? 2f : 1f;
+		}
 	}
 }

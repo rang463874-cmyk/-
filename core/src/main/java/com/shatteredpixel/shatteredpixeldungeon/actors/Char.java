@@ -400,6 +400,10 @@ public abstract class Char extends Actor {
 				if (h.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null){
 					dr = 0;
 				}
+
+				if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.SwordHeart.pierces(h)){
+					dr = 0; //Xianxia: sword heart pill
+				}
 			}
 
 			//we use a float here briefly so that we don't have to constantly round while

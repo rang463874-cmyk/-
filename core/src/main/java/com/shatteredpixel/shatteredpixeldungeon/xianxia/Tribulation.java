@@ -132,7 +132,7 @@ public class Tribulation extends Buff {
 	private boolean strike(Hero hero){
 		int dmg = Math.max(1, Math.round(hero.HT * strikePercent() * Rebirth.tribulationMult()
 				* Origin.tribulationMult(hero) * XianxiaChallenges.tribulationMult()
-				* (hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.class) != null ? com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.FACTOR : 1f)));
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.factor(hero)));
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		for (int c : marked){
 			PointF to = DungeonTilemap.tileCenterToWorld(c);
@@ -148,6 +148,7 @@ public class Tribulation extends Buff {
 			Char ch = Actor.findChar(c);
 			if (ch == null) continue;
 			if (ch == hero){
+				if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.TribulationWard.absorb(hero)) continue;
 				if (dmg >= hero.HP + hero.shielding()){
 					fail(hero);
 					return false;
@@ -181,9 +182,13 @@ public class Tribulation extends Buff {
 		detach();
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.spent(hero);
 		marked = null;
-		hero.exp = hero.maxExp() / 2;
-		Buff.affect(hero, Injury.class, Injury.DURATION);
-		GLog.n(Messages.get(Tribulation.class, "fail"));
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.MeridianAnchor.absorbs(hero)){
+			GLog.w(Messages.get(Tribulation.class, "fail_anchored"));
+		} else {
+			hero.exp = hero.maxExp() / 2;
+			Buff.affect(hero, Injury.class, Injury.DURATION);
+			GLog.n(Messages.get(Tribulation.class, "fail"));
+		}
 		if (hero.sprite != null){
 			hero.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Tribulation.class, "failed"));
 		}
