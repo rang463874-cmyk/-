@@ -1293,6 +1293,7 @@ public abstract class Char extends Actor {
 		float stealth = 0;
 
 		stealth += Obfuscation.stealthBoost(this, glyphLevel(Obfuscation.class));
+		stealth += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Concealed.stealth(this); //Xianxia: hidden realm talisman
 
 		return stealth;
 	}

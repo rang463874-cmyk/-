@@ -511,6 +511,7 @@ public class Hero extends Char {
 
 	@Override
 	public int attackSkill( Char target ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(this)) return INFINITE_ACCURACY; //Xianxia: fortune talisman
 		KindOfWeapon wep = belongings.attackingWeapon();
 		
 		float accuracy = 1;
@@ -570,6 +571,8 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
+
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureDodge(this)) return INFINITE_EVASION; //Xianxia: fortune talisman
 
 		if (buff(Combo.ParryTracker.class) != null){
 			if (canAttack(enemy) && !isCharmedBy(enemy)){
@@ -1690,7 +1693,7 @@ public class Hero extends Char {
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
 		dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier( this ));
-		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.heroDamageTaken(this, dmg); //Xianxia: immortal qi
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.heroDamageTaken(this, dmg, src); //Xianxia: immortal qi, talismans
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();

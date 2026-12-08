@@ -112,6 +112,19 @@ public abstract class SpiritSummon extends Mob implements UpperSprites.Tinted {
 		@Override public float tintScale() { return 0.8f; }
 	}
 
+	/** 원혼 (0.11, the hundred ghosts talisman): a vengeful ghost, short-lived */
+	public static class Wraith extends SpiritSummon {
+		{ spriteClass = GhostSpriteT.class; flying = true; }
+		@Override protected float hpMult() { return 0.6f; }
+		@Override protected float dmgMult() { return 0.4f; }
+		@Override protected float lifeMult() { return 0.7f; }
+		@Override public int attackProc(Char enemy, int damage) {
+			if (enemy.isAlive()) Buff.detach(enemy, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class);
+			return super.attackProc(enemy, damage);
+		}
+		@Override public int tintColor() { return 0x5A5A8C; }
+	}
+
 	public static class GolemSpriteT extends GolemSprite {
 		@Override public void link(Char ch) { super.link(ch); UpperSprites.apply(this, ch, true); }
 		@Override public void resetColor() { super.resetColor(); UpperSprites.apply(this, ch, false); }

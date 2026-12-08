@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Xianxia: draws the mod's item icons into rows 32-33 of items.png (ItemSpriteSheet XIANXIA = xy(1, 33),
 XIANXIA_PILLS = xy(1, 34)). Re-run after editing; it rebuilds both rows. ItemSpriteSheet.TX_HEIGHT must equal the
-PNG height (624); rows 34-35 hold herbs, more pills and formation disks."""
+PNG height (656); rows 34-35 hold herbs, more pills and formation disks."""
 import os
 from PIL import Image, ImageDraw
 
@@ -224,7 +224,53 @@ PILLS3 = [  # Elixir.icon() 19..37
     ((90, 60, 160, 255), (255, 255, 160, 255)),    # 37 tribulation ward
 ]
 
-need = (ROW + 7) * 16
+# ---- 0.11: rows 39-40 = talismans (Talisman.icon 0..28) ----
+def talisman(paper, ink, rim, glyph):
+    """a vertical talisman strip with a glyph; rim marks the grade"""
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    d.rectangle((4, 1, 11, 14), fill=(40, 25, 15, 255))
+    d.rectangle((5, 2, 10, 13), fill=paper)
+    if rim:
+        d.rectangle((5, 2, 10, 13), outline=rim)
+    d.line((6, 3, 9, 3), fill=ink)                       # header stroke
+    if glyph == 'flame':
+        d.polygon([(7, 5), (9, 10), (6, 10)], fill=ink)
+    elif glyph == 'drop':
+        d.ellipse((6, 6, 9, 10), fill=ink); d.point((7, 5), fill=ink)
+    elif glyph == 'bolt':
+        d.line((8, 5, 6, 8), fill=ink); d.line((6, 8, 9, 8), fill=ink); d.line((9, 8, 7, 11), fill=ink)
+    elif glyph == 'shield':
+        d.polygon([(6, 5), (9, 5), (9, 8), (7, 11), (6, 8)], fill=ink)
+    elif glyph == 'wing':
+        d.line((6, 9, 9, 5), fill=ink); d.line((6, 7, 8, 5), fill=ink); d.line((7, 10, 9, 7), fill=ink)
+    elif glyph == 'circle':
+        d.ellipse((6, 5, 9, 9), outline=ink); d.line((7, 10, 8, 12), fill=ink)
+    elif glyph == 'cross':
+        d.line((6, 5, 9, 9), fill=ink); d.line((9, 5, 6, 9), fill=ink); d.line((7, 11, 8, 11), fill=ink)
+    elif glyph == 'eye':
+        d.ellipse((6, 6, 9, 8), outline=ink); d.point((7, 7), fill=ink); d.point((8, 7), fill=ink)
+    else:  # 'lines'
+        for y in (5, 7, 9, 11):
+            d.line((6, y, 9, y), fill=ink)
+    d.line((7, 12, 8, 12), fill=ink)
+    return im
+
+P0, P1, P2 = (235, 205, 90, 255), (225, 230, 245, 255), (150, 225, 185, 255)
+R2 = (230, 180, 40, 255)
+RED, GOLD, CYAN, VIOLET, GREEN, CRIMSON, GREY, ORANGE = (200, 30, 30, 255), (180, 120, 20, 255), (40, 150, 200, 255), \
+    (130, 60, 190, 255), (40, 110, 60, 255), (150, 0, 40, 255), (90, 90, 100, 255), (230, 110, 20, 255)
+TALISMANS = [  # Talisman.icon() 0..28: (tier, ink, glyph)
+    (0, RED, 'flame'), (0, CYAN, 'drop'), (0, ORANGE, 'bolt'), (0, GOLD, 'shield'), (0, GREEN, 'wing'),
+    (1, GOLD, 'cross'), (1, GOLD, 'circle'), (0, GOLD, 'lines'), (2, GOLD, 'flame'),
+    (0, CYAN, 'wing'), (1, CYAN, 'eye'), (1, CYAN, 'drop'), (2, CYAN, 'circle'),
+    (1, VIOLET, 'shield'), (0, VIOLET, 'circle'), (0, VIOLET, 'cross'), (1, VIOLET, 'eye'),
+    (1, GREEN, 'flame'), (2, GREEN, 'eye'), (1, GREEN, 'lines'), (2, GREEN, 'cross'),
+    (2, CRIMSON, 'lines'), (1, CRIMSON, 'cross'), (1, CRIMSON, 'circle'),
+    (0, GREY, 'eye'), (0, GREY, 'lines'), (1, GREY, 'circle'),
+    (1, ORANGE, 'bolt'), (2, ORANGE, 'shield'),
+]
+
+need = (ROW + 9) * 16
 if im.size[1] < need:
     big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
 im.paste(Image.new('RGBA', (256, 32)), (0, (ROW + 2) * 16))
@@ -240,5 +286,9 @@ for j, (c, rim, mark) in enumerate(DISKS2):
     im.paste(disk2(c, rim, mark), ((k % 16) * 16, (ROW + 3 + k // 16) * 16))
 for j, (c, hi) in enumerate(PILLS3):
     im.paste(pill(c, hi), ((j % 16) * 16, (ROW + 5 + j // 16) * 16))
+im.paste(Image.new('RGBA', (256, 32)), (0, (ROW + 7) * 16))
+for j, (t, ink, g) in enumerate(TALISMANS):
+    paper = (P0, P1, P2)[t]
+    im.paste(talisman(paper, ink, R2 if t == 2 else None, g), ((j % 16) * 16, (ROW + 7 + j // 16) * 16))
 im.save(PNG)
 print('items.png', im.size)

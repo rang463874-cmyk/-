@@ -474,6 +474,30 @@ public abstract class Elixir extends Item {
 				new PillRecipe(StoneOfClairvoyance.class, Earthroot.Seed.class, 6, FormationDisk.EarthWall.class),
 				new PillRecipe(StoneOfAggression.class, Earthroot.Seed.class, 6, FormationDisk.KunlunGravity.class),
 				new PillRecipe(StoneOfShock.class, Stormvine.Seed.class, 6, FormationDisk.ThunderPrison.class),
+				//0.11: talismans (부적): a scroll for the paper and a seed or spirit herb for the ink
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, Firebloom.Seed.class, 3, Talisman.FireT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby.class, Icecap.Seed.class, 3, Talisman.FrostT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging.class, Stormvine.Seed.class, 3, Talisman.ThunderT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse.class, Earthroot.Seed.class, 3, Talisman.WardT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.class, Swiftthistle.Seed.class, 3, Talisman.SwiftT.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging.class, Sungrass.Seed.class, 3, Talisman.Bloom.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.class, Fadeleaf.Seed.class, 3, Talisman.InvertedGates.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage.class, Fadeleaf.Seed.class, 3, Talisman.FleshMask.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror.class, Blindweed.Seed.class, 3, Talisman.HiddenRealm.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping.class, Blindweed.Seed.class, 3, Talisman.KarmaSever.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby.class, Earthroot.Seed.class, 3, Talisman.EarthPrison.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse.class, Sungrass.Seed.class, 5, Talisman.KarmaTransfer.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify.class, Starflower.Seed.class, 5, Talisman.Fortune.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby.class, Fadeleaf.Seed.class, 5, Talisman.MirrorFlower.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify.class, Sorrowmoss.Seed.class, 5, Talisman.Oblivion.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage.class, Icecap.Seed.class, 5, Talisman.VoidMirror.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage.class, Blindweed.Seed.class, 5, Talisman.HeartDemon.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror.class, Sorrowmoss.Seed.class, 5, Talisman.GhostParade.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse.class, Mageroyal.Seed.class, 5, Talisman.Silence.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, SpiritHerb.BloodGrass.class, 5, Talisman.KarmaChain.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby.class, Sorrowmoss.Seed.class, 5, Talisman.FalseDeath.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, Stormvine.Seed.class, 5, Talisman.LesserTribulation.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping.class, Earthroot.Seed.class, 5, Talisman.Sumeru.class),
 		};
 	}
 
@@ -696,7 +720,7 @@ public abstract class Elixir extends Item {
 		@Override public void tintIcon(com.watabou.noosa.Image icon) { icon.hardlight(1f, 0.8f, 0.3f); }
 		@Override public float iconFadePercent() { return Math.max(0, (300f - visualcooldown()) / 300f); }
 
-		static boolean save(Hero h) {
+		public static boolean save(Hero h) {
 			LifeThread t = h.buff(LifeThread.class);
 			if (t == null) return false;
 			t.detach();
@@ -742,7 +766,7 @@ public abstract class Elixir extends Item {
 
 	/** XianxiaHooks.tryRevive: the thread of life first, then the revival pills (the common one before the immortal one) */
 	public static boolean reviveAny(Hero h) {
-		return LifeThread.save(h) || RevivalPill.revive(h) || GreatRevivalPill.revive(h);
+		return LifeThread.save(h) || RevivalPill.revive(h) || GreatRevivalPill.revive(h); //XianxiaHooks.tryRevive puts the returning light talisman after the thread
 	}
 
 	// ========== 0.10: the owner's pills by element ==========

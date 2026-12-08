@@ -230,6 +230,9 @@ public class XianxiaHooks {
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < (upper ? 0.02f : 0.01f)){
 			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb(), mob.pos).sprite.drop();
 		}
+		if (Random.Float() < (upper ? 0.02f : 0.012f)){
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman(), mob.pos).sprite.drop();
+		}
 		if (Random.Float() < 0.008f){
 			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk(), mob.pos).sprite.drop();
 		}
@@ -250,6 +253,8 @@ public class XianxiaHooks {
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0));
 		//0.9: a formation disk on a quarter of the floors (every third upper floor)
 		if (Random.Int(isUpper(Dungeon.depth) ? 3 : 4) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk());
+		//0.11: a talisman on half the floors (every upper floor)
+		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman());
 		if (!XianxiaChallenges.pillsAllowed()) return;
 		//spirit herbs (영약): half the floors, every upper floor
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb());
@@ -280,14 +285,24 @@ public class XianxiaHooks {
 		}
 		Origin.tick(h);
 		Samsara.tick(h);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Trace.record(h);
 	}
 
 	//Hero.die: a revival pill (환혼단) in the pack
 	public static boolean tryRevive(Hero h){
-		return h.heroClass.isXianxia() && com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.reviveAny(h);
+		if (!h.heroClass.isXianxia()) return false;
+		return com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.LifeThread.save(h) || com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.ReturnLight.revive(h)
+				|| com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.reviveAny(h);
 	}
 
 	//Hero.damage: immortal qi hardens the body
+	public static int heroDamageTaken(Hero h, int dmg, Object src){
+		if (!h.heroClass.isXianxia()) return dmg;
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.onHeroHurt(h, dmg, src);
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.TAKEN);
+		return heroDamageTaken(h, dmg);
+	}
+
 	public static int heroDamageTaken(Hero h, int dmg){
 		if (!h.heroClass.isXianxia()) return dmg;
 		float d = dmg * DaoBook.damageTakenMult(h);
@@ -349,6 +364,7 @@ public class XianxiaHooks {
 	public static float accuracyMult(Hero h){
 		float m = (1f + 0.04f * power(h, weaponArt(h))) * DaoBook.accuracyMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.ACCURACY;
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.ACCURACY;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.ACCURACY;
 		return m;
 	}
@@ -363,6 +379,8 @@ public class XianxiaHooks {
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
 		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;
 		return Math.round(d);
 	}
 
@@ -372,6 +390,7 @@ public class XianxiaHooks {
 		book(h).train(a, 1f);
 		if (h.heroClass.isXianxia()) Qi.get(h).onHit();
 		DaoBook.onHit(h, enemy, damage);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.struck(h);
 
 		float blood = power(h, Art.BLOOD);
 		if (blood > 0 && damage > 0 && a != Art.HIDDEN_WEAPON && h.HP < h.HT){
@@ -395,6 +414,7 @@ public class XianxiaHooks {
 	public static float evasionMult(Hero h){
 		float m = (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.EVASION;
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.EVASION;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.EVASION;
 		return m;
 	}

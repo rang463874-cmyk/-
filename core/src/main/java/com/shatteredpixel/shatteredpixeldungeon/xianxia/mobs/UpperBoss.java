@@ -119,11 +119,13 @@ public abstract class UpperBoss extends UpperMob {
 			state = HUNTING;
 			notice();
 		}
-		if (skill != NONE && (paralysed > 0 || state != HUNTING)) {
+		boolean sealed = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Sealed.on(this);
+		if (skill != NONE && (paralysed > 0 || state != HUNTING || sealed)) {
 			skill = NONE;
 			marked = new int[0];
 		}
-		if (paralysed <= 0 && skillCooldown > 0) skillCooldown -= enraged() ? 1.34f : 1f;
+		if (paralysed <= 0 && !sealed && skillCooldown > 0) skillCooldown -= enraged() ? 1.34f : 1f;
+		if (sealed && skillCooldown < 1) skillCooldown = 1; //0.11: sealed meridians, no skills
 		advanceWaves();
 		if (!isAlive()) return true;
 		return super.act();

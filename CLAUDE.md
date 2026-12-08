@@ -31,10 +31,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 7 2026 (0.8): add the methods from the owner's pasted list by realm; its immortal (선가) methods only after the ascension.
 - Dec 8 2026 (0.9): add spirit arts (영술), spirit herbs (영약), more pills and formations (진법).
 - Dec 8 2026 (0.10): add the pills and formations of the owner's pasted lists (by realm and by element); effects are Claude's.
+- Dec 8 2026 (0.11): add the talismans of the owner's talisman book (names and lines as given, effects Claude's); its
+  section 3 (linked talisman arrays, blood-bound talismans, talisman-pill fusion) is not done yet.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.10.0, `appVersionCode` 10),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.11.0, `appVersionCode` 11),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -167,6 +169,17 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   Disk icons +5..22 (rows 36-37). 54 recipes in `Elixir.recipes()`. Fixed in the same pass: raw line breaks in the
   messages files (disk recipes, WndDao headers, spell info lines were cut off) and FlavourBuff descs, which are
   formatted with the turns left (`%%`, "Turns left: %s").
+
+- 0.11 (Dec 8 2026), talismans: `xianxia/items/Talisman` (abstract Item, AC_BURN, `Target` SELF/ENEMY/CELL/PASSIVE, `tier()`
+  0/1/2 = 하품/중품/상품 gated by `FormationDisk.tierRealmLevel`, `potency` +6% per talisman art rank, `dmg(h, mult)` from
+  depth; `use` trains `Art.TALISMAN` by 1 + tier; `choose` opens a WndOptions for Decree/HiddenRealm). 29 nested talismans
+  (icons `ItemSpriteSheet.TALISMANS` = xy(1, 40) +0..28, rows 40-41, TX_HEIGHT 656, drawn by make_item_icons.py) and buffs
+  `Luck` (Hero.attackSkill/defenseSkill sure hit/dodge, x2 damage), `Borrowed`, `Mirror` + `Chained` (`Talisman.onHeroHurt`
+  from the new `XianxiaHooks.heroDamageTaken(h, dmg, src)` in Hero.damage), `Trace` (10 turns of HP/qi from `tick`) for
+  `ReturnLight.revive` (in `tryRevive` after LifeThread), `Possessed` (AllyBuff), `NoFire`, `Sealed` (UpperBoss.act freezes
+  skills), `Concealed` (Char.stealth). `SpiritSummon.Wraith`. `Mob.wanderTo(cell)` added (forget without a notice).
+  Loot: half the floors / every upper floor in `onCreateItems`, 1.2%/2% in `onEnemyDeath` (`randomTalisman`: 중품 from
+  floor 11, 상품 upper realm only and drop-only). 23 recipes (scroll + seed/herb) -> 77 in `Elixir.recipes()`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

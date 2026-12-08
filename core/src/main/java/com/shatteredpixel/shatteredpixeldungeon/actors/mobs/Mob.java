@@ -1175,6 +1175,13 @@ public abstract class Mob extends Char {
 		return false;
 	}
 	
+	//Xianxia: talismans make a mob lose the hero and wander off, without beckon's notice
+	public void wanderTo( int cell ) {
+		clearEnemy();
+		state = WANDERING;
+		target = cell;
+	}
+
 	public void beckon( int cell ) {
 		
 		notice();
