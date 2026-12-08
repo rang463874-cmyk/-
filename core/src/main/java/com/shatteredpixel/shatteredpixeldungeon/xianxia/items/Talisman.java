@@ -116,7 +116,7 @@ public abstract class Talisman extends Item {
 	}
 
 	protected static float potency(Hero h) {
-		return 1f + 0.06f * power(h);
+		return (1f + 0.06f * power(h)) * Treasure.talismanMult(h);
 	}
 
 	/** a damage roll at this depth, scaled by the art */
@@ -199,7 +199,13 @@ public abstract class Talisman extends Item {
 	}
 
 	protected void use(Hero hero, Integer cell) {
-		detach(hero.belongings.backpack);
+		//0.13: a talisman craft aid may keep the talisman whole
+		if (com.watabou.utils.Random.Float() < Treasure.keepTalismanChance(hero)) {
+			GLog.p(Messages.get(Treasure.class, "kept", name()));
+		} else {
+			detach(hero.belongings.backpack);
+		}
+		Treasure.onCraft(hero, Treasure.TALISMAN);
 		updateQuickslot();
 		GLog.i(Messages.get(Talisman.class, "burnt", name()));
 		Sample.INSTANCE.play(Assets.Sounds.READ);
@@ -246,6 +252,7 @@ public abstract class Talisman extends Item {
 
 	protected static void strike(Char ch) {
 		if (ch.sprite == null || ch.sprite.parent == null || !ch.sprite.visible) return;
+		if (ch.sprite == null || ch.sprite.parent == null) return;
 		PointF to = DungeonTilemap.tileCenterToWorld(ch.pos);
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		arcs.add(new Lightning.Arc(new PointF(to.x + Random.Float(-6, 6), to.y - 80), to));
@@ -254,7 +261,7 @@ public abstract class Talisman extends Item {
 	}
 
 	protected static void burst(int cell, com.watabou.noosa.particles.Emitter.Factory f, int n) {
-		if (Dungeon.level.heroFOV[cell]) CellEmitter.get(cell).burst(f, n);
+		if (Dungeon.level.heroFOV[cell] && com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.scene() instanceof GameScene) CellEmitter.get(cell).burst(f, n);
 	}
 
 	// ---- loot ----

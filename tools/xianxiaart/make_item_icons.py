@@ -292,3 +292,165 @@ for j, (t, ink, g) in enumerate(TALISMANS):
     im.paste(talisman(paper, ink, R2 if t == 2 else None, g), ((j % 16) * 16, (ROW + 7 + j // 16) * 16))
 im.save(PNG)
 print('items.png', im.size)
+
+# ---- 0.13: treasures (법보), ItemSpriteSheet.TREASURES = xy(1, 42), Treasure.icon 0..89, rows 42-47 ----
+OUT = (30, 20, 15, 255)
+
+def treasure(shape, c, a, tier):
+    """one treasure: a shape in colour c with accent a; grades 6+ get a halo, 9 a white one"""
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    if tier >= 6:
+        halo = (255, 255, 255, 90) if tier == 9 else (a[0], a[1], a[2], 70)
+        d.ellipse((0, 0, 15, 15), fill=halo)
+    if shape == 'sword':
+        d.line((3, 12, 12, 3), fill=OUT, width=3); d.line((3, 12, 12, 3), fill=c)
+        d.line((3, 9, 6, 12), fill=a); d.point((2, 13), fill=a)
+    elif shape == 'twin':
+        d.line((2, 12, 11, 3), fill=c); d.line((4, 13, 13, 4), fill=a)
+        d.line((2, 10, 4, 12), fill=OUT); d.line((4, 11, 6, 13), fill=OUT)
+    elif shape == 'shield':
+        d.polygon([(3, 3), (12, 3), (12, 8), (7, 13), (3, 8)], fill=c, outline=OUT); d.line((7, 4, 7, 11), fill=a)
+    elif shape == 'gourd':
+        d.ellipse((4, 7, 11, 14), fill=c, outline=OUT); d.ellipse((5, 3, 10, 8), fill=c, outline=OUT)
+        d.line((7, 1, 8, 2), fill=a); d.line((4, 8, 11, 8), fill=a)
+    elif shape == 'boots':
+        d.polygon([(4, 3), (8, 3), (8, 10), (12, 10), (12, 13), (4, 13)], fill=c, outline=OUT); d.line((5, 7, 7, 7), fill=a)
+    elif shape == 'bell':
+        d.polygon([(7, 3), (11, 6), (12, 12), (3, 12), (4, 6)], fill=c, outline=OUT); d.point((7, 13), fill=a); d.line((4, 10, 11, 10), fill=a)
+    elif shape == 'bag':
+        d.ellipse((3, 5, 12, 14), fill=c, outline=OUT); d.line((5, 4, 10, 4), fill=a); d.line((6, 3, 9, 3), fill=OUT)
+    elif shape == 'cauldron':
+        d.ellipse((3, 5, 12, 12), fill=c, outline=OUT); d.line((2, 6, 13, 6), fill=a)
+        d.line((4, 12, 4, 14), fill=OUT); d.line((11, 12, 11, 14), fill=OUT); d.line((7, 2, 7, 4), fill=(220, 220, 220, 160))
+    elif shape == 'furnace':
+        d.rectangle((4, 4, 11, 13), fill=c, outline=OUT); d.rectangle((6, 9, 9, 12), fill=a); d.polygon([(3, 4), (7, 1), (12, 4)], fill=c, outline=OUT)
+    elif shape == 'brush':
+        d.line((4, 13, 11, 4), fill=OUT, width=2); d.line((4, 13, 11, 4), fill=c); d.polygon([(10, 5), (13, 2), (12, 6)], fill=a)
+    elif shape == 'ink':
+        d.rectangle((3, 6, 12, 12), fill=c, outline=OUT); d.ellipse((5, 7, 10, 10), fill=OUT); d.point((7, 8), fill=a)
+    elif shape == 'fan':
+        d.pieslice((1, 3, 14, 16), 200, 340, fill=c, outline=OUT)
+        for x in (4, 7, 10): d.line((7, 13, x, 5), fill=a)
+    elif shape == 'disk':
+        d.ellipse((2, 2, 13, 13), fill=c, outline=OUT); d.ellipse((5, 5, 10, 10), outline=a); d.point((7, 7), fill=a)
+    elif shape == 'compass':
+        d.ellipse((2, 2, 13, 13), fill=c, outline=OUT); d.line((7, 3, 8, 12), fill=a); d.point((7, 4), fill=(220, 30, 30, 255))
+    elif shape == 'hammer':
+        d.line((5, 13, 9, 6), fill=OUT, width=2); d.polygon([(6, 3), (13, 6), (11, 9), (4, 6)], fill=c, outline=OUT); d.point((9, 6), fill=a)
+    elif shape == 'anvil':
+        d.polygon([(2, 5), (13, 5), (11, 8), (10, 12), (5, 12), (4, 8)], fill=c, outline=OUT); d.line((4, 6, 11, 6), fill=a)
+    elif shape == 'tablet':
+        d.rounded_rectangle((3, 2, 12, 14), 2, fill=c, outline=OUT) if hasattr(d, 'rounded_rectangle') else d.rectangle((3, 2, 12, 14), fill=c, outline=OUT)
+        d.line((5, 5, 10, 5), fill=a); d.line((5, 8, 10, 8), fill=a); d.line((5, 11, 10, 11), fill=a)
+    elif shape == 'banner':
+        d.line((4, 1, 4, 14), fill=OUT); d.polygon([(5, 2), (13, 2), (11, 6), (13, 10), (5, 10)], fill=c, outline=OUT); d.point((8, 6), fill=a)
+    elif shape == 'flag':
+        d.line((4, 1, 4, 14), fill=OUT); d.rectangle((5, 2, 12, 8), fill=c, outline=OUT); d.ellipse((7, 3, 10, 7), fill=a)
+    elif shape == 'needles':
+        for x in (4, 7, 10): d.line((x, 2, x + 2, 13), fill=c); d.point((x, 2), fill=a)
+    elif shape == 'pearl':
+        d.ellipse((4, 4, 11, 11), fill=c, outline=OUT); d.point((6, 6), fill=(255, 255, 255, 255)); d.point((9, 10), fill=a)
+    elif shape == 'pearls':
+        for (x, y) in ((3, 3), (8, 4), (5, 9), (10, 9)): d.ellipse((x, y, x + 4, y + 4), fill=c, outline=OUT); d.point((x + 1, y + 1), fill=a)
+    elif shape == 'bowl':
+        d.chord((2, 2, 13, 13), 0, 180, fill=c, outline=OUT); d.line((2, 7, 13, 7), fill=a); d.line((6, 13, 9, 13), fill=OUT)
+    elif shape == 'mirror':
+        d.ellipse((3, 2, 12, 11), fill=OUT); d.ellipse((4, 3, 11, 10), fill=c); d.point((6, 5), fill=(255, 255, 255, 255))
+        d.line((7, 11, 7, 14), fill=a)
+    elif shape == 'bamboo':
+        d.rectangle((6, 1, 9, 14), fill=c, outline=OUT); d.line((6, 5, 9, 5), fill=OUT); d.line((6, 10, 9, 10), fill=OUT)
+        d.line((11, 3, 12, 6), fill=a); d.line((12, 6, 11, 8), fill=a)
+    elif shape == 'net':
+        for i in range(3, 14, 3): d.line((i, 2, i, 13), fill=c); d.line((2, i, 13, i), fill=c)
+        d.point((8, 8), fill=a)
+    elif shape == 'seal':
+        d.rectangle((3, 7, 12, 13), fill=c, outline=OUT); d.rectangle((6, 3, 9, 7), fill=c, outline=OUT); d.line((5, 10, 10, 10), fill=a)
+    elif shape == 'cover':
+        d.chord((2, 3, 13, 16), 180, 360, fill=c, outline=OUT); d.point((7, 2), fill=a); d.line((3, 9, 12, 9), fill=a)
+    elif shape == 'boat':
+        d.polygon([(1, 9), (14, 9), (11, 13), (4, 13)], fill=c, outline=OUT); d.line((7, 2, 7, 9), fill=OUT)
+        d.polygon([(8, 3), (12, 8), (8, 8)], fill=a)
+    elif shape == 'whip':
+        d.line((3, 13, 6, 10), fill=OUT, width=2); d.line((6, 10, 12, 3), fill=c, width=2); d.point((12, 2), fill=a)
+        for k in range(7, 12, 2): d.point((k, 13 - k + 2), fill=a)
+    elif shape == 'scroll':
+        d.rectangle((2, 4, 13, 11), fill=c, outline=OUT); d.line((2, 3, 2, 12), fill=a); d.line((13, 3, 13, 12), fill=a)
+        d.line((5, 7, 10, 7), fill=OUT); d.line((5, 9, 9, 9), fill=OUT)
+    elif shape == 'coins':
+        for (x, y) in ((2, 8), (7, 9), (5, 3)): d.ellipse((x, y, x + 6, y + 6), fill=c, outline=OUT); d.rectangle((x + 2, y + 2, x + 4, y + 4), fill=OUT)
+        d.point((12, 3), fill=a)
+    elif shape == 'wheel':
+        d.ellipse((2, 2, 13, 13), outline=c, width=2); d.line((7, 2, 7, 13), fill=c); d.line((2, 7, 13, 7), fill=c)
+        d.point((7, 7), fill=a); d.point((1, 4), fill=a); d.point((14, 10), fill=a)
+    elif shape == 'silk':
+        d.line((2, 4, 13, 6), fill=c, width=2); d.line((2, 9, 13, 11), fill=c, width=2); d.point((5, 5), fill=a); d.point((10, 10), fill=a)
+    elif shape == 'ball':
+        d.ellipse((3, 3, 12, 12), fill=c, outline=OUT); d.line((3, 7, 12, 8), fill=a); d.line((7, 3, 8, 12), fill=a)
+    elif shape == 'tree':
+        d.line((7, 8, 7, 14), fill=OUT, width=2)
+        for (x, y) in ((4, 3), (8, 2), (2, 6), (10, 6), (6, 5)): d.ellipse((x, y, x + 3, y + 3), fill=c)
+        d.point((5, 4), fill=a); d.point((11, 7), fill=a)
+    elif shape == 'lotus':
+        for x in (3, 6, 9): d.polygon([(x, 12), (x + 2, 4), (x + 4, 12)], fill=c, outline=OUT)
+        d.line((3, 12, 12, 12), fill=a)
+    elif shape == 'taiji':
+        d.ellipse((2, 2, 13, 13), fill=(240, 240, 240, 255), outline=OUT); d.pieslice((2, 2, 13, 13), 90, 270, fill=OUT)
+        d.ellipse((5, 2, 10, 7), fill=OUT); d.ellipse((5, 8, 10, 13), fill=(240, 240, 240, 255))
+        d.point((7, 4), fill=(240, 240, 240, 255)); d.point((7, 10), fill=OUT)
+    elif shape == 'book':
+        d.rectangle((3, 2, 12, 13), fill=c, outline=OUT); d.line((4, 2, 4, 13), fill=a); d.rectangle((7, 4, 10, 6), fill=a)
+    elif shape == 'board':
+        d.rectangle((2, 3, 13, 13), fill=c, outline=OUT)
+        for k in (5, 8, 11): d.line((k, 3, k, 13), fill=OUT); d.line((2, k, 13, k), fill=OUT)
+        d.point((5, 5), fill=(240, 240, 240, 255)); d.point((8, 8), fill=a)
+    elif shape == 'slip':
+        for x in (3, 6, 9): d.rectangle((x, 2, x + 2, 13), fill=c, outline=OUT)
+        d.line((2, 5, 13, 5), fill=a); d.line((2, 10, 13, 10), fill=a)
+    elif shape == 'dipper':
+        for (x, y) in ((2, 4), (5, 3), (8, 4), (10, 7), (9, 10), (12, 12), (6, 11)): d.ellipse((x, y, x + 2, y + 2), fill=c)
+        d.point((3, 5), fill=a)
+    elif shape == 'map':
+        d.polygon([(2, 3), (6, 2), (10, 3), (13, 2), (13, 12), (10, 13), (6, 12), (2, 13)], fill=c, outline=OUT)
+        d.line((4, 6, 11, 9), fill=a); d.line((5, 10, 8, 5), fill=a)
+    elif shape == 'light':
+        cols = [(230, 40, 40, 255), (240, 200, 40, 255), (60, 200, 80, 255), (60, 120, 230, 255), (240, 240, 240, 255)]
+        for k, cc in enumerate(cols): d.line((7, 13, 1 + k * 3, 2), fill=cc)
+    elif shape == 'ship':
+        d.polygon([(1, 8), (14, 8), (12, 12), (3, 12)], fill=c, outline=OUT); d.rectangle((5, 3, 10, 7), fill=a, outline=OUT)
+        d.line((1, 13, 14, 13), fill=(120, 180, 255, 180))
+    elif shape == 'jade':
+        d.ellipse((2, 2, 13, 13), fill=c, outline=OUT); d.ellipse((6, 6, 9, 9), fill=(0, 0, 0, 0), outline=OUT); d.point((4, 5), fill=a)
+    return im
+
+BRZ, IRON, JADE, GOLD2, RED2, BLUE2, VIO2, BONE, WOOD, SILV, BLK = (180, 110, 50, 255), (110, 115, 125, 255), \
+    (120, 200, 150, 255), (240, 200, 60, 255), (210, 50, 40, 255), (70, 120, 220, 255), (150, 80, 210, 255), \
+    (225, 215, 190, 255), (140, 90, 50, 255), (200, 210, 225, 255), (40, 35, 50, 255)
+WHT, CYN = (245, 245, 245, 255), (90, 220, 240, 255)
+TREASURES = [  # Treasure.icon() 0..89 = (shape, colour, accent); the grade is icon // 10 + 1
+    ('sword', SILV, CYN), ('shield', SILV, GOLD2), ('gourd', RED2, GOLD2), ('boots', WOOD, CYN), ('bell', BRZ, VIO2),
+    ('bag', GOLD2, RED2), ('cauldron', BRZ, RED2), ('brush', WOOD, BLK), ('fan', RED2, GOLD2), ('compass', WOOD, GOLD2),
+    ('sword', IRON, GOLD2), ('fan', GOLD2, WOOD), ('tablet', JADE, BLK), ('banner', BONE, BLK), ('needles', VIO2, WHT),
+    ('pearl', BLUE2, CYN), ('furnace', JADE, RED2), ('ink', JADE, BLK), ('hammer', BLK, RED2), ('disk', WOOD, JADE),
+    ('sword', SILV, BLUE2), ('bowl', VIO2, GOLD2), ('disk', JADE, BLUE2), ('bamboo', JADE, CYN), ('net', VIO2, WHT),
+    ('mirror', GOLD2, SILV), ('cauldron', GOLD2, RED2), ('brush', WHT, CYN), ('furnace', RED2, GOLD2), ('disk', GOLD2, BLK),
+    ('seal', GOLD2, RED2), ('cover', RED2, GOLD2), ('banner', BLK, RED2), ('flag', WHT, JADE), ('twin', WHT, BLK),
+    ('boat', SILV, CYN), ('furnace', VIO2, GOLD2), ('brush', VIO2, BLK), ('cauldron', RED2, BLK), ('flag', BLUE2, GOLD2),
+    ('twin', RED2, SILV), ('mirror', SILV, CYN), ('bag', VIO2, GOLD2), ('whip', GOLD2, CYN), ('scroll', BONE, BLUE2),
+    ('sword', VIO2, BLK), ('cauldron', JADE, GOLD2), ('brush', GOLD2, BLK), ('furnace', WHT, RED2), ('disk', BLK, VIO2),
+    ('dipper', GOLD2, WHT), ('coins', GOLD2, WHT), ('fan', RED2, VIO2), ('pearls', BLUE2, WHT), ('banner', GOLD2, RED2),
+    ('banner', BLK, VIO2), ('furnace', BLK, CYN), ('brush', RED2, BLK), ('furnace', GOLD2, RED2), ('map', BONE, BLUE2),
+    ('wheel', RED2, GOLD2), ('silk', CYN, WHT), ('gourd', RED2, VIO2), ('whip', GOLD2, RED2), ('cover', GOLD2, RED2),
+    ('ship', SILV, GOLD2), ('furnace', GOLD2, WHT), ('book', BONE, GOLD2), ('anvil', SILV, GOLD2), ('disk', BLUE2, WHT),
+    ('scroll', JADE, GOLD2), ('book', WOOD, GOLD2), ('ball', RED2, GOLD2), ('map', JADE, GOLD2), ('tree', JADE, GOLD2),
+    ('light', WHT, WHT), ('cauldron', GOLD2, BLUE2), ('brush', SILV, GOLD2), ('furnace', BLUE2, GOLD2), ('board', WOOD, BLK),
+    ('taiji', WHT, BLK), ('banner', VIO2, GOLD2), ('bell', GOLD2, BLK), ('sword', RED2, BLK), ('jade', JADE, WHT),
+    ('lotus', BLK, VIO2), ('cauldron', BLK, WHT), ('slip', GOLD2, RED2), ('hammer', GOLD2, WHT), ('disk', BLK, WHT),
+]
+assert len(TREASURES) == 90
+need = (ROW + 15) * 16
+if im.size[1] < need:
+    big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
+im.paste(Image.new('RGBA', (256, 96)), (0, (ROW + 9) * 16))
+for j, (sh, c, a) in enumerate(TREASURES):
+    im.paste(treasure(sh, c, a, j // 10 + 1), ((j % 16) * 16, (ROW + 9 + j // 16) * 16))
+im.save(PNG)

@@ -35,10 +35,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   section 3 (linked talisman arrays, blood-bound talismans, talisman-pill fusion) is not done yet.
 - Dec 8 2026 (0.12): spell quickslots: long-press a technique/spell in the manual's list to put it on a separate bar
   above the quickslots (max 4), long-press it there again to take it off.
+- Dec 8 2026 (0.13): add the treasures (법보/선보) of the owner's treasure book: 9 grades x (6 battle + 4 craft aids for
+  연단/제부/연기/포진), names and lines as given, effects Claude's; bonding (본명법보), item spirits and restrictions not done yet.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.12.1, `appVersionCode` 13),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.13.0, `appVersionCode` 14),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).
@@ -191,6 +193,21 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   log and tags start above it.
 - 0.12.1: fixed a crash opening the hero window (ArtsTab's first refresh ran from createChildren and laid out its
   ScrollPane before it had a camera; it now lays out only once attached).
+- 0.13 (Dec 8 2026), treasures: `xianxia/items/Treasure` (abstract Artifact, worn in the artifact/misc slot, AC_USE, `Target`
+  SELF/ENEMY/CELL/PASSIVE, `spec(tier, icon, target, charges, recharge)` / `aid(tier, icon, kind)` in each nested class's
+  initializer; tier 1..9 gated by `REALM_LEVEL` 1/11/21/31/41/51/91/121/151 (`usableBy`, doEquip refuses); `Keeper` passive
+  buff recharges (+5% per level) and carries per-kind immunities; refinement levels 0..10 = 3 + level uses each (`gainExp`),
+  `power` = TIER_MULT x (1 + 0.06 level) x forge aid; `dmg(h, mult)` from depth). 90 nested kinds in book order (6 battle +
+  4 aids per grade, `BY_TIER`, `random(depth, bonus)` with `maxTier(depth)`), icons `ItemSpriteSheet.TREASURES` = xy(1, 42)
+  +0..89 (rows 42-47, TX_HEIGHT 752, `treasure()` in make_item_icons.py). Aids (`aidPower(h, kind)` = tier x (1 + 0.05 lvl),
+  refined by `Treasure.onCraft` from AlchemyScene's craft hook / `Elixir.PillRecipe.brew` / `Talisman.use` /
+  `FormationDisk.set` / every treasure use for FORGE): Elixir.potency, extra pill in `PillRecipe.brew`, Talisman.potency +
+  keep chance in `use`, FormationDisk strength/duration/radius, `XianxiaHooks.heroDamage` weapon x. Passives in XianxiaHooks
+  accuracy/evasion/drBonus/meditationFactor/heroDamageTaken (`Treasure.onHeroHurt`: CycleDisk, EarthBody, BlackLotus,
+  TortoiseTablet's auto shield), ArtsBook gain and Spell.efficiency (JadeDisc), `Gold.doPickUp` (QiankunBag +25%).
+  Buffs `EarthBody`, `SixSoulCurse`, `Robbed`; reuses Talisman.Sealed/Mirror/Luck, TimeBubble, SpiritSummon.Wraith,
+  Formation.ZhuxianSword. Loot: 30%/40% upper per floor in `onCreateItems`, 0.5% per kill, every vanilla boss and UpperBoss
+  (`random(depth, 1)`). `Talisman.burst`/`strike` and Treasure's effects skip visuals when no GameScene/sprite (tests).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

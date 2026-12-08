@@ -70,11 +70,11 @@ public abstract class FormationDisk extends Item {
 	}
 
 	public int radiusFor(Hero h) {
-		return radius(h) + (tier() >= 2 ? 1 : 0);
+		return radius(h) + (tier() >= 2 ? 1 : 0) + Treasure.formationRadius(h);
 	}
 
 	public float strengthFor(Hero h) {
-		float s = 1f + power(h);
+		float s = 1f + power(h) + Treasure.formationStrength(h);
 		SpiritRoot.Element e = element();
 		SpiritRoot root = SpiritRoot.get(h);
 		if (e != null && root != null && root.has(e)) s *= 1.25f;
@@ -82,7 +82,7 @@ public abstract class FormationDisk extends Item {
 	}
 
 	public static int duration(Hero h) {
-		return Math.round(15 + 3 * power(h));
+		return Math.round(15 + 3 * power(h)) + Treasure.formationTurns(h);
 	}
 
 	@Override
@@ -144,6 +144,7 @@ public abstract class FormationDisk extends Item {
 			GameScene.add(f);
 		}
 		XianxiaHooks.train(Art.FORMATION);
+		Treasure.onCraft(hero, Treasure.FORMATION);
 		GLog.i(Messages.get(FormationDisk.class, "set", name()));
 		Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
 		hero.sprite.operate(cell);

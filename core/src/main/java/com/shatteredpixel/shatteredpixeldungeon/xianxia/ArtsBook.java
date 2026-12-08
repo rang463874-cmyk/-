@@ -79,7 +79,8 @@ public class ArtsBook extends Buff {
 		}
 		if (exp[i] >= Art.MAX_EXP) return;
 		float gain = a.expPerUse * mult / (1f + 0.35f*rank[i]);
-		gain *= a.growthMult(((Hero)target).heroClass) * DaoBook.artsMult(target);
+		gain *= a.growthMult(((Hero)target).heroClass) * DaoBook.artsMult(target)
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.artsMult((Hero)target);
 		exp[i] = Math.min(Art.MAX_EXP, exp[i] + gain);
 		if (exp[i] >= Art.MAX_EXP){
 			if (rank[i] < Math.min(rankCap(), Art.MAX_RANK)){

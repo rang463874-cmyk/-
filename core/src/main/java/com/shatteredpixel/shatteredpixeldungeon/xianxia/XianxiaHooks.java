@@ -165,7 +165,8 @@ public class XianxiaHooks {
 		}
 		return f * Rebirth.meditationMult() * SpiritRoot.cultivationMult(h) * Origin.meditationMult(h)
 				* XianxiaChallenges.meditationMult() * DaoBook.meditationMult(h) * Formation.Gathering.meditationMult(h)
-				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill.Gathered.mult(h);
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill.Gathered.mult(h)
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.meditationMult(h);
 	}
 
 	//max HP: the rebirth perk
@@ -222,6 +223,7 @@ public class XianxiaHooks {
 		if (mob.properties().contains(Char.Property.BOSS) && !(mob instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperBoss)){
 			if (XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), mob.pos).sprite.drop();
 			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 1), mob.pos).sprite.drop();
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 1), mob.pos).sprite.drop();
 			return;
 		}
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < (upper ? 0.04f : 0.025f)){
@@ -232,6 +234,9 @@ public class XianxiaHooks {
 		}
 		if (Random.Float() < (upper ? 0.02f : 0.012f)){
 			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman(), mob.pos).sprite.drop();
+		}
+		if (Random.Float() < 0.005f){
+			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 0), mob.pos).sprite.drop();
 		}
 		if (Random.Float() < 0.008f){
 			Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk(), mob.pos).sprite.drop();
@@ -255,6 +260,8 @@ public class XianxiaHooks {
 		if (Random.Int(isUpper(Dungeon.depth) ? 3 : 4) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.FormationDisk.randomDisk());
 		//0.11: a talisman on half the floors (every upper floor)
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.randomTalisman());
+		//0.13: a treasure on 30% of the floors (40% upper)
+		if (Random.Float() < (isUpper(Dungeon.depth) ? 0.4f : 0.3f)) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 0));
 		if (!XianxiaChallenges.pillsAllowed()) return;
 		//spirit herbs (영약): half the floors, every upper floor
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb.randomHerb());
@@ -299,6 +306,7 @@ public class XianxiaHooks {
 	public static int heroDamageTaken(Hero h, int dmg, Object src){
 		if (!h.heroClass.isXianxia()) return dmg;
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.onHeroHurt(h, dmg, src);
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.onHeroHurt(h, dmg, src);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.TAKEN);
 		return heroDamageTaken(h, dmg);
 	}
@@ -366,7 +374,7 @@ public class XianxiaHooks {
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.ACCURACY;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.ACCURACY;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.ACCURACY;
-		return m;
+		return m * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.accuracyMult(h);
 	}
 
 	//Hero.damageRoll
@@ -381,6 +389,7 @@ public class XianxiaHooks {
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;
+		d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.weaponMult(h);
 		return Math.round(d);
 	}
 
@@ -416,7 +425,7 @@ public class XianxiaHooks {
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.EVASION;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.EVASION;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.EVASION;
-		return m;
+		return m * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.evasionMult(h);
 	}
 
 	//Hero.drRoll
@@ -426,6 +435,7 @@ public class XianxiaHooks {
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null) dr += form.armor();
 		dr += SpiritRoot.armor(h) + Origin.armor(h) + DaoBook.armor(h) + com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.IronSkin.armor(h);
+		dr += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.armor(h);
 		return dr;
 	}
 
@@ -496,6 +506,7 @@ public class XianxiaHooks {
 	//AlchemyScene.craftItem
 	public static void onCraft(){
 		train(Art.ALCHEMY, 1.25f);
+		if (hero() != null) com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.onCraft(hero(), com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.ALCHEMY);
 	}
 
 	//Level.discover (a hidden trap found), Runestone.onThrow, InventoryStone.activate

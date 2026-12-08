@@ -85,7 +85,7 @@ public abstract class Elixir extends Item {
 
 	/** the alchemy art's boost */
 	protected static float potency(Hero h) {
-		return 1f + 0.04f * ArtsBook.get(h).power(Art.ALCHEMY);
+		return (1f + 0.04f * ArtsBook.get(h).power(Art.ALCHEMY)) * Treasure.alchemyMult(h);
 	}
 
 	@Override
@@ -410,6 +410,23 @@ public abstract class Elixir extends Item {
 			this.cost = cost;
 			output = out;
 			outQuantity = 1;
+		}
+
+		//0.13: the worn craft aids: a second pill or talisman now and then, and they refine with each craft
+		@Override
+		public Item brew(java.util.ArrayList<Item> ingredients) {
+			Item res = super.brew(ingredients);
+			Hero h = com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
+			if (res == null || h == null) return res;
+			float extra = 0;
+			if (res instanceof Elixir) extra = Treasure.extraPillChance(h);
+			else if (res instanceof Talisman) { extra = Treasure.keepTalismanChance(h) / 2f; Treasure.onCraft(h, Treasure.TALISMAN); }
+			else if (res instanceof FormationDisk) Treasure.onCraft(h, Treasure.FORMATION);
+			if (extra > 0 && com.watabou.utils.Random.Float() < extra) {
+				res.quantity(res.quantity() + 1);
+				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.p(com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(Treasure.class, "extra"));
+			}
+			return res;
 		}
 	}
 
