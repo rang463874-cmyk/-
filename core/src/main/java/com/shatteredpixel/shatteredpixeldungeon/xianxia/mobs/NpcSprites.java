@@ -88,4 +88,36 @@ public class NpcSprites {
 			}
 		}
 	}
+
+	//0.21.6: the owner's pictures of the five lower bosses
+
+	/** 부패 용맥의 탕괴 */
+	public static class RotMire extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_rotmire.png"; }
+		@Override protected float drawHeight() { return 20f; }
+	}
+
+	/** 기문 둔갑 도사 (and his illusion clones) */
+	public static class Qimen extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_qimen.png"; }
+		@Override protected float drawHeight() { return 18f; }
+	}
+
+	/** 천공 고철 영괴 */
+	public static class IronPuppet extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_puppet.png"; }
+		@Override protected float drawHeight() { return 22f; }
+	}
+
+	/** 만혼 혈제 */
+	public static class BloodSacrifice extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_blood.png"; }
+		@Override protected float drawHeight() { return 20f; }
+	}
+
+	/** 겁화 천존 */
+	public static class Calamity extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_calamity.png"; }
+		@Override protected float drawHeight() { return 22f; }
+	}
 }

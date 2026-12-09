@@ -69,10 +69,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 9 2026 (0.21.3): the owner's four attack effect pictures for the floor 5/10/15/20 bosses.
 - Dec 9 2026 (0.21.4): the owner's effect sheet for the hero's spells (5 elements x bolt/long bolt/impacts) and slashes.
 - Dec 9 2026 (0.21.5): the owner's attack effect picture for the floor 25 boss (겁화 천존).
+- Dec 9 2026 (0.21.6): the owner's pictures of the five lower bosses as their sprites.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.5, `appVersionCode` 1029 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.6, `appVersionCode` 1030 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -391,6 +392,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   the ring slash when the blow kills).
 - 0.21.5 (Dec 9 2026): `fx_art/boss5_calamity.png` (fire vortex with purple lightning, pitch 16, 31x31) ->
   `effects/xianxia_boss_fx_5.png`, `BossFx` tier 5 (1.45 tiles, spins) on every CalamitySovereign release.
+- 0.21.6 (Dec 9 2026): the owner's lower boss pictures `npc_art/boss_{rotmire,qimen,puppet,blood,calamity}.png` through
+  make_npc_sprites.py (pitch 16, calamity 12) -> `sprites/xianxia_boss_*.png`, `NpcSprites.RotMire/Qimen/IronPuppet/
+  BloodSacrifice/Calamity` (draw heights 20/18/22/20/22); IllusionClone uses the daoist's sprite too.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

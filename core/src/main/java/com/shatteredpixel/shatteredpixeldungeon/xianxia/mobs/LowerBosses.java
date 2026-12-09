@@ -122,7 +122,7 @@ public class LowerBosses {
 	}
 
 	public static class RotMire extends LowerBoss {
-		{ spriteClass = UpperSprites.Slime.class; }
+		{ spriteClass = NpcSprites.RotMire.class; }
 		private static final int CONDENSE = 0, SPIT = 1;
 		private boolean broken = false;
 		private boolean hinted = false;
@@ -220,7 +220,7 @@ public class LowerBosses {
 	// =====================================================================
 
 	public static class QimenDaoist extends LowerBoss {
-		{ spriteClass = UpperSprites.Senior.class; }
+		{ spriteClass = NpcSprites.Qimen.class; }
 		private static final int GATE = 0, TALISMAN = 1;
 		/** the gate it stands at: 0 휴 1 생 2 상 3 두 4 경(景) 5 사 6 경(驚) 7 개 */
 		private int gate = 4;
@@ -361,7 +361,7 @@ public class LowerBosses {
 	/** 허상 분신: looks and fights like the daoist, but the first blow scatters it into qi shards */
 	public static class IllusionClone extends LowerMob {
 		{
-			spriteClass = UpperSprites.Senior.class;
+			spriteClass = NpcSprites.Qimen.class;
 			state = HUNTING;
 		}
 		@Override protected void applyStats(boolean setHP) {
@@ -389,7 +389,7 @@ public class LowerBosses {
 
 	public static class IronPuppet extends LowerBoss {
 		{
-			spriteClass = UpperSprites.Golem.class;
+			spriteClass = NpcSprites.IronPuppet.class;
 			properties.add(Property.INORGANIC);
 		}
 		private static final int LINK = 0, BEAM = 1, SLAM = 2, SHRAPNEL = 3;
@@ -581,7 +581,7 @@ public class LowerBosses {
 	// =====================================================================
 
 	public static class BloodSacrifice extends LowerBoss {
-		{ spriteClass = UpperSprites.Necro.class; }
+		{ spriteClass = NpcSprites.BloodSacrifice.class; }
 		private static final int SUMMON = 0, LANCE = 1, BURST = 2;
 		/** the soul balance: + toward the blood lord (souls absorbed), - toward the hero (pilgrims cut down) */
 		private int balance = 0;
@@ -812,7 +812,7 @@ public class LowerBosses {
 	}
 
 	public static class CalamitySovereign extends LowerBoss {
-		{ spriteClass = UpperSprites.Statue.class; }
+		{ spriteClass = NpcSprites.Calamity.class; }
 		private static final int TRIBULATION = 0, FIRE = 1, WIND = 2, BLAZE = 3;
 		private int remnantTimer = 0;
 		private boolean summonedOnce = false;

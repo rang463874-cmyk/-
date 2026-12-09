@@ -29,6 +29,12 @@ PICTURES = {
     "demonic_merchant": 12.0,    # 암시장 귀면상인
     "yao_merchant": 12.0,        # 만요 상회 대장 (normal form)
     "yao_beast": 12.0,           # 만요 상회 대장 (beast form)
+    # 0.21.6: the five lower bosses
+    "boss_rotmire": 16.0,        # 부패 용맥의 탕괴 (floor 5)
+    "boss_qimen": 16.0,          # 기문 둔갑 도사 (floor 10)
+    "boss_puppet": 16.0,         # 천공 고철 영괴 (floor 15)
+    "boss_blood": 16.0,          # 만혼 혈제 (floor 20)
+    "boss_calamity": 12.0,       # 겁화 천존 (floor 25)
 }
 
 
