@@ -87,6 +87,7 @@ public class QuickCastBar extends Component {
 			timer = 0.25f;
 			refresh();
 		}
+		CastAim.update();
 	}
 
 	@Override
@@ -175,8 +176,11 @@ public class QuickCastBar extends Component {
 		protected void onClick() {
 			Hero h = Dungeon.hero;
 			if (h == null || !h.isAlive() || !h.ready) return;
+			//second tap while aiming: fire at the crosshair's target, like a thrown weapon's quickslot
+			if (CastAim.fire(entry.source())) return;
 			if (GameScene.cancel()) return;
 			entry.use(h);
+			if (CastAim.aiming(entry.source())) CastAim.markButton(this);
 		}
 
 		@Override

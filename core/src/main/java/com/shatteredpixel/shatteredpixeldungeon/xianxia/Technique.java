@@ -124,6 +124,7 @@ public enum Technique {
 				return Messages.get(Technique.class, "prompt");
 			}
 		});
+		CastAim.start(this);
 	}
 
 	private void cast(final Hero hero, final int cell){

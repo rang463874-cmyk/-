@@ -324,6 +324,7 @@ public enum Spell {
 				return Messages.get(Spell.class, "prompt", title());
 			}
 		});
+		CastAim.start(this);
 	}
 
 	private void paid(Hero hero) {

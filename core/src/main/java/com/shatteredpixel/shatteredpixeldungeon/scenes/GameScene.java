@@ -1673,6 +1673,11 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	//Xianxia: whether a cell selection (not the default one) is open; used by the cast aiming
+	public static boolean isSelectingCell() {
+		return cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener;
+	}
+
 	public static boolean cancelCellSelector() {
 		if (cellSelector.listener != null && cellSelector.listener != defaultCellListener) {
 			cellSelector.resetKeyHold();

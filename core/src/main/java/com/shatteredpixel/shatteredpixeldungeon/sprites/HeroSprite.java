@@ -174,7 +174,9 @@ public class HeroSprite extends CharSprite {
 	public static final int TIERS = 7;
 
 	//owner's call: hi-res heroes are drawn a little bigger than vanilla heroes in the dungeon (not in UI avatars)
-	public static final float HI_RES_ZOOM = 1.0f; //Xianxia: the pictures are drawn at about the vanilla size already
+	//Xianxia (owner, Dec 9 2026: the body, not counting the weapon, as big as a vanilla hero): the bodies are 12 px tall in
+	//13 px frames, so 15/13 alone draws them ~13.8 px; x13/12 makes them 15 px like the vanilla heroes
+	public static final float HI_RES_ZOOM = 13f / 12f;
 
 	public static boolean hiRes( SmartTexture tx ) {
 		return tx != null && tx.width != 256 && tx.width % FRAMES == 0 && tx.height % TIERS == 0;

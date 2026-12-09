@@ -23,6 +23,7 @@ public class QuickCasts {
 		public boolean usable(Hero h) { return t != null ? t.usable(h) : s.ready(h); }
 		public int cooldown(Hero h) { return s != null ? DaoBook.get(h).cooldown(s) : 0; }
 		public void use(Hero h) { if (t != null) t.use(h); else s.use(h); }
+		public Object source() { return t != null ? t : s; }
 	}
 
 	private static Entry resolve(Hero h, String k) {
