@@ -58,10 +58,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (not just numbers). Trials and effects are Claude's design.
 - Dec 9 2026 (0.20): recipes for formations, talismans, pills and treasures, and recipe books for them in the alchemy guide
   (details Claude's).
+- Dec 9 2026 (0.21): faction shops (정도/마도/요족) that sell only method manuals, spell slips and pill/talisman/disk recipes
+  for that faction's contribution, earned by errands and by selling gear/pills there; orthodox heroes raid demonic shops and
+  demonic heroes orthodox ones (the owner's NPC patterns: 만보루 집사, 암시장 귀면상인), a won raid gives a reward and sets
+  pursuers on the hero. Numbers, errands and the secret-recipe locking are Claude's.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.20.0, `appVersionCode` 1023 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.0, `appVersionCode` 1024 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -331,6 +335,25 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   has a recipe now. `xianxia/items/TreasureForge` (a Recipe at the end of `Elixir.recipes()`): forge material + core (spirit
   pill/boss material = battle, herb = alchemy aid, talisman, disk, second forge material = forge aid), grade from the
   material (`tierOf`), random of `pool(tier, kind)`; the pot/guide show a `TreasureForge.Sample`.
+- 0.21 (Dec 9 2026), faction shops:
+  - Secret recipes: `RecipeGuide.isSecret` (talismans/disks of grade >= 1, pills of energy >= 6, never MaterialRecipe) only
+    brew once known (`PillRecipe.testIngredients`; `RecipeGuide.Lore` hero buff saved `known`; a running alchemy trial's
+    pills count as known); the guide dims them (`QuickRecipe.xianxiaLocked`). `xianxia/items/RecipeScroll` (READ =
+    `RecipeGuide.learn`; `random(kind)` picks an unknown one) from shops and every Lower/UpperBoss.
+  - `xianxia/FactionShops`: `State` hero buff (contribution per faction, one errand per faction HUNT/SLAY/DELIVER, pursuit
+    `pursuer`/`pursuitLeft`/`pursuedDepths`, `raidsWon`). `addTo` from RegularLevel.initRooms (branch 0, depth >= 2, `CHANCE`
+    0.3, own 40% / yao 30% / rival 30%, `forceFaction` from the dev menu) -> `ShopRoom` (7..9, Merchant in the centre, 9
+    FOR_SALE heaps from `stock`: 3 methods, 3 spells, 3 recipe scrolls; `price` in contribution, x1.25 for other factions);
+    `Hero.actBuy` -> `buy`, `Heap.title` -> `heapTitle`. `Merchant` (GimmickRooms.Fixture): sell (value/10 contribution),
+    errand, or for a hostile hero (`hostile`: orthodox vs demonic shop and back) only `raid`. Yao/wanderer trade everywhere.
+  - `xianxia/mobs/FactionMobs`: `RaidBoss` (UpperBoss, MINIBOSS, retreats instead of dying: `end(won)` destroys the goods,
+    leaves one spoil + spirit pills, `FactionShops.raidWon` = +40+4d own contribution and `PURSUIT_FLOORS` 3 floors of
+    pursuers). `Steward` 만보루 집사: seals the doors, 4 `BaguaPillar`s (damage x0.4 while one stands), 2 heals at <= 60% +
+    `BindSeal` (Roots; blocks blink spells and SHADOW_STEP), flying swords on the outer ring, 15 turns = lost, <= 30% = won;
+    either way the hero is thrown to the next floor. `GhostMerchant` 암시장 귀면상인: `BloodDebt` (Qi.pay/onHeroHit take gold
+    and HP into his Barrier), blinks to a corner when hit leaving a `BloodDoll`, blasts unsold goods (3x3 fire/toxic), <= 40%
+    flees with 3 turns of Vertigo. Pursuers (`OrthodoxPursuer`/`DemonicPursuer`, 2-4 per new floor from `tick`; a kill +3).
+  - Dev menu: "세력 상점 (다음 층) / 공헌도" (force a faction's shop on the next floor, +100 to all three).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

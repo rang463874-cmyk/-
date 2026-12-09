@@ -308,6 +308,10 @@ public enum Spell {
 			GLog.w(Messages.get(Technique.class, "no_qi", Qi.get(hero).kind().title()));
 			return;
 		}
+		if (form == Form.BLINK && com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BindSeal.on(hero)) { //0.21: binding talisman
+			GLog.w(Messages.get(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BindSeal.class, "blocked"));
+			return;
+		}
 		if (!form.targeted()) {
 			cast(hero, -1);
 			return;

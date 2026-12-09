@@ -71,6 +71,8 @@ public abstract class LowerBoss extends UpperBoss {
 		if (XianxiaChallenges.pillsAllowed()) XianxiaHooks.dropAt(new SpiritPill().quantity(2), pos);
 		XianxiaHooks.dropAt(DaoLoot.random(Dungeon.depth, 1), pos);
 		BossLoot.dropFor(this);
+		com.shatteredpixel.shatteredpixeldungeon.items.Item recipe = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeScroll.random(-1); //0.21: a secret recipe
+		if (recipe != null) XianxiaHooks.dropAt(recipe, pos);
 	}
 
 	@Override

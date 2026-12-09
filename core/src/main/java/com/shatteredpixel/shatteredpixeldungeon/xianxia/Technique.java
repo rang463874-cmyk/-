@@ -108,6 +108,10 @@ public enum Technique {
 			GLog.w(Messages.get(Technique.class, "no_qi", Qi.get(hero).kind().title()));
 			return;
 		}
+		if (this == SHADOW_STEP && com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BindSeal.on(hero)) { //0.21: binding talisman
+			GLog.w(Messages.get(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BindSeal.class, "blocked"));
+			return;
+		}
 		if (!targeted){
 			cast(hero, -1);
 			return;

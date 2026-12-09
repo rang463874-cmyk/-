@@ -179,6 +179,26 @@ public class WndDevTools extends Window {
 				});
 			}
 		});
+		addBtn(new RedButton("세력 상점 (다음 층) / 공헌도") {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("세력 상점", "새로 만들어지는 다음 일반 층에 이 세력의 상점이 생깁니다.",
+						"정도 (만보루)", "마도 (암시장)", "요족 (요족 상회)", "세 세력 공헌도 +100") {
+					@Override
+					protected void onSelect(int index) {
+						if (index == 3) {
+							FactionShops.State st = FactionShops.state(Dungeon.hero);
+							for (int i = 0; i < 3; i++) st.contrib[i] += 100;
+							GLog.p("정도·마도·요족 공헌도가 100씩 올랐습니다.");
+							return;
+						}
+						FactionShops.forceFaction = index;
+						GLog.p("다음에 만들어지는 층에 세력 상점이 생깁니다.");
+					}
+				});
+			}
+		});
 		addBtn(new RedButton("체력·기 완전 회복") {
 			@Override
 			protected void onClick() {

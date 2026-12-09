@@ -89,6 +89,7 @@ public class Qi extends Buff {
 		amount = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.qiCost(target, amount); //0.18: turbid taint, the lotus mirror
 		if (qi < amount) return false;
 		qi -= amount;
+		if (target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BloodDebt.collect((com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) target); //0.21: the blood debt
 		BuffIndicator.refreshHero();
 		return true;
 	}

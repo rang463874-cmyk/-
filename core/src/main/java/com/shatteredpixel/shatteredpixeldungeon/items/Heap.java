@@ -371,6 +371,8 @@ public class Heap implements Bundlable {
 	public String title(){
 		switch(type){
 			case FOR_SALE:
+				String xianxia = com.shatteredpixel.shatteredpixeldungeon.xianxia.FactionShops.heapTitle(this); //Xianxia 0.21: faction shops
+				if (xianxia != null) return xianxia;
 				Item i = peek();
 				if (size() == 1) {
 					return Messages.get(this, "for_sale", Shopkeeper.sellPrice(i), i.title());

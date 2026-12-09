@@ -170,6 +170,14 @@ public class QuickRecipe extends Component {
 		layout();
 	}
 	
+	//Xianxia 0.21: a secret recipe the hero hasn't learned: the result greyed out and no crafting from the guide
+	public void xianxiaLocked(){
+		output.sprite.alpha(0.3f);
+		output.sprite.hardlight(0x606060);
+		arrow.icon.color(0, 0, 0);
+		arrow.enable(false);
+	}
+
 	@Override
 	protected void layout() {
 		

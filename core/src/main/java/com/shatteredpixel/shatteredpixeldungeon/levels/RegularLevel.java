@@ -158,6 +158,7 @@ public abstract class RegularLevel extends Level {
 		}
 		
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.GimmickRooms.addTo(initRooms); //Xianxia 0.18: the owner's gimmick rooms
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.FactionShops.addTo(initRooms); //Xianxia 0.21: faction shops
 
 		int secrets = SecretRoom.secretsForFloor(Dungeon.depth);
 		//one additional secret for secret levels

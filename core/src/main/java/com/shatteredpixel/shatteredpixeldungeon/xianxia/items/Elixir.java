@@ -425,6 +425,16 @@ public abstract class Elixir extends Item {
 		Class<? extends Item> out() { return output; }
 		int energy() { return cost; }
 
+		/** 0.21: the higher recipes (pills of 6+ energy, middle and greater talismans and disks) must be learned first */
+		public boolean secret() {
+			return RecipeGuide.isSecret(this);
+		}
+
+		@Override
+		public boolean testIngredients(java.util.ArrayList<Item> ingredients) {
+			return super.testIngredients(ingredients) && (!secret() || RecipeGuide.knows(output));
+		}
+
 		//0.13: the worn craft aids: a second pill or talisman now and then, and they refine with each craft
 		@Override
 		public Item brew(java.util.ArrayList<Item> ingredients) {

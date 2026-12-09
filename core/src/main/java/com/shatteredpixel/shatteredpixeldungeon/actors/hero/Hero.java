@@ -1074,7 +1074,8 @@ public class Hero extends Char {
 			ready();
 			
 			Heap heap = Dungeon.level.heaps.get( dst );
-			if (heap != null && heap.type == Type.FOR_SALE && heap.size() == 1) {
+			if (heap != null && heap.type == Type.FOR_SALE && heap.size() == 1
+					&& !com.shatteredpixel.shatteredpixeldungeon.xianxia.FactionShops.buy(this, heap)) { //Xianxia 0.21: faction shops take contribution
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {

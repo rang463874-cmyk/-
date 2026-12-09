@@ -281,6 +281,7 @@ public class XianxiaHooks {
 	public static void onEnemyDeath(Mob mob){
 		Hero h = hero();
 		if (h == null || !h.heroClass.isXianxia()) return;
+		FactionShops.onEnemyDeath(mob); //0.21: errands and pursuers
 		Qi.get(h).onKill();
 		int rd = RealmSuppression.diff(h, mob);
 		if (rd > 0) Qi.get(h).gain((RealmSuppression.qiMult(rd) - 1f) * (2 + RealmSuppression.mobRealm(mob))); //realm suppression: more qi taken in
@@ -363,6 +364,7 @@ public class XianxiaHooks {
 		if (!h.heroClass.isXianxia()) return;
 		ArtPerks.tick(h); //0.19
 		InnerWorld.tick(h);
+		FactionShops.tick(h); //0.21: pursuers
 		DaoCodex.sync(h); //0.16: the catalog's dao page
 		//saves from before 0.6: a spirit root and a first method
 		if (h.buff(DaoBook.class) == null){
@@ -481,6 +483,7 @@ public class XianxiaHooks {
 
 	//Hero.attackProc: a hit landed
 	public static int onHeroHit(Hero h, Char enemy, int damage){
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BloodDebt.collect(h); //0.21: the blood debt
 		Art a = weaponArt(h);
 		damage = ArtPerks.onHit(h, enemy, damage, a); //0.19: the arts' rank effects
 		book(h).train(a, 1f);

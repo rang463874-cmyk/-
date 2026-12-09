@@ -447,6 +447,8 @@ public abstract class UpperBoss extends UpperMob {
 		Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 1), pos).sprite.drop();
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), pos).sprite.drop();
 		Dungeon.level.drop(Generator.random(Generator.Category.RING), pos).sprite.drop();
+		com.shatteredpixel.shatteredpixeldungeon.items.Item recipe = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeScroll.random(-1); //0.21: a secret recipe
+		if (recipe != null) com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.dropAt(recipe, pos);
 	}
 
 	/** marks a boss's summon (vanishes with the boss, gives nothing) */
