@@ -66,10 +66,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   roar + caged beasts, five-phase claws by swallowed refined cores, telegraphed charge, flees at 35% leaving its cores);
   any non-yao hero may rob it (Claude's reading of "탐내거나 위협하면").
 - Dec 9 2026 (0.21.2): the owner's pictures of the three shopkeepers and the yao chief's beast form.
+- Dec 9 2026 (0.21.3): the owner's four attack effect pictures for the floor 5/10/15/20 bosses.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.2, `appVersionCode` 1026 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.3, `appVersionCode` 1027 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -373,6 +374,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   wind-up, attack, die x2) -> `sprites/xianxia_<name>.png` read by `xianxia/mobs/NpcSprites` (`ArtSprite`: frame width =
   texture width / 6, scaled to `drawHeight` 16/17/16 and 22 for the beast, which `YaoChief.elementColor` tints). Used by
   `FactionShops.Merchant`, `Steward`, `GhostMerchant`, `YaoChief`.
+- 0.21.3 (Dec 9 2026): the owner's boss attack effects `tools/xianxiaart/fx_art/boss{1..4}_*.png` (toxic vortex, bagua orb,
+  golden lance, blood vortex) -> `tools/xianxiaart/make_fx_sprites.py` (pitch 32/16/32/16, make_npc_sprites' `cut`) ->
+  `effects/xianxia_boss_fx_<tier>.png`, drawn by `xianxia/BossFx.play(tier, from, cells)` (an Image per visible struck cell,
+  grows and fades in 0.55 s, vortexes/orb spin, the lance turned from the boss to the cell; no GameScene = nothing) from the
+  release of RotMire (both attacks), QimenDaoist (all), IronPuppet (all but LINK), BloodSacrifice (lance, burst).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

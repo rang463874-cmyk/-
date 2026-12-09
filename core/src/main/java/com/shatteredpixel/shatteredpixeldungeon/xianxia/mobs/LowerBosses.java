@@ -158,6 +158,7 @@ public class LowerBosses {
 
 		@Override protected void release(int s, int[] cells) {
 			if (s == SPIT) {
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.play(1, pos, cells);
 				for (int c : cells) {
 					Char ch = strike(c, 0.8f);
 					if (ch != null && ch.isAlive()) Buff.affect(ch, Ooze.class).set(Ooze.DURATION);
@@ -174,6 +175,7 @@ public class LowerBosses {
 				if (sprite != null) sprite.emitter().burst(Speck.factory(Speck.STEAM), 6);
 				return;
 			}
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.play(1, pos, cells);
 			for (int c : cells) {
 				Char ch = strike(c, 1.25f);
 				if (ch == hero() && ch.isAlive()) Buff.prolong(ch, Turbid.class, Turbid.DURATION);
@@ -249,6 +251,7 @@ public class LowerBosses {
 		}
 
 		@Override protected void release(int s, int[] cells) {
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.play(2, pos, cells);
 			if (s == TALISMAN) {
 				for (int c : cells) {
 					strike(c, 1f);
@@ -429,6 +432,7 @@ public class LowerBosses {
 		}
 
 		@Override protected void release(int s, int[] cells) {
+			if (s != LINK) com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.play(3, pos, cells);
 			switch (s) {
 				case LINK:
 					ArrayList<PowerTower> towers = new ArrayList<>();
@@ -633,6 +637,7 @@ public class LowerBosses {
 				}
 				return;
 			}
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.play(4, pos, cells);
 			if (s == LANCE) {
 				for (int c : cells) {
 					Char ch = strike(c, 1.1f);
