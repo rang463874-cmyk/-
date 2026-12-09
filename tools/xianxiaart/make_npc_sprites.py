@@ -35,6 +35,13 @@ PICTURES = {
     "boss_puppet": 16.0,         # 천공 고철 영괴 (floor 15)
     "boss_blood": 16.0,          # 만혼 혈제 (floor 20)
     "boss_calamity": 12.0,       # 겁화 천존 (floor 25)
+    # 0.21.7: lower-realm monsters (docs/MONSTER_ART_TODO.md 1..6); None = the detected pitch
+    "mob_bandit": 16.0,          # 산적 수련생
+    "mob_vine": None,            # 목령 덩굴괴
+    "mob_qifox": 12.0,           # 식기 요호
+    "mob_ironbear": 12.0,        # 철갑 웅괴
+    "mob_illusion": 12.0,        # 환영 술사 (and its clones)
+    "mob_straggler": 12.0,       # 검수 패잔병
 }
 
 

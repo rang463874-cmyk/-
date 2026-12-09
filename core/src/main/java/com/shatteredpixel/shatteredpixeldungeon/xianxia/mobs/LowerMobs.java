@@ -216,7 +216,7 @@ public class LowerMobs {
 
 	/** 산적 수련생: a one-turn charge, then a thrust three tiles forward */
 	public static class Bandit extends Charger {
-		{ spriteClass = UpperSprites.Thief.class; }
+		{ spriteClass = NpcSprites.Bandit.class; }
 		@Override public int tintColor() { return 0x8a5a2b; }
 		@Override protected int reach() { return 3; }
 		@Override protected float hpFactor() { return 0.95f; }
@@ -228,7 +228,7 @@ public class LowerMobs {
 	/** 목령 덩굴괴: rooted, binds anything within two tiles, weak to fire and metal */
 	public static class Vine extends LowerMob {
 		{
-			spriteClass = UpperSprites.Lasher.class;
+			spriteClass = NpcSprites.Vine.class;
 			properties.add(Char.Property.IMMOVABLE);
 		}
 		private int bindCd = 1;
@@ -275,7 +275,7 @@ public class LowerMobs {
 	/** 식기 요호: steals qi to heal and runs; a hero far above it takes the qi instead */
 	public static class QiFox extends LowerMob {
 		{
-			spriteClass = UpperSprites.Rat.class;
+			spriteClass = NpcSprites.QiFox.class;
 			baseSpeed = 1.25f;
 		}
 		private int flee = 0;
@@ -323,7 +323,7 @@ public class LowerMobs {
 
 	/** 철갑 웅괴: heavy armour (halved by a hero two realms up); roars once at half health */
 	public static class IronBear extends LowerMob {
-		{ spriteClass = UpperSprites.Brute.class; }
+		{ spriteClass = NpcSprites.IronBear.class; }
 		private boolean roared = false;
 		@Override public int tintColor() { return 0x4a4f58; }
 		@Override public float tintScale() { return 1.1f; }
@@ -366,7 +366,7 @@ public class LowerMobs {
 
 	/** 환영 술사: ranged bolts and one or two clones; clones melt under area attacks or a hero two realms up */
 	public static class IllusionCaster extends LowerMob {
-		{ spriteClass = UpperSprites.Shaman.class; }
+		{ spriteClass = NpcSprites.IllusionCaster.class; }
 		private int cloneCd = 2;
 		@Override public int tintColor() { return 0xb07ad8; }
 		@Override protected float hpFactor() { return 0.8f; }
@@ -449,7 +449,7 @@ public class LowerMobs {
 
 	/** the illusion caster's clone: frail, x3 damage from anything but plain blows */
 	public static class Clone extends LowerMob {
-		{ spriteClass = UpperSprites.Shaman.class; }
+		{ spriteClass = NpcSprites.IllusionCopy.class; }
 		public int master = -1;
 		public Clone() { super(); noRewards(); }
 		@Override public int tintColor() { return 0xd8b0ff; }
@@ -479,7 +479,7 @@ public class LowerMobs {
 
 	/** 검수 패잔병: from three to five tiles, a one-turn charge and a flying sword that leaves bleeding; nimble up close */
 	public static class SwordStraggler extends Charger {
-		{ spriteClass = UpperSprites.Skeleton.class; }
+		{ spriteClass = NpcSprites.SwordStraggler.class; }
 		@Override public int tintColor() { return 0x9fc4e8; }
 		@Override protected int reach() { return 5; }
 		@Override protected int minDist() { return 3; }

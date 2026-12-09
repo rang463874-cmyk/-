@@ -120,4 +120,57 @@ public class NpcSprites {
 		@Override protected String asset() { return "sprites/xianxia_boss_calamity.png"; }
 		@Override protected float drawHeight() { return 22f; }
 	}
+
+	//0.21.7: the owner's pictures of the lower-realm monsters
+
+	/** 산적 수련생 */
+	public static class Bandit extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_bandit.png"; }
+		@Override protected float drawHeight() { return 14f; }
+	}
+
+	/** 목령 덩굴괴 */
+	public static class Vine extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_vine.png"; }
+		@Override protected float drawHeight() { return 16f; }
+	}
+
+	/** 식기 요호 */
+	public static class QiFox extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_qifox.png"; }
+		@Override protected float drawHeight() { return 11f; }
+	}
+
+	/** 철갑 웅괴 */
+	public static class IronBear extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_ironbear.png"; }
+		@Override protected float drawHeight() { return 18f; }
+	}
+
+	/** 환영 술사 */
+	public static class IllusionCaster extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_illusion.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 환영 분신: the caster, half see-through */
+	public static class IllusionCopy extends IllusionCaster {
+		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			alpha(0.55f);
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			alpha(0.55f);
+		}
+	}
+
+	/** 검수 패잔병 */
+	public static class SwordStraggler extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_straggler.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
 }

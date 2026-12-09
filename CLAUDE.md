@@ -70,10 +70,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 9 2026 (0.21.4): the owner's effect sheet for the hero's spells (5 elements x bolt/long bolt/impacts) and slashes.
 - Dec 9 2026 (0.21.5): the owner's attack effect picture for the floor 25 boss (겁화 천존).
 - Dec 9 2026 (0.21.6): the owner's pictures of the five lower bosses as their sprites.
+- Dec 9 2026 (0.21.7): the owner's sprites for lower-realm monsters 1..6 of `docs/MONSTER_ART_TODO.md` (the list of
+  monsters still without art, with concept and look, that the owner draws from).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.6, `appVersionCode` 1030 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.7, `appVersionCode` 1031 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -395,6 +397,10 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.21.6 (Dec 9 2026): the owner's lower boss pictures `npc_art/boss_{rotmire,qimen,puppet,blood,calamity}.png` through
   make_npc_sprites.py (pitch 16, calamity 12) -> `sprites/xianxia_boss_*.png`, `NpcSprites.RotMire/Qimen/IronPuppet/
   BloodSacrifice/Calamity` (draw heights 20/18/22/20/22); IllusionClone uses the daoist's sprite too.
+- 0.21.7 (Dec 9 2026): `npc_art/mob_{bandit,vine,qifox,ironbear,illusion,straggler}.png` (pitch 16/auto/12/12/12/12) ->
+  `NpcSprites.Bandit/Vine/QiFox/IronBear/IllusionCaster/SwordStraggler` (heights 14/16/11/18/15/15) for LowerMobs'
+  Bandit, Vine, QiFox, IronBear, IllusionCaster, SwordStraggler; `Clone` = `IllusionCopy` (the caster at alpha 0.55, kept
+  through resetColor). Mark a monster done (✅) in `docs/MONSTER_ART_TODO.md` when its art arrives.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
