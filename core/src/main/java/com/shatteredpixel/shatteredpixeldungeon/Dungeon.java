@@ -374,6 +374,8 @@ public class Dungeon {
 			}
 		} else if (branch == com.shatteredpixel.shatteredpixeldungeon.xianxia.Samsara.BRANCH) {
 			level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.SamsaraLevel(); //Xianxia: the samsara realm
+		} else if (branch == com.shatteredpixel.shatteredpixeldungeon.xianxia.InnerWorld.BRANCH) {
+			level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.InnerWorld.Hall(); //Xianxia 0.19: an art's inner world
 		} else {
 			level = new DeadEndLevel();
 		}

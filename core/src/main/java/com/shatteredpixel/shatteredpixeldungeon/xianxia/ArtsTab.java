@@ -63,7 +63,7 @@ public class ArtsTab extends Component {
 		ArtsBook book = ArtsBook.get(hero);
 		Art trial = book.trial();
 		if (trial != null){
-			header.text(Messages.get(ArtsTab.class, "trial_header", trial.title(), book.trialLeft(), book.trialTurns()));
+			header.text(trial.title() + ": " + trialStatus(book));
 		} else {
 			header.text(Messages.get(ArtsTab.class, "header", Art.rankName(book.rankCap())));
 		}
@@ -121,10 +121,10 @@ public class ArtsTab extends Component {
 			name.hardlight(fav ? Window.TITLE_COLOR : 0xFFFFFF);
 			int e = (int)book.exp(art);
 			if (book.trial() == art){
-				info.text(Messages.get(ArtsTab.class, "row_trial", Art.rankName(book.rank(art)), book.trialLeft()));
+				info.text(Messages.get(ArtsTab.class, "row_trial", Art.rankName(book.rank(art))));
 				info.hardlight(0xFF8844);
 				bar.hardlight(0xFF8844);
-			} else if (book.canStartTrial(art)){
+			} else if (book.readyFor(art)){
 				info.text(Messages.get(ArtsTab.class, "row_ready", Art.rankName(book.rank(art))));
 				info.hardlight(Window.SHPX_COLOR);
 				bar.hardlight(0xFFFF44);
@@ -165,29 +165,68 @@ public class ArtsTab extends Component {
 
 			final boolean ready = book.canStartTrial(art);
 			if (book.trial() == art){
-				msg.append(Messages.get(ArtsTab.class, "in_trial", book.trialLeft(), book.trialTurns()));
-			} else if (ready){
-				msg.append(Messages.get(ArtsTab.class, "trial_info",
-						Art.rankName(book.rank(art)+1), art.trialCount(book.rank(art)), art.trialTurns(book.rank(art))));
-				if (book.trial() != null){
-					msg.append("\n").append(Messages.get(ArtsTab.class, "other_trial"));
-				}
+				msg.append(Messages.get(ArtsTab.class, "in_trial", trialStatus(book)));
+			} else if (book.readyFor(art)){
+				msg.append(Messages.get(ArtsTab.class, "trial_info", Art.rankName(book.rank(art)+1))).append("\n");
+				msg.append(trialRule(hero, book, art));
+				if (!ready) msg.append("\n").append(Messages.get(ArtsTab.class, "blocked_" + art.trialKind().name().toLowerCase()));
+			} else if (book.trial() != null && book.exp(art) >= Art.MAX_EXP){
+				msg.append(Messages.get(ArtsTab.class, "other_trial"));
 			} else if (book.exp(art) >= Art.MAX_EXP){
 				msg.append(Messages.get(ArtsTab.class, book.rank(art) >= Art.MAX_RANK ? "max_rank" : "capped"));
 			} else {
 				msg.append(Messages.get(ArtsTab.class, "not_ready"));
 			}
 
-			String[] options = ready ? new String[]{Messages.get(ArtsTab.class, "start_trial")} : new String[0];
+			String[] options = ready ? new String[]{Messages.get(ArtsTab.class, "perks"), Messages.get(ArtsTab.class, "start_trial")}
+					: new String[]{Messages.get(ArtsTab.class, "perks")};
 			GameScene.show(new WndOptions(art.title(), msg.toString(), options){
 				@Override
 				protected void onSelect(int index) {
-					if (index == 0 && ready){
+					if (index == 0){
+						GameScene.show(new WndOptions(Messages.get(ArtsTab.class, "perks_title", art.title()), ArtPerks.list(hero, art)));
+					} else if (index == 1 && ready){
 						book.startTrial(art);
 						ArtsTab.this.refresh();
 					}
 				}
 			});
+		}
+	}
+
+	/** 0.19: what the running trial still asks */
+	public static String trialStatus(ArtsBook book){
+		Art a = book.trial();
+		if (a == null) return "";
+		int r = book.rank(a);
+		switch (a.trialKind()){
+			case INNER:      return Messages.get(ArtsTab.class, "status_inner");
+			case COMPREHEND: return Messages.get(ArtsTab.class, "status_spell", Gongfa.gradeName(Art.spellGrade(r)));
+			case CHAIN:
+				String s = Messages.get(ArtsTab.class, "status_chain", Math.max(0, book.trialLeft()), book.trialTurns());
+				if (!book.trialGradeMet()) s += " " + Messages.get(ArtsTab.class, "status_chain_grade", Messages.get(ArtsBook.class, "tgrade_" + Art.chainGrade(r)));
+				return s;
+			case EYE:        return Messages.get(ArtsTab.class, "status_eye", Math.max(0, book.eyeDistance()), book.trialTurns());
+			case PILL: default:
+				return Messages.get(ArtsTab.class, "status_pill", book.pillNames(), book.trialTurns());
+		}
+	}
+
+	/** 0.19: the trial before it starts */
+	public static String trialRule(Hero h, ArtsBook book, Art a){
+		int r = book.rank(a);
+		switch (a.trialKind()){
+			case INNER:
+				return Messages.get(ArtsTab.class, "info_inner", a.title())
+						+ " " + Messages.get(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.ArtSpirit.class, "rule_" + a.name().toLowerCase());
+			case COMPREHEND:
+				return Messages.get(ArtsTab.class, "info_spell", Gongfa.gradeName(Art.spellGrade(r)), Art.spellCount(r), book.knownOfGrade(Art.spellGrade(r)));
+			case CHAIN:
+				return Messages.get(ArtsTab.class, "info_chain", Art.chainCount(r), Messages.get(ArtsBook.class, "tgrade_" + Art.chainGrade(r)), Art.chainTurns(r));
+			case EYE:
+				return Messages.get(ArtsTab.class, "info_eye", Art.eyeTurns(r));
+			case PILL: default:
+				return Messages.get(ArtsTab.class, "info_pill", Art.pillTurns(r));
 		}
 	}
 

@@ -225,7 +225,7 @@ public enum Spell {
 	public float efficiency(Hero h) {
 		float art = 1f + 0.04f * ArtsBook.get(h).power(Art.SPELL);
 		return rootFactor(h) * methodFactor(h) * art * Technique.power(h) * DaoBook.spellMult(h)
-				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.spellMult(h);
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.spellMult(h) * ArtPerks.spellMult(h);
 	}
 
 	public static int baseDamage(Hero h) {
@@ -294,7 +294,7 @@ public enum Spell {
 	// ---- casting ----
 
 	public boolean ready(Hero h) {
-		return DaoBook.get(h).cooldown(this) <= 0 && Qi.get(h).current() >= cost;
+		return DaoBook.get(h).cooldown(this) <= 0 && Qi.get(h).current() >= ArtPerks.spellCost(h, cost);
 	}
 
 	/** from the manual window (render thread) */
@@ -304,7 +304,7 @@ public enum Spell {
 			GLog.w(Messages.get(Spell.class, "cooling", title(), book.cooldown(this)));
 			return;
 		}
-		if (Qi.get(hero).current() < cost) {
+		if (Qi.get(hero).current() < ArtPerks.spellCost(hero, cost)) {
 			GLog.w(Messages.get(Technique.class, "no_qi", Qi.get(hero).kind().title()));
 			return;
 		}
@@ -328,8 +328,10 @@ public enum Spell {
 	}
 
 	private void paid(Hero hero) {
-		Qi.get(hero).pay(cost);
+		Qi.get(hero).pay(ArtPerks.spellCost(hero, cost));
 		DaoBook.get(hero).onCast(this);
+		ArtPerks.onSpell(hero, this); //0.19
+		ArtsBook.get(hero).onSpellCast(this); //0.19: the spell art's comprehension
 		XianxiaHooks.train(Art.SPELL);
 		Invisibility.dispel();
 	}

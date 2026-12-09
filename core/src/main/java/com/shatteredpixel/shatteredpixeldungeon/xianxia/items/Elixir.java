@@ -85,7 +85,7 @@ public abstract class Elixir extends Item {
 
 	/** the alchemy art's boost */
 	protected static float potency(Hero h) {
-		return (1f + 0.04f * ArtsBook.get(h).power(Art.ALCHEMY)) * Treasure.alchemyMult(h);
+		return (1f + 0.04f * ArtsBook.get(h).power(Art.ALCHEMY)) * Treasure.alchemyMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.pillMult(h);
 	}
 
 	@Override
@@ -120,6 +120,7 @@ public abstract class Elixir extends Item {
 		Sample.INSTANCE.play(Assets.Sounds.DRINK);
 		take(hero);
 		XianxiaHooks.train(Art.ALCHEMY);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.onPill(hero); //0.19
 		updateQuickslot();
 	}
 
@@ -421,6 +422,9 @@ public abstract class Elixir extends Item {
 			outQuantity = 1;
 		}
 
+		Class<? extends Item> out() { return output; }
+		int energy() { return cost; }
+
 		//0.13: the worn craft aids: a second pill or talisman now and then, and they refine with each craft
 		@Override
 		public Item brew(java.util.ArrayList<Item> ingredients) {
@@ -428,7 +432,8 @@ public abstract class Elixir extends Item {
 			Hero h = com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 			if (res == null || h == null) return res;
 			float extra = 0;
-			if (res instanceof Elixir) extra = Treasure.extraPillChance(h);
+			ArtsBook.get(h).onBrewed(res); //0.19: the alchemy trial
+			if (res instanceof Elixir) extra = Treasure.extraPillChance(h) + com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.extraPill(h);
 			else if (res instanceof Talisman) { extra = Treasure.keepTalismanChance(h) / 2f; Treasure.onCraft(h, Treasure.TALISMAN); }
 			else if (res instanceof FormationDisk) Treasure.onCraft(h, Treasure.FORMATION);
 			if (extra > 0 && com.watabou.utils.Random.Float() < extra) {
@@ -437,6 +442,18 @@ public abstract class Elixir extends Item {
 			}
 			return res;
 		}
+	}
+
+	/** 0.19: the pills of the plain pill recipes, cheapest first (the alchemy trial's targets) */
+	public static java.util.ArrayList<Class<? extends Item>> pillsByCost() {
+		java.util.ArrayList<PillRecipe> list = new java.util.ArrayList<>();
+		for (Recipe r : recipes()) {
+			if (r instanceof PillRecipe && Elixir.class.isAssignableFrom(((PillRecipe) r).out())) list.add((PillRecipe) r);
+		}
+		java.util.Collections.sort(list, (a, b) -> a.energy() - b.energy());
+		java.util.ArrayList<Class<? extends Item>> out = new java.util.ArrayList<>();
+		for (PillRecipe r : list) if (!out.contains(r.out())) out.add(r.out());
+		return out;
 	}
 
 	/** two-ingredient recipes, added to Recipe.twoIngredientRecipes */

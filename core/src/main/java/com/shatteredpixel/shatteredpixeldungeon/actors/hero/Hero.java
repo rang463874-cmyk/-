@@ -511,7 +511,7 @@ public class Hero extends Char {
 
 	@Override
 	public int attackSkill( Char target ) {
-		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(this)) return INFINITE_ACCURACY; //Xianxia: fortune talisman
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(this) || com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.sureHit(this)) return INFINITE_ACCURACY; //Xianxia: fortune talisman
 		KindOfWeapon wep = belongings.attackingWeapon();
 		
 		float accuracy = 1;
@@ -1538,7 +1538,7 @@ public class Hero extends Char {
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onHeroHit(this, enemy, damage); //Xianxia: weapon/blood arts
+		damage = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.onHeroHit(this, enemy, damage); //Xianxia: weapon/blood arts (0.19: rank effects)
 
 		KindOfWeapon wep;
 		if (RingOfForce.fightingUnarmed(this) && !RingOfForce.unarmedGetsWeaponEnchantment(this)){

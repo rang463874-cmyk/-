@@ -203,7 +203,7 @@ public class DaoBook extends Buff {
 	}
 
 	public void onCast(Spell s) {
-		cool[s.ordinal()] = s.cooldown;
+		cool[s.ordinal()] = target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero ? ArtPerks.spellCooldown((com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) target, s.cooldown) : s.cooldown;
 		Gongfa g = main();
 		if (g != null && g.element != null && s.element != null && g.element.base() == s.element.base()) addExp(1f);
 	}

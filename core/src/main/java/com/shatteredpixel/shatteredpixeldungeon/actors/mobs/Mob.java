@@ -945,6 +945,7 @@ public abstract class Mob extends Char {
 	public void damage( int dmg, Object src ) {
 
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.RealmSuppression.mobTaken(this, dmg, src); //Xianxia: realm suppression
+		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.allyTaken(this, dmg); //Xianxia 0.19: the beast art guards allies
 
 		if (!isInvulnerable(src.getClass())) {
 			if (state == SLEEPING) {

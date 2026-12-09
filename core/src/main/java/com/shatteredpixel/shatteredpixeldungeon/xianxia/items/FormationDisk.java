@@ -70,11 +70,11 @@ public abstract class FormationDisk extends Item {
 	}
 
 	public int radiusFor(Hero h) {
-		return radius(h) + (tier() >= 2 ? 1 : 0) + Treasure.formationRadius(h);
+		return radius(h) + (tier() >= 2 ? 1 : 0) + Treasure.formationRadius(h) + com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.formationRadius(h);
 	}
 
 	public float strengthFor(Hero h) {
-		float s = 1f + power(h) + Treasure.formationStrength(h);
+		float s = (1f + power(h) + Treasure.formationStrength(h)) * com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.formationStrength(h);
 		SpiritRoot.Element e = element();
 		SpiritRoot root = SpiritRoot.get(h);
 		if (e != null && root != null && root.has(e)) s *= 1.25f;
@@ -82,7 +82,7 @@ public abstract class FormationDisk extends Item {
 	}
 
 	public static int duration(Hero h) {
-		return Math.round(15 + 3 * power(h)) + Treasure.formationTurns(h);
+		return Math.round((15 + 3 * power(h)) * com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.formationTurns(h)) + Treasure.formationTurns(h);
 	}
 
 	@Override
@@ -125,7 +125,11 @@ public abstract class FormationDisk extends Item {
 	}
 
 	private void set(Hero hero, int cell) {
-		detach(hero.belongings.backpack);
+		if (com.watabou.utils.Random.Float() < com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.keepDisk(hero)) {
+			GLog.p(Messages.get(com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.class, "disk_kept", name()));
+		} else {
+			detach(hero.belongings.backpack);
+		}
 		int r = radiusFor(hero), turns = duration(hero);
 		int w = Dungeon.level.width();
 		int cx = cell % w, cy = cell / w;

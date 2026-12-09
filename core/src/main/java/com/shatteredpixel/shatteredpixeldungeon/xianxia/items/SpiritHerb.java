@@ -66,6 +66,7 @@ public abstract class SpiritHerb extends Item {
 		detach(hero.belongings.backpack);
 		eat(hero);
 		XianxiaHooks.train(Art.ALCHEMY, 0.5f);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.onHerb(hero);
 		hero.sprite.operate(hero.pos);
 		hero.spendAndNext(1f);
 	}

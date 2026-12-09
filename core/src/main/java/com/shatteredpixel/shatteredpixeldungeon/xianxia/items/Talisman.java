@@ -98,6 +98,9 @@ public abstract class Talisman extends Item {
 	/** 0 = 하품, 1 = 중품, 2 = 상품 */
 	protected int tier() { return 0; }
 
+	/** 0.19: the grade for the talisman trial */
+	public int grade() { return tier(); }
+
 	protected Target target() { return Target.SELF; }
 
 	/** the effect; returns the time it takes (1 turn usually) */
@@ -116,7 +119,7 @@ public abstract class Talisman extends Item {
 	}
 
 	protected static float potency(Hero h) {
-		return (1f + 0.06f * power(h)) * Treasure.talismanMult(h);
+		return (1f + 0.06f * power(h)) * Treasure.talismanMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.talismanMult(h);
 	}
 
 	/** a damage roll at this depth, scaled by the art */
@@ -200,7 +203,7 @@ public abstract class Talisman extends Item {
 
 	protected void use(Hero hero, Integer cell) {
 		//0.13: a talisman craft aid may keep the talisman whole
-		if (com.watabou.utils.Random.Float() < Treasure.keepTalismanChance(hero)) {
+		if (com.watabou.utils.Random.Float() < Treasure.keepTalismanChance(hero) + com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.keepTalisman(hero)) {
 			GLog.p(Messages.get(Treasure.class, "kept", name()));
 		} else {
 			detach(hero.belongings.backpack);
@@ -211,6 +214,8 @@ public abstract class Talisman extends Item {
 		Sample.INSTANCE.play(Assets.Sounds.READ);
 		hero.sprite.operate(cell == null ? hero.pos : cell);
 		XianxiaHooks.train(Art.TALISMAN, 1f + tier());
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtPerks.onTalisman(hero); //0.19
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsBook.get(hero).onTalismanBurnt(this); //0.19: the talisman trial
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.GimmickRooms.onQiUsed(hero); //0.18: a talisman's flare lights the mist
 		float time = burn(hero, cell);
 		hero.spendAndNext(time);

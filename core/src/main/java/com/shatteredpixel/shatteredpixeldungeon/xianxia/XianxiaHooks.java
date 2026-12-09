@@ -147,6 +147,11 @@ public class XianxiaHooks {
 	public static boolean transitionAllowed(Hero h, int cell){
 		LevelTransition t = Dungeon.level.getTransition(cell);
 		if (t == null) return false;
+		//0.19: the inner world's stairs give the art trial up
+		if (Dungeon.branch == InnerWorld.BRANCH && h.buff(InnerWorld.Trial.class) != null){
+			if (cell == h.pos) InnerWorld.askForfeit();
+			return false;
+		}
 		if (Dungeon.depth == UPPER_FIRST && t.type == LevelTransition.Type.REGULAR_ENTRANCE){
 			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "no_way_down"));
 			return false;
@@ -281,6 +286,7 @@ public class XianxiaHooks {
 		if (rd > 0) Qi.get(h).gain((RealmSuppression.qiMult(rd) - 1f) * (2 + RealmSuppression.mobRealm(mob))); //realm suppression: more qi taken in
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.onDeath(mob, h);
 		DaoBook.onKill(h);
+		ArtPerks.onKill(h, mob); //0.19
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.onKill(h, mob);
 		float pill = isUpper(Dungeon.depth) ? 0.04f : 0.02f;
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
@@ -354,6 +360,8 @@ public class XianxiaHooks {
 	//Hero.act, every turn
 	public static void tick(Hero h){
 		if (!h.heroClass.isXianxia()) return;
+		ArtPerks.tick(h); //0.19
+		InnerWorld.tick(h);
 		DaoCodex.sync(h); //0.16: the catalog's dao page
 		//saves from before 0.6: a spirit root and a first method
 		if (h.buff(DaoBook.class) == null){
@@ -382,7 +390,9 @@ public class XianxiaHooks {
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.Tempered.taken(h, dmg, src);
 		dmg = RealmSuppression.heroTaken(h, dmg, src);
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.taken(h, dmg);
-		return heroDamageTaken(h, dmg);
+		dmg = ArtPerks.taken(h, dmg, src); //0.19: the arts' rank effects
+		dmg = heroDamageTaken(h, dmg);
+		return InnerWorld.guard(h, dmg); //0.19: no death in the inner world, only expulsion
 	}
 
 	public static int heroDamageTaken(Hero h, int dmg){
@@ -469,8 +479,9 @@ public class XianxiaHooks {
 	}
 
 	//Hero.attackProc: a hit landed
-	public static void onHeroHit(Hero h, Char enemy, int damage){
+	public static int onHeroHit(Hero h, Char enemy, int damage){
 		Art a = weaponArt(h);
+		damage = ArtPerks.onHit(h, enemy, damage, a); //0.19: the arts' rank effects
 		book(h).train(a, 1f);
 		if (h.heroClass.isXianxia()) Qi.get(h).onHit();
 		DaoBook.onHit(h, enemy, damage);
@@ -478,9 +489,10 @@ public class XianxiaHooks {
 
 		float blood = power(h, Art.BLOOD);
 		if (blood > 0 && damage > 0 && a != Art.HIDDEN_WEAPON && h.HP < h.HT){
-			int heal = Math.min(h.HT - h.HP, Math.round(damage * 0.02f * blood));
+			int heal = Math.min(h.HT - h.HP, Math.round(damage * 0.02f * blood * ArtPerks.lifestealMult(h)));
 			if (heal > 0){
 				h.HP += heal;
+				ArtPerks.onLifesteal(h);
 				if (h.sprite != null){
 					h.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1);
 					h.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText.HEALING);
@@ -490,13 +502,14 @@ public class XianxiaHooks {
 		if (h.HP < h.HT/2 && damage > 0){
 			book(h).train(Art.BLOOD, 1f);
 		}
+		return damage;
 	}
 
 	//========== arts: defense ==========
 
 	//Hero.defenseSkill
 	public static float evasionMult(Hero h){
-		float m = (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h);
+		float m = (1f + 0.04f * power(h, Art.MOVEMENT)) * DaoBook.evasionMult(h) * ArtPerks.evasionMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.EVASION;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.EVASION;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.on(h)) m *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ThunderEssence.EVASION;
@@ -520,12 +533,14 @@ public class XianxiaHooks {
 			book(h).train(Art.GUARD, 1f);
 		}
 		if (h.heroClass.isXianxia()) Qi.get(h).onStruck(damage);
+		ArtPerks.onStruck(h, enemy, damage);
 	}
 
 	//Char.attack miss branch
 	public static void onMiss(Char attacker, Char defender){
 		if (defender == hero() && attacker != null && attacker.alignment == Char.Alignment.ENEMY){
 			train(Art.MOVEMENT);
+			ArtPerks.onDodge(hero(), attacker);
 		}
 	}
 
@@ -539,7 +554,9 @@ public class XianxiaHooks {
 			return dmg;
 		}
 		book(h).train(Art.BEAST, 1f);
-		return dmg * (1f + 0.06f * power(h, Art.BEAST));
+		float out = dmg * (1f + 0.06f * power(h, Art.BEAST)) * ArtPerks.allyMult(h, attacker, enemy);
+		ArtPerks.afterAllyHit(h, out);
+		return out;
 	}
 
 	//========== arts: items ==========
@@ -561,6 +578,7 @@ public class XianxiaHooks {
 		if (h == null) return;
 		float p = power(h, Art.TALISMAN);
 		book(h).train(Art.TALISMAN, 1f);
+		ArtPerks.onScroll(h);
 		int shield = Math.round(3 * p);
 		if (shield > 0){
 			Buff.affect(h, Barrier.class).setShield(shield);
@@ -571,6 +589,7 @@ public class XianxiaHooks {
 	public static void onPotionDrunk(Hero h){
 		float p = power(h, Art.ALCHEMY);
 		book(h).train(Art.ALCHEMY, 1f);
+		ArtPerks.onPotion(h);
 		int heal = Math.min(h.HT - h.HP, Math.round(h.HT * 0.03f * p));
 		if (heal > 0){
 			h.HP += heal;

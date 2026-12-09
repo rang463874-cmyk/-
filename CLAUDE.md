@@ -53,10 +53,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 9 2026 (0.18): the owner's boss book (`docs/owner/boss_book.txt`): five bosses replace Goo/Tengu/DM-300/Dwarf King/Yog on
   floors 5/10/15/20/25, each with a treasure, a pill and a material; the owner's gimmick room book
   (`docs/owner/gimmick_rooms.txt`): five special rooms on any floor. Names and lines as given, numbers Claude's.
+- Dec 9 2026 (0.19): art rank-ups by kind: combat arts duel a phantom in an inner world (심상 세계), spells by learning
+  higher-grade spells, the other crafts with their own trials; every rank reached gives a special effect per art
+  (not just numbers). Trials and effects are Claude's design.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.18.0, `appVersionCode` 1021 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.19.0, `appVersionCode` 1022 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -296,6 +299,27 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
     EchoCorridorRoom (echoes walk the hero's trail two steps behind, bonus if never hit), ThunderNestRoom (strikes every 3
     turns, `LightningRod`s, lightning kills drop thunder shards, 3 dodges = a tribulation ward pill).
   - Dev menu: "다음 보스 층으로" and "다음 층에 기믹 방 만들기".
+- 0.19 (Dec 9 2026), art trials and rank effects:
+  - `Art.trialKind()`: INNER (the 8 combat arts), COMPREHEND (spell: know `spellCount(r)` spells of grade >= `spellGrade(r)`,
+    then cast one; `ArtsBook.onSpellCast` from Spell.paid), CHAIN (talisman: `chainCount(r)` different kinds within
+    `chainTurns(r)`, one of grade >= `chainGrade(r)`; `onTalismanBurnt` from Talisman.use, `Talisman.grade()`), EYE (formation:
+    a hidden cell 20..70 steps away on a branch-0 RegularLevel, revealed within 2 + rank/2, step on it; leaving the floor
+    fails), PILL (alchemy: 3 pills from a rank window of `Elixir.pillsByCost()`; `onBrewed` from PillRecipe.brew). `ArtsBook`
+    `readyFor` (exp full, under the cap, no trial) vs `canStartTrial` (+ the kind's condition); failure still halves the exp;
+    0.18 saves' count trials are dropped (`trial_v`). `ArtsTab` shows `trialStatus`/`trialRule` and a "위계 특전" button.
+  - `xianxia/InnerWorld` (branch `BRANCH` 9, `Hall` level rebuilt every trial by removing it from `generatedLevels`; `Trial`
+    hero buff keeps the return depth/branch/pos; `canEnter`: unsealed floor, no visible enemy; `guard` in
+    heroDamageTaken turns a killing blow into expulsion (HP >= HT/5, trial failed); its stairs ask to forfeit
+    (transitionAllowed); `tick` = the blood sea drain; `InnerBeast` ally for the beast trial; the hall drops a sword/spear/
+    stones for those arts). `xianxia/mobs/ArtSpirit` (UpperBoss; copies the hero: HP avg hit x (10 + rank), damage 8% + 1%/rank of
+    the hero's HT; rules: weapon arts only take full damage from `weaponArt` == its art, beast only from allies, guard/movement
+    invulnerable with HP as the counter (turns held / marked strikes dodged), blood heals by its blows; die -> `InnerWorld.exit(true)`).
+  - `xianxia/ArtPerks`: 8 effects per art (`has(h, art, rank)`, lines `xianxia.artperks.<art>_<rank>`, `list` for the window),
+    hooked in XianxiaHooks (onHeroHit now returns the damage, lifesteal, evasion, onMiss, onHeroStruck, heroDamageTaken,
+    onEnemyDeath, allyDamage, scroll/potion, tick), Hero.attackSkill (`sureHit`), Mob.damage (`allyTaken`), Spell (cost,
+    efficiency, `onSpell`), DaoBook.onCast (cooldown), Talisman (keep, potency, `onTalisman`), FormationDisk (radius, strength,
+    turns, keep), Elixir (potency, extra pill, `onPill`), SpiritHerb (`onHerb`), ArtsBook formation search. Buffs SwordRiposte,
+    Momentum, FreeSpell, BellCooldown, Feinted; once-per-floor saves in `ArtsBook.guardSave/bloodSave`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
