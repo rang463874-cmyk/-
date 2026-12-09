@@ -872,6 +872,7 @@ public class LowerBosses {
 		}
 
 		@Override protected void release(int s, int[] cells) {
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.play(5, pos, cells); //0.21.5: the owner's picture
 			switch (s) {
 				case TRIBULATION:
 					for (int c : cells) {

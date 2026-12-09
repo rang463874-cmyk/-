@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lower boss attack effects from the owner's pixel-art pictures (Dec 9 2026).
+"""Lower boss attack effects from the owner's pixel-art pictures (Dec 9 2026; tier 5 added in 0.21.5).
 
 Input:  tools/xianxiaart/fx_art/boss<N>_<name>.png
 Output: core/src/main/assets/effects/xianxia_boss_fx_<N>.png (one cut-out picture each, one pixel per art pixel)
@@ -25,6 +25,7 @@ PICTURES = {
     2: ("boss2_qimen", 16.0),   # 기문 둔갑 도사: bagua orb
     3: ("boss3_puppet", 32.0),  # 천공 고철 영괴: golden lance
     4: ("boss4_blood", 16.0),   # 만혼 혈제: blood vortex
+    5: ("boss5_calamity", 16.0),  # 겁화 천존: fire vortex with purple lightning
 }
 
 

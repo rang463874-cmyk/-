@@ -9,7 +9,7 @@ import com.watabou.noosa.Image;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
-/** The owner's attack effect pictures for the lower bosses (tiers 1..4 = floors 5/10/15/20): drawn on every struck
+/** The owner's attack effect pictures for the lower bosses (tiers 1..5 = floors 5/10/15/20/25): drawn on every struck
  *  cell the hero can see, growing a little and fading out; the vortexes and the orb spin, the lance points from the
  *  boss toward the cell. Skipped without a GameScene (headless tests). */
 public class BossFx {
@@ -18,12 +18,13 @@ public class BossFx {
 			"effects/xianxia_boss_fx_1.png",
 			"effects/xianxia_boss_fx_2.png",
 			"effects/xianxia_boss_fx_3.png",
-			"effects/xianxia_boss_fx_4.png"
+			"effects/xianxia_boss_fx_4.png",
+			"effects/xianxia_boss_fx_5.png"
 	};
 	/** drawn size in tiles (16 px) for each picture's larger side */
-	private static final float[] SIZE = {1.3f, 1.25f, 1.4f, 1.6f};
+	private static final float[] SIZE = {1.3f, 1.25f, 1.4f, 1.6f, 1.45f};
 	/** degrees per second; 0 = no spin */
-	private static final float[] SPIN = {-360f, 180f, 0f, -300f};
+	private static final float[] SPIN = {-360f, 180f, 0f, -300f, 260f};
 	private static final float LIFE = 0.55f;
 
 	public static void play(int tier, int from, int[] cells) {
