@@ -1369,6 +1369,7 @@ public abstract class Level implements Bundlable {
 				viewDist *= 1f + 0.25f*((Hero) c).pointsInTalent(Talent.FARSIGHT);
 				viewDist *= EyeOfNewt.visionRangeMultiplier();
 			}
+			viewDist = com.shatteredpixel.shatteredpixeldungeon.xianxia.GimmickRooms.viewDistance(c, viewDist); //Xianxia 0.18: the mist room
 			
 			ShadowCaster.castShadow( cx, cy, width(), fieldOfView, blocking, Math.round(viewDist) );
 		} else {

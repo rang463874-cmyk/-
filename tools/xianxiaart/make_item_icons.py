@@ -227,6 +227,11 @@ PILLS3 = [  # Elixir.icon() 19..37
     ((240, 150, 50, 255), (255, 240, 200, 255)),   # 40 spirit qi
     ((70, 70, 85, 255), (200, 200, 215, 255)),     # 41 temper
     ((170, 120, 230, 255), (250, 240, 255, 255)),  # 42 clear soul
+    ((150, 200, 170, 255), (255, 255, 240, 255)),  # 43 clarity (0.18 BossLoot)
+    ((100, 80, 200, 255), (230, 210, 255, 255)),   # 44 qimen sense
+    ((150, 120, 80, 255), (210, 230, 255, 255)),   # 45 iron vein
+    ((160, 20, 50, 255), (255, 190, 200, 255)),    # 46 return soul
+    ((255, 110, 30, 255), (255, 250, 170, 255)),   # 47 avatar tribulation
 ]
 
 # ---- 0.11: rows 39-40 = talismans (Talisman.icon 0..28) ----
@@ -450,14 +455,17 @@ TREASURES = [  # Treasure.icon() 0..89 = (shape, colour, accent); the grade is i
     ('light', WHT, WHT), ('cauldron', GOLD2, BLUE2), ('brush', SILV, GOLD2), ('furnace', BLUE2, GOLD2), ('board', WOOD, BLK),
     ('taiji', WHT, BLK), ('banner', VIO2, GOLD2), ('bell', GOLD2, BLK), ('sword', RED2, BLK), ('jade', JADE, WHT),
     ('lotus', BLK, VIO2), ('cauldron', BLK, WHT), ('slip', GOLD2, RED2), ('hammer', GOLD2, WHT), ('disk', BLK, WHT),
+    # 0.18: the lower bosses' treasures (BossLoot), icons 90..94, grades 1..5
+    ('lotus', WHT, JADE), ('compass', GOLD2, BLK), ('ball', BLUE2, CYN), ('pearls', RED2, BLK), ('wheel', GOLD2, RED2),
 ]
-assert len(TREASURES) == 90
+assert len(TREASURES) == 95
+TIER_OF = lambda j: j // 10 + 1 if j < 90 else j - 89
 need = (ROW + 15) * 16
 if im.size[1] < need:
     big = Image.new('RGBA', (im.size[0], need)); big.paste(im, (0, 0)); im = big
 im.paste(Image.new('RGBA', (256, 96)), (0, (ROW + 9) * 16))
 for j, (sh, c, a) in enumerate(TREASURES):
-    im.paste(treasure(sh, c, a, j // 10 + 1), ((j % 16) * 16, (ROW + 9 + j // 16) * 16))
+    im.paste(treasure(sh, c, a, TIER_OF(j)), ((j % 16) * 16, (ROW + 9 + j // 16) * 16))
 im.save(PNG)
 
 # ---- 0.14: lower monsters' loot, ItemSpriteSheet.MONSTER_LOOT = xy(1, 48): materials +0..4, treasure materials +5..9 ----
@@ -561,5 +569,47 @@ for j, (c, t, g) in enumerate(POUCHES):
     im.paste(pouch(c, t, g), (j * 16, (ROW + 16) * 16))
 for j, (sea, land, glow) in enumerate(WORLDS):
     im.paste(world(sea, land, glow), ((len(POUCHES) + j) * 16, (ROW + 16) * 16))
+im.save(PNG)
+print('items.png', im.size)
+
+# ---- 0.18: the lower bosses' materials, MONSTER_LOOT +11..15, and the thunder nest's shard at +21 (row 49, col 5) ----
+def boss_loot(kind):
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    O = (30, 20, 15, 255)
+    if kind == 'lotus':        # 부패 지맥 연꽃: a murky pink lotus on dark water
+        d.ellipse((2, 10, 13, 14), fill=(60, 70, 40, 255))
+        for c in ((5, 8), (10, 8), (7, 5), (8, 9)):
+            d.ellipse((c[0] - 2, c[1] - 2, c[0] + 2, c[1] + 2), fill=O)
+        for c in ((5, 8), (10, 8), (7, 5), (8, 9)):
+            d.ellipse((c[0] - 1, c[1] - 2, c[0] + 1, c[1] + 1), fill=(200, 130, 150, 255))
+        d.point((7, 7), fill=(230, 220, 120, 255))
+    elif kind == 'cloud':      # 둔갑 자운초: violet herb with a cloud wisp
+        d.line((8, 14, 8, 6), fill=(70, 120, 70, 255))
+        d.line((8, 10, 5, 8), fill=(70, 120, 70, 255)); d.line((8, 9, 11, 7), fill=(70, 120, 70, 255))
+        d.ellipse((3, 1, 9, 5), fill=(170, 140, 230, 255)); d.ellipse((7, 2, 13, 6), fill=(200, 180, 250, 255))
+    elif kind == 'stoneheart': # 천년 동력 영석심: a cut blue core in a bronze ring
+        d.ellipse((2, 2, 13, 13), fill=O); d.ellipse((3, 3, 12, 12), fill=(180, 120, 60, 255))
+        d.polygon([(8, 4), (11, 8), (8, 12), (5, 8)], fill=(90, 190, 255, 255))
+        d.point((7, 6), fill=(255, 255, 255, 255))
+    elif kind == 'soulflower': # 혈제 응혼화: a crimson flower with a ghostly heart
+        d.line((8, 14, 8, 8), fill=(60, 90, 50, 255))
+        for c in ((5, 6), (11, 6), (8, 3), (8, 8)):
+            d.ellipse((c[0] - 2, c[1] - 2, c[0] + 2, c[1] + 2), fill=(170, 20, 40, 255))
+        d.ellipse((7, 5, 9, 7), fill=(220, 220, 255, 255))
+    elif kind == 'fruit':      # 삼재 겁화 선과: a fiery fruit with three flames
+        d.ellipse((3, 5, 12, 14), fill=O); d.ellipse((4, 6, 11, 13), fill=(255, 120, 30, 255))
+        d.ellipse((5, 7, 7, 9), fill=(255, 240, 160, 255))
+        for x, c in ((5, (120, 220, 160, 255)), (8, (255, 80, 40, 255)), (11, (140, 170, 255, 255))):
+            d.line((x, 5, x, 2), fill=c)
+    else:                      # 뇌정 파편: a yellow thunder shard
+        d.polygon([(9, 1), (4, 8), (8, 8), (6, 15), (12, 6), (8, 6)], fill=O)
+        d.polygon([(9, 2), (5, 8), (8, 8), (7, 13), (11, 6), (8, 6)], fill=(255, 230, 90, 255))
+    return im
+
+for j, k in enumerate(['lotus', 'cloud', 'stoneheart', 'soulflower', 'fruit']):
+    im.paste(Image.new('RGBA', (16, 16)), ((11 + j) * 16, (ROW + 15) * 16))
+    im.paste(boss_loot(k), ((11 + j) * 16, (ROW + 15) * 16))
+im.paste(Image.new('RGBA', (16, 16)), (5 * 16, (ROW + 16) * 16))
+im.paste(boss_loot('thunder'), (5 * 16, (ROW + 16) * 16))
 im.save(PNG)
 print('items.png', im.size)

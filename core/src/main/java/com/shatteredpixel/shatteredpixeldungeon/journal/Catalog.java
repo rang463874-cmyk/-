@@ -291,8 +291,10 @@ public enum Catalog {
 				BowFragment.class, BrokenHilt.class, TornPage.class);
 
 		TREASURES.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.all());
+		TREASURES.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.TREASURES); //Xianxia 0.18
 		PILLS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritPill.class);
 		PILLS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.ALL);
+		PILLS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.PILLS); //Xianxia 0.18
 		PILLS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.QiBloodPill.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.GreenwoodAntidote.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.SpiritQiPill.class,
@@ -304,6 +306,7 @@ public enum Catalog {
 		MANUALS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.CultivationManual.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MethodManual.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpellSlip.class);
+		MATERIALS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.CATALOG_MATERIALS); //Xianxia 0.18
 		MATERIALS.addItems(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.BloodGrass.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.HeartSap.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.items.MonsterLoot.FoxTailPowder.class,

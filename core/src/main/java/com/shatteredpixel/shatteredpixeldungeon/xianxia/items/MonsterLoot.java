@@ -303,7 +303,7 @@ public class MonsterLoot {
 		}
 	}
 
-	static class MaterialRecipe extends Elixir.PillRecipe {
+	public static class MaterialRecipe extends Elixir.PillRecipe {
 		MaterialRecipe(Class<? extends Item> material, Class<? extends Item> seed, int cost, Class<? extends Item> out) {
 			super(material, seed, cost, out);
 		}
@@ -346,6 +346,16 @@ public class MonsterLoot {
 				m.dropItem(it);
 			}
 		} catch (Exception ignored) {
+		}
+	}
+
+	/** 0.18: any treasure material (the gimmick rooms' prizes) */
+	public static ForgeMaterial randomForge() {
+		Class<?>[] pool = {SwordShard.class, SpiritRattan.class, FoxPearl.class, IronPlate.class, PhantomCrystal.class};
+		try {
+			return (ForgeMaterial) com.watabou.utils.Random.element(pool).newInstance();
+		} catch (Exception e) {
+			return null;
 		}
 	}
 

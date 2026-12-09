@@ -259,6 +259,12 @@ public enum Bestiary {
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.BloodSeaPatriarch.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.SwordImmortal.class,
 				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.HeartDemon.class);
+		//Xianxia 0.18: the lower realm's bosses, in place of the vanilla ones
+		BOSSES.addEntities(com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerBosses.RotMire.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerBosses.QimenDaoist.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerBosses.IronPuppet.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerBosses.BloodSacrifice.class,
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerBosses.CalamitySovereign.class);
 
 		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
 

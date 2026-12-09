@@ -42,7 +42,7 @@ public class RealmSuppression {
 	/** hero's realm minus the monster's: positive = the hero is above it */
 	public static int diff(Hero h, Char m) {
 		if (h == null || m == null) return 0;
-		return heroRealm(h) - mobRealm(m);
+		return heroRealm(h) - GimmickRooms.karmaDebt(h) - mobRealm(m); //0.18: a realm pledged at the karma altar
 	}
 
 	/** damage a monster deals to the hero */

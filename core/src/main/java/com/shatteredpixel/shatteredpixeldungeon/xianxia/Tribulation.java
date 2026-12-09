@@ -166,6 +166,7 @@ public class Tribulation extends Buff {
 			int gain = 2 + realm;
 			Qi.get(hero).gain(gain);
 			if (hero.sprite != null) hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Tribulation.class, "dodged", gain));
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.onTribulationDodge(hero); //0.18: the calamity wheel
 		}
 		return true;
 	}

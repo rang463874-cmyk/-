@@ -158,8 +158,8 @@ public class XianxiaHooks {
 			else GLog.i(Messages.get(XianxiaHooks.class, "rebirth_hint"));
 			return false;
 		}
-		//an upper realm boss seals the way up while it lives
-		if (isUpper(Dungeon.depth) && t.type == LevelTransition.Type.REGULAR_EXIT
+		//an upper realm boss, or (0.18) a lower boss in its arena, seals the way up while it lives
+		if ((isUpper(Dungeon.depth) || BossArenaLevel.active()) && t.type == LevelTransition.Type.REGULAR_EXIT
 				&& com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperMobs.bossAlive(Dungeon.level)){
 			if (cell == h.pos) GLog.w(Messages.get(XianxiaHooks.class, "boss_seal"));
 			return false;
@@ -281,6 +281,7 @@ public class XianxiaHooks {
 		if (rd > 0) Qi.get(h).gain((RealmSuppression.qiMult(rd) - 1f) * (2 + RealmSuppression.mobRealm(mob))); //realm suppression: more qi taken in
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.onDeath(mob, h);
 		DaoBook.onKill(h);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.onKill(h, mob);
 		float pill = isUpper(Dungeon.depth) ? 0.04f : 0.02f;
 		if (XianxiaChallenges.pillsAllowed() && Random.Float() < pill && Dungeon.level != null && !Dungeon.level.solid[mob.pos]){
 			dropAt(new SpiritPill(), mob.pos);
@@ -463,6 +464,7 @@ public class XianxiaHooks {
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;
 		d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.weaponMult(h);
+		d += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.flatDamage(h); //0.18: the soul scale ring
 		return Math.round(d);
 	}
 

@@ -49,6 +49,9 @@ public abstract class UpperBoss extends UpperMob {
 	protected float skillCooldown = 2;
 	private boolean greeted = false;
 
+	/** 0.18: the hero stood on a marked tile when the skill was announced (a dodge if they're off it on release) */
+	protected boolean heroMarked = false;
+
 	protected int waveSkill = NONE;
 	protected int[] waveMarked = null;
 	protected ArrayList<int[]> waveQueue = new ArrayList<>();
@@ -140,7 +143,10 @@ public abstract class UpperBoss extends UpperMob {
 				skill = NONE;
 				marked = new int[0];
 				skillCooldown = cooldown(s);
+				boolean dodged = heroMarked && Dungeon.hero != null && Dungeon.hero.isAlive() && !contains(cells, Dungeon.hero.pos);
+				heroMarked = false;
 				release(s, cells);
+				if (dodged && lightningSkill(s)) com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.onTribulationDodge(Dungeon.hero);
 				spend(TICK);
 				return true;
 			}
@@ -165,6 +171,7 @@ public abstract class UpperBoss extends UpperMob {
 					if (cells == null) continue;
 					skill = s;
 					marked = cells;
+					heroMarked = contains(cells, enemy.pos) && enemy == Dungeon.hero;
 					for (int c : cells) GameScene.targetedCell(c, 1f);
 					announce(s);
 					spend(TICK);
@@ -173,6 +180,16 @@ public abstract class UpperBoss extends UpperMob {
 			}
 			return super.act(enemyInFOV, justAlerted);
 		}
+	}
+
+	protected static boolean contains(int[] cells, int c) {
+		for (int x : cells) if (x == c) return true;
+		return false;
+	}
+
+	/** 0.18: a heavenly lightning skill: dodging it counts as dodging a tribulation strike (BossLoot's wheel) */
+	protected boolean lightningSkill(int s) {
+		return false;
 	}
 
 	private void announce(int s) {
@@ -349,6 +366,7 @@ public abstract class UpperBoss extends UpperMob {
 	protected Char strike(int cell, float mult) {
 		Char ch = Actor.findChar(cell);
 		if (ch == null || ch == this || ch.alignment == alignment) return null;
+		if (ch == Dungeon.hero && LowerBosses.CalamityDodge.consume(Dungeon.hero)) return null; //0.18: tribulation-dodging qi
 		int dmg = Math.max(0, Math.round(Random.NormalIntRange(skillMin(), skillMax()) * mult) - ch.drRoll());
 		ch.damage(dmg, this);
 		if (ch.sprite != null) ch.sprite.flash();
@@ -413,18 +431,22 @@ public abstract class UpperBoss extends UpperMob {
 	public void die(Object cause) {
 		super.die(cause);
 		yell(Messages.get(this, "defeated"));
-		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(new SpiritPill().quantity(3), pos).sprite.drop();
-		Dungeon.level.drop(new ScrollOfUpgrade(), pos).sprite.drop();
-		Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 1), pos).sprite.drop();
-		Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 1), pos).sprite.drop();
-		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), pos).sprite.drop();
-		Dungeon.level.drop(Generator.random(Generator.Category.RING), pos).sprite.drop();
+		dropRewards();
 		//its minions scatter with it
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
 			if (m instanceof Jiangshi || m.buff(BossMinion.class) != null) m.die(null);
 		}
 		LevelTransition exit = Dungeon.level.getTransition(LevelTransition.Type.REGULAR_EXIT);
 		if (exit != null) GLog.p(Messages.get(UpperBoss.class, "unsealed"));
+	}
+
+	protected void dropRewards() {
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(new SpiritPill().quantity(3), pos).sprite.drop();
+		Dungeon.level.drop(new ScrollOfUpgrade(), pos).sprite.drop();
+		Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 1), pos).sprite.drop();
+		Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.random(Dungeon.depth, 1), pos).sprite.drop();
+		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.pillsAllowed()) Dungeon.level.drop(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.precious(), pos).sprite.drop();
+		Dungeon.level.drop(Generator.random(Generator.Category.RING), pos).sprite.drop();
 	}
 
 	/** marks a boss's summon (vanishes with the boss, gives nothing) */
@@ -454,6 +476,7 @@ public abstract class UpperBoss extends UpperMob {
 		bundle.put("marked", marked);
 		bundle.put("skill_cd", skillCooldown);
 		bundle.put("greeted", greeted);
+		bundle.put("hero_marked", heroMarked);
 		bundle.put("wave_skill", waveSkill);
 		if (waveMarked != null) bundle.put("wave_marked", waveMarked);
 		bundle.put("wave_count", waveQueue.size());
@@ -468,6 +491,7 @@ public abstract class UpperBoss extends UpperMob {
 		if (marked == null) marked = new int[0];
 		skillCooldown = bundle.getFloat("skill_cd");
 		greeted = bundle.getBoolean("greeted");
+		heroMarked = bundle.getBoolean("hero_marked");
 		waveSkill = bundle.contains("wave_skill") ? bundle.getInt("wave_skill") : NONE;
 		waveMarked = bundle.contains("wave_marked") ? bundle.getIntArray("wave_marked") : null;
 		waveQueue.clear();

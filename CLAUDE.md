@@ -50,10 +50,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 9 2026 (0.17.1): the owner's hero pictures (idle + attack) for 정도/마도/요족 수사 and 산수.
 - Dec 9 2026 (0.17.2): hero bodies (not counting the weapon) as big as vanilla heroes; targeted techniques/spells get a
   crosshair on the auto-picked target like thrown weapons.
+- Dec 9 2026 (0.18): the owner's boss book (`docs/owner/boss_book.txt`): five bosses replace Goo/Tengu/DM-300/Dwarf King/Yog on
+  floors 5/10/15/20/25, each with a treasure, a pill and a material; the owner's gimmick room book
+  (`docs/owner/gimmick_rooms.txt`): five special rooms on any floor. Names and lines as given, numbers Claude's.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.17.2, `appVersionCode` 1020 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.18.0, `appVersionCode` 1021 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -262,6 +265,37 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (`Elixir.ALL`, `SpiritHerb.ALL`, `Talisman.ALL`, `FormationDisk.ALL`, `Treasure.all()` are public for it).
   `xianxia/DaoCodex`: the catalog tab's fifth button (`WndJournal.CatalogTab.DAO_IDX`), Gongfa/Spell/Technique/Art entries,
   seen keys "M:/S:/T:/A:NAME" synced from `XianxiaHooks.tick`, stored in the journal file (`Journal` load/save, `dirty`).
+- 0.18 (Dec 9 2026), lower bosses and gimmick rooms:
+  - `xianxia/BossArenaLevel` (built by `Dungeon.newLevel` for 5/10/15/20/25 instead of the vanilla boss levels; old saves keep
+    floors already made): 21x25 (30 wide on 20 via static `mapWidth()`, use it while building), hall x 2..18 y 4..20, centre
+    (10,12), EXIT (10,2), ENTRANCE (10,22); per depth: 5 water/grass + EMPTY_SP purifying stones (`purifyCells`), 10 gate tiles
+    (`gateCells`), 15 three `PowerTower`s (`towerCells`), 20 blood circle + PEDESTAL altar + an ImpShopRoom east of the hall
+    (`onBossDefeated`/restore when `Imp.Quest.earnedShop()`), 25 ember ring + 4 pillars (`pillarCells`). Exit sealed while the
+    boss lives (`transitionAllowed`: `BossArenaLevel.active()`).
+  - `xianxia/mobs/LowerBoss` (abstract UpperBoss: tier = depth, HT (30+16t+0.4t^2) x hpFactor; `notice` seals + boss music;
+    `dropRewards` (UpperBoss.die now calls it) = 2 spirit pills, DaoLoot, `BossLoot.dropFor`; die = unseal, bossSlain, badges,
+    boss scores). `UpperBoss` gained `heroMarked`, `lightningSkill(id)` (a dodged one -> `BossLoot.onTribulationDodge`), and
+    `strike` consumes `LowerBosses.CalamityDodge`.
+  - `xianxia/mobs/LowerBosses` (`forDepth`, `ALL`, bestiary BOSSES): RotMire 부패 용맥의 탕괴 5 (CONDENSE, broken by standing
+    on a purifying stone or water/wood/ice qi; `Turbid` qi x1.5), QimenDaoist 기문 둔갑 도사 10 (gate 0..7 picks the GATE
+    pattern; jumps gates every 25%; `IllusionClone`s at half HP), IronPuppet 천공 고철 영괴 15 (LINK to a tower = immune,
+    HP floor 50% while towers stand, a broken/sealed linked tower = overload; towers only hurt from adjacent; phase 2 when
+    all are down), BloodSacrifice 만혼 혈제 20 (`SoulPilgrim`s walk to the altar: absorbed +HT/balance+1, slain balance-1;
+    <= -3 backlash 12% HT, >= 3 forced BURST), CalamitySovereign 겁화 천존 25 (3 `CalamityRemnant`s, -25% damage taken each;
+    TRIBULATION counts as lightning; BLAZE below 25% hits every hall tile it sees, pillars are cover; remnant kills give qi,
+    cooldown -2, a `CalamityDodge` stack).
+  - `xianxia/items/BossLoot`: treasures LotusMirror/BaguaCompass/OrbitCore/SoulScaleRing/CalamityWheel (tiers 1..5, icons
+    TREASURES +90..94), pills ClarityPill/QimenSensePill/IronVeinPill/ReturnSoulPill/AvatarPill (Elixir icons 43..47 =
+    PILLS3 +24..28), materials RotLotus/CloudHerb/StoneHeart/SoulFlower/CalamityFruit + ThunderShard (MONSTER_LOOT +11..15,
+    +21); recipes material + spirit pill -> pill, ThunderShard + stormvine -> ThunderPill (in `Elixir.recipes()`); hooks
+    `qiCost`/`qiTick` (Qi), `flatDamage` (heroDamage), `onKill`, `onTribulationDodge` (Tribulation + UpperBoss).
+  - `xianxia/GimmickRooms` (`addTo` from `RegularLevel.initRooms`, branch 0, depth >= 2, `CHANCE` 0.35, `forceKind` from the dev
+    menu): ReverseVeinRoom (qi use fills, waiting drains: `reversed` in Qi; RiftCore at 0/full qi), MistMazeRoom (view 1 via
+    `viewDistance` in Level.updateFieldOfView, 3 after using qi (`onQiUsed` from Qi.pay/Talisman.use), stealth +4, bonus if no
+    qi spent), KarmaAltarRoom (4 offers once each; realm offer = `KarmaDebt` 300 turns, `karmaDebt` in RealmSuppression.diff),
+    EchoCorridorRoom (echoes walk the hero's trail two steps behind, bonus if never hit), ThunderNestRoom (strikes every 3
+    turns, `LightningRod`s, lightning kills drop thunder shards, 3 dodges = a tribulation ward pill).
+  - Dev menu: "다음 보스 층으로" and "다음 층에 기믹 방 만들기".
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

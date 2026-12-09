@@ -1294,6 +1294,7 @@ public abstract class Char extends Actor {
 
 		stealth += Obfuscation.stealthBoost(this, glyphLevel(Obfuscation.class));
 		stealth += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Concealed.stealth(this); //Xianxia: hidden realm talisman
+		stealth += com.shatteredpixel.shatteredpixeldungeon.xianxia.GimmickRooms.stealth(this); //Xianxia 0.18: the mist room
 
 		return stealth;
 	}

@@ -525,7 +525,10 @@ public abstract class Elixir extends Item {
 				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, Stormvine.Seed.class, 5, Talisman.LesserTribulation.class),
 				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping.class, Earthroot.Seed.class, 5, Talisman.Sumeru.class),
 		};
-		Recipe[] loot = MonsterLoot.recipes(); //0.14: the lower monsters' materials
+		Recipe[] loot0 = MonsterLoot.recipes(); //0.14: the lower monsters' materials
+		Recipe[] boss = BossLoot.recipes(); //0.18: the lower bosses' materials
+		Recipe[] loot = java.util.Arrays.copyOf(loot0, loot0.length + boss.length);
+		System.arraycopy(boss, 0, loot, loot0.length, boss.length);
 		Recipe[] all = java.util.Arrays.copyOf(base, base.length + loot.length);
 		System.arraycopy(loot, 0, all, base.length, loot.length);
 		return all;

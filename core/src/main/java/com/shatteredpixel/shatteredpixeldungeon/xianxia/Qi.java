@@ -80,6 +80,13 @@ public class Qi extends Buff {
 	}
 
 	public boolean pay(int amount){ //not "spend": that is Actor time
+		//0.18: the reverse vein room: using qi fills it
+		if (GimmickRooms.reversed(target)){
+			gain(amount);
+			return true;
+		}
+		GimmickRooms.onQiUsed(target);
+		amount = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.qiCost(target, amount); //0.18: turbid taint, the lotus mirror
 		if (qi < amount) return false;
 		qi -= amount;
 		BuffIndicator.refreshHero();
@@ -107,7 +114,13 @@ public class Qi extends Buff {
 		else if (k == Kind.IMMORTAL) rate = 0.34f;
 		else if (k == Kind.WANDERER) rate = 0.15f;
 		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.qiBonus(target); //0.14: the heart demon overcome
+		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.qiTick(target); //0.18: the lotus mirror
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidTouched.on(target)) rate = 0; //the ancient remnant's void
+		if (GimmickRooms.reversed(target)){ //0.18: in the reverse vein qi drains away while it isn't used
+			drain(1);
+			spend(TICK);
+			return true;
+		}
 		if (rate > 0 && qi < max()){
 			passive += rate;
 			if (passive >= 1){

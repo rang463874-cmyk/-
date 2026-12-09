@@ -211,6 +211,7 @@ public abstract class Talisman extends Item {
 		Sample.INSTANCE.play(Assets.Sounds.READ);
 		hero.sprite.operate(cell == null ? hero.pos : cell);
 		XianxiaHooks.train(Art.TALISMAN, 1f + tier());
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.GimmickRooms.onQiUsed(hero); //0.18: a talisman's flare lights the mist
 		float time = burn(hero, cell);
 		hero.spendAndNext(time);
 	}

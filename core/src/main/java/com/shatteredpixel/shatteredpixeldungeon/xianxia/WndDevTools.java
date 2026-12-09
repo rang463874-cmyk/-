@@ -157,6 +157,28 @@ public class WndDevTools extends Window {
 				travel(down);
 			}
 		});
+		final int boss = Math.min(25, (Dungeon.depth / 5 + 1) * 5);
+		if (Dungeon.depth < 25 || Dungeon.branch != 0) addBtn(new RedButton("다음 보스 층으로 (" + boss + "층)") {
+			@Override
+			protected void onClick() {
+				hide();
+				travel(boss);
+			}
+		});
+		addBtn(new RedButton("다음 층에 기믹 방 만들기") {
+			@Override
+			protected void onClick() {
+				hide();
+				GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("기믹 방", "새로 만들어지는 다음 일반 층에 이 방이 생깁니다 (이미 가 본 층은 바뀌지 않습니다).",
+						"역행 영맥의 방", "한 뼘 시야의 미궁 방", "인과 교환의 제단 방", "중첩 잔상의 회랑 방", "천겁 잔재의 벼락 둥지 방") {
+					@Override
+					protected void onSelect(int index) {
+						GimmickRooms.forceKind = index;
+						GLog.p("다음에 만들어지는 층에 기믹 방이 생깁니다.");
+					}
+				});
+			}
+		});
 		addBtn(new RedButton("체력·기 완전 회복") {
 			@Override
 			protected void onClick() {

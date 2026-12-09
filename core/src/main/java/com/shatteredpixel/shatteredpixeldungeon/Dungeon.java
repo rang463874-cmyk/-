@@ -309,7 +309,7 @@ public class Dungeon {
 					level = new SewerLevel();
 					break;
 				case 5:
-					level = new SewerBossLevel();
+					level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.BossArenaLevel(); //Xianxia: the owner's boss replaces the vanilla one
 					break;
 				case 6:
 				case 7:
@@ -318,7 +318,7 @@ public class Dungeon {
 					level = new PrisonLevel();
 					break;
 				case 10:
-					level = new PrisonBossLevel();
+					level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.BossArenaLevel(); //Xianxia: the owner's boss replaces the vanilla one
 					break;
 				case 11:
 				case 12:
@@ -327,7 +327,7 @@ public class Dungeon {
 					level = new CavesLevel();
 					break;
 				case 15:
-					level = new CavesBossLevel();
+					level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.BossArenaLevel(); //Xianxia: the owner's boss replaces the vanilla one
 					break;
 				case 16:
 				case 17:
@@ -336,7 +336,7 @@ public class Dungeon {
 					level = new CityLevel();
 					break;
 				case 20:
-					level = new CityBossLevel();
+					level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.BossArenaLevel(); //Xianxia: the owner's boss replaces the vanilla one
 					break;
 				case 21:
 				case 22:
@@ -345,7 +345,7 @@ public class Dungeon {
 					level = new HallsLevel();
 					break;
 				case 25:
-					level = new HallsBossLevel();
+					level = new com.shatteredpixel.shatteredpixeldungeon.xianxia.BossArenaLevel(); //Xianxia: the owner's boss replaces the vanilla one
 					break;
 				case 26:
 					level = new LastLevel();
