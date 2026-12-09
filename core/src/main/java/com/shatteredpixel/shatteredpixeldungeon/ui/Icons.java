@@ -479,8 +479,17 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.RAPIER);
 			case CLERIC:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME);
+			//Xianxia: the cultivation classes show their manual (a null here crashed the save slots and rankings)
+			case ORTHODOX:
+				return new ItemSprite(ItemSpriteSheet.MANUAL_ORTHODOX);
+			case DEMONIC:
+				return new ItemSprite(ItemSpriteSheet.MANUAL_DEMONIC);
+			case YAO:
+				return new ItemSprite(ItemSpriteSheet.MANUAL_YAO);
+			case WANDERER:
+				return new ItemSprite(ItemSpriteSheet.MANUAL_WANDERER);
 			default:
-				return null;
+				return new ItemSprite(ItemSpriteSheet.MANUAL_ORTHODOX);
 		}
 	}
 

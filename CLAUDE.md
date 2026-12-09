@@ -47,10 +47,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   spells, techniques and arts.
 - Dec 8 2026 (0.17): pouch names 하품/중품/상품 저물대, 소세계, 대세계 (5 tiers); a dev menu in test builds with an item
   spawner and one floor up/down.
+- Dec 9 2026 (0.17.1): the owner's hero pictures (idle + attack) for 정도/마도/요족 수사 and 산수.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.17.0, `appVersionCode` 18),
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.17.1, `appVersionCode` 1019 (must stay above
+  vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
   shown on the title screen; ported from the owner's Seven Sins mod).

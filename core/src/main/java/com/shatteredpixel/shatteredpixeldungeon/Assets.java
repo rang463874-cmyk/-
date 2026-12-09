@@ -275,6 +275,11 @@ public class Assets {
 		public static final String HUNTRESS = "sprites/huntress.png";
 		public static final String DUELIST  = "sprites/duelist.png";
 		public static final String CLERIC   = "sprites/cleric.png";
+		//Xianxia: the owner's hero pictures (hi-res sheets, tools/xianxiaart/make_hero_sprites.py)
+		public static final String ORTHODOX = "sprites/orthodox.png";
+		public static final String DEMONIC  = "sprites/demonic.png";
+		public static final String YAO      = "sprites/yao.png";
+		public static final String WANDERER = "sprites/wanderer.png";
 		public static final String AVATARS  = "sprites/avatars.png";
 		public static final String PET      = "sprites/pet.png";
 		public static final String AMULET   = "sprites/amulet.png";

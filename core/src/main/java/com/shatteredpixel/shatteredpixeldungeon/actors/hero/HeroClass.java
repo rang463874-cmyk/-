@@ -390,15 +390,15 @@ public enum HeroClass {
 				return Assets.Sprites.DUELIST;
 			case CLERIC:
 				return Assets.Sprites.CLERIC;
-			//Xianxia: placeholder art
+			//Xianxia: the owner's hero pictures (Dec 9 2026)
 			case ORTHODOX:
-				return Assets.Sprites.MAGE;
+				return Assets.Sprites.ORTHODOX;
 			case DEMONIC:
-				return Assets.Sprites.ROGUE;
+				return Assets.Sprites.DEMONIC;
 			case YAO:
-				return Assets.Sprites.HUNTRESS;
+				return Assets.Sprites.YAO;
 			case WANDERER:
-				return Assets.Sprites.WARRIOR;
+				return Assets.Sprites.WANDERER;
 		}
 	}
 

@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndGameInProgress;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.utils.RectF;
@@ -221,7 +222,7 @@ public class StartScene extends PixelScene {
 				}
 				
 				if (hero == null){
-					hero = new Image(info.heroClass.spritesheet(), 0, 15*info.armorTier, 12, 15);
+					hero = HeroSprite.avatar(info.heroClass, info.armorTier); //Xianxia: works with hi-res sheets
 					add(hero);
 					
 					steps = new Image(Icons.get(Icons.STAIRS));
@@ -234,7 +235,7 @@ public class StartScene extends PixelScene {
 					level = new BitmapText(PixelScene.pixelFont);
 					add(level);
 				} else {
-					hero.copy(new Image(info.heroClass.spritesheet(), 0, 15*info.armorTier, 12, 15));
+					hero.copy(HeroSprite.avatar(info.heroClass, info.armorTier));
 					
 					classIcon.copy(Icons.get(info.heroClass));
 				}

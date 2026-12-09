@@ -289,7 +289,8 @@ public class HeartDemon extends UpperBoss {
 
 		private void build(HeroClass cls) {
 			texture(cls.spritesheet());
-			TextureFilm film = new TextureFilm(HeroSprite.tiers(), 0, 12, 15);
+			TextureFilm film = HeroSprite.film(texture, 0);
+			HeroSprite.applyArtScale(this, texture);
 			idle = new Animation(1, true);
 			idle.frames(film, 0, 0, 0, 1, 0, 0, 1, 1);
 			run = new Animation(20, true);
@@ -303,7 +304,9 @@ public class HeartDemon extends UpperBoss {
 		}
 
 		public void setForm(HeartDemon d) {
+			float own = scale.x / HeroSprite.drawScale(texture);  //the boss's own size, kept across the new sheet
 			build(d.form());
+			scale.set(own * HeroSprite.drawScale(texture));
 			resetColor();
 		}
 
@@ -313,6 +316,7 @@ public class HeartDemon extends UpperBoss {
 			if (ch instanceof HeartDemon) {
 				build(((HeartDemon) ch).form());
 				UpperSprites.apply(this, ch, true);
+				if (ch instanceof UpperSprites.Tinted) scale.set(scale.x * HeroSprite.drawScale(texture));  //the tint scale on top of the hi-res sheet's
 			}
 		}
 

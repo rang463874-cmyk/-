@@ -574,7 +574,8 @@ public class LowerEvents {
 		}
 		private void build(com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass c) {
 			texture(c.spritesheet());
-			TextureFilm film = new TextureFilm(HeroSprite.tiers(), 0, 12, 15);
+			TextureFilm film = HeroSprite.film(texture, 0);
+			HeroSprite.applyArtScale(this, texture);
 			idle = new Animation(1, true);
 			idle.frames(film, 0, 0, 0, 1, 0, 0, 1, 1);
 			run = new Animation(20, true);
@@ -593,6 +594,7 @@ public class LowerEvents {
 				int k = ((MirrorDemon) ch).cls;
 				build(k >= 0 && k < all.length ? all[k] : com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.ORTHODOX);
 				UpperSprites.apply(this, ch, true);
+				if (ch instanceof UpperSprites.Tinted) scale.set(scale.x * HeroSprite.drawScale(texture));  //the tint scale on top of the hi-res sheet's
 			}
 		}
 		@Override public void resetColor() { super.resetColor(); if (ch != null) UpperSprites.apply(this, ch, false); }
