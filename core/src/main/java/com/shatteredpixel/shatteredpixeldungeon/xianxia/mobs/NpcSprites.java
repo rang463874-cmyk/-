@@ -173,4 +173,59 @@ public class NpcSprites {
 		@Override protected String asset() { return "sprites/xianxia_mob_straggler.png"; }
 		@Override protected float drawHeight() { return 15f; }
 	}
+
+	//0.21.8: lower-realm monsters 7..11
+
+	/** 혈영마 */
+	public static class BloodShade extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_bloodshade.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 혈영 유혼: the shade, smaller and fading */
+	public static class BloodGhost extends BloodShade {
+		@Override protected float drawHeight() { return 11f; }
+
+		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			alpha(0.7f);
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			alpha(0.7f);
+		}
+	}
+
+	/** 지맥 석괴 */
+	public static class LeyGolem extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_leygolem.png"; }
+		@Override protected float drawHeight() { return 19f; }
+	}
+
+	/** 진기 (지맥 석괴의 깃발) */
+	public static class LeyFlag extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_leyflag.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 단독 변이체 */
+	public static class PillMutant extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_pillmutant.png"; }
+		@Override protected float drawHeight() { return 16f; }
+	}
+
+	/** 백골도인 */
+	public static class Hexer extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_hexer.png"; }
+		@Override protected float drawHeight() { return 17f; }
+	}
+
+	/** 뇌전교 */
+	public static class ThunderJiao extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_thunderjiao.png"; }
+		@Override protected float drawHeight() { return 18f; }
+	}
 }

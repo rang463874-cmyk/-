@@ -499,7 +499,7 @@ public class LowerMobs {
 	/** 혈영마: possesses a nearby monster (+50% health, +30% damage); the host's death frees a qi-draining ghost */
 	public static class BloodShade extends LowerMob {
 		{
-			spriteClass = UpperSprites.Wraith.class;
+			spriteClass = NpcSprites.BloodShade.class;
 			properties.add(Char.Property.UNDEAD);
 			flying = true;
 		}
@@ -576,7 +576,7 @@ public class LowerMobs {
 	/** what comes out of a possessed host: drains qi and brings two turns of heart demon on a hit, then fades */
 	public static class BloodGhost extends LowerMob {
 		{
-			spriteClass = UpperSprites.Wraith.class;
+			spriteClass = NpcSprites.BloodGhost.class;
 			properties.add(Char.Property.UNDEAD);
 			flying = true;
 			baseSpeed = 1.5f;
@@ -612,7 +612,7 @@ public class LowerMobs {
 
 	/** 지맥 석괴: takes 70% less damage while the qi flags it plants in its room stand */
 	public static class LeyGolem extends LowerMob {
-		{ spriteClass = UpperSprites.Golem.class; }
+		{ spriteClass = NpcSprites.LeyGolem.class; }
 		private boolean planted = false;
 		@Override public int tintColor() { return 0x8a6a3a; }
 		@Override protected float hpFactor() { return 1.5f; }
@@ -662,7 +662,7 @@ public class LowerMobs {
 	/** 진기 깃발: the ley golem's anchor; does nothing but stand */
 	public static class LeyFlag extends LowerMob {
 		{
-			spriteClass = UpperSprites.Statue.class;
+			spriteClass = NpcSprites.LeyFlag.class;
 			properties.add(Char.Property.IMMOVABLE);
 			properties.add(Char.Property.INORGANIC);
 			state = PASSIVE;
@@ -689,7 +689,7 @@ public class LowerMobs {
 
 	/** 단독 변이체: grows faster and harder with every wound; at a fifth of its health it flashes two turns and bursts */
 	public static class PillMutant extends LowerMob {
-		{ spriteClass = UpperSprites.Slime.class; }
+		{ spriteClass = NpcSprites.PillMutant.class; }
 		private int stacks = 0;
 		private int fuse = -1;
 		@Override public int tintColor() { return 0x7ad040; }
@@ -746,7 +746,7 @@ public class LowerMobs {
 	/** 백골도인: binds a curse doll to the hero (30% of the damage it takes comes back); broken by a clear-soul pill or leaving its sight */
 	public static class Hexer extends LowerMob {
 		{
-			spriteClass = UpperSprites.Necro.class;
+			spriteClass = NpcSprites.Hexer.class;
 			properties.add(Char.Property.UNDEAD);
 		}
 		private int dollCd = 1;
@@ -834,7 +834,7 @@ public class LowerMobs {
 
 	/** 뇌전교: twice as fast on water; every other turn marks the hero's tile and its cross for lightning (paralysis on water) */
 	public static class ThunderJiao extends LowerMob {
-		{ spriteClass = UpperSprites.Piranha.class; }
+		{ spriteClass = NpcSprites.ThunderJiao.class; }
 		private int[] pending;
 		private int boltCd = 2;
 		@Override public int tintColor() { return 0x4aa0ff; }

@@ -42,6 +42,13 @@ PICTURES = {
     "mob_ironbear": 12.0,        # 철갑 웅괴
     "mob_illusion": 12.0,        # 환영 술사 (and its clones)
     "mob_straggler": 12.0,       # 검수 패잔병
+    # 0.21.8: 7..11 (green screen; the golem and its flag came as one picture, split at x 1000)
+    "mob_bloodshade": None,      # 혈영마 (and its ghost)
+    "mob_leygolem": None,        # 지맥 석괴
+    "mob_leyflag": None,         # 진기
+    "mob_pillmutant": None,      # 단독 변이체
+    "mob_hexer": None,           # 백골도인
+    "mob_thunderjiao": 12.0,     # 뇌전교
 }
 
 
@@ -50,6 +57,10 @@ def cut(a):
     border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]).astype(int)
     bg = np.median(border, 0)
     keep = np.abs(a.astype(int) - bg).sum(2) >= 45
+    if bg[1] - max(bg[0], bg[2]) > 100:
+        # 0.21.8: a green screen; its blend into the edges is dropped too (teal keeps its blue, yellow its red)
+        ai = a.astype(int)
+        keep &= ~(ai[..., 1] - np.maximum(ai[..., 0], ai[..., 2]) > 50)
     rows, cols = keep.shape
     lab = np.zeros((rows, cols), int)
     sizes = {}
