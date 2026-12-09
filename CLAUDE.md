@@ -56,10 +56,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 9 2026 (0.19): art rank-ups by kind: combat arts duel a phantom in an inner world (심상 세계), spells by learning
   higher-grade spells, the other crafts with their own trials; every rank reached gives a special effect per art
   (not just numbers). Trials and effects are Claude's design.
+- Dec 9 2026 (0.20): recipes for formations, talismans, pills and treasures, and recipe books for them in the alchemy guide
+  (details Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.19.0, `appVersionCode` 1022 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.20.0, `appVersionCode` 1023 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -320,6 +322,15 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
     efficiency, `onSpell`), DaoBook.onCast (cooldown), Talisman (keep, potency, `onTalisman`), FormationDisk (radius, strength,
     turns, keep), Elixir (potency, extra pill, `onPill`), SpiritHerb (`onHerb`), ArtsBook formation search. Buffs SwordRiposte,
     Momentum, FreeSpell, BellCooldown, Feinted; once-per-floor saves in `ArtsBook.guardSave/bloodSave`.
+
+- 0.20 (Dec 9 2026), recipes and recipe books: `xianxia/items/RecipeGuide` (`PAGES` Xianxia_Pills/Talismans/Formations/Treasures,
+  added to `Document.ALCHEMY_GUIDE` after the 9 vanilla pages, indices 9..12 = `FIRST_IDX`; `QuickRecipe.getRecipes` hands those
+  to `RecipeGuide.page`; `WndJournal.AlchemyTab` has 13 buttons, the vanilla layout plus a row of 4). `xianxia/items/RecipeBook`
+  (an AlchemyPage with the page's icon) is put on floors `BOOK_DEPTH` 2/4/7/11 while its page is missing (`onCreateItems`).
+  14 more PillRecipes (NineGate/GreatRevival pills, the 6 상품 talismans, the 5 tier-2 disks): every pill, talisman and disk
+  has a recipe now. `xianxia/items/TreasureForge` (a Recipe at the end of `Elixir.recipes()`): forge material + core (spirit
+  pill/boss material = battle, herb = alchemy aid, talisman, disk, second forge material = forge aid), grade from the
+  material (`tierOf`), random of `pool(tier, kind)`; the pot/guide show a `TreasureForge.Sample`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

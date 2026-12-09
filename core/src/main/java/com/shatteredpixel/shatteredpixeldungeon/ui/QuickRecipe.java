@@ -265,6 +265,10 @@ public class QuickRecipe extends Component {
 	//a null entry indicates a break in section
 	public static ArrayList<QuickRecipe> getRecipes( int pageIdx ){
 		ArrayList<QuickRecipe> result = new ArrayList<>();
+		//Xianxia 0.20: the recipe books' pages (단약, 부적, 진법, 법보)
+		if (pageIdx >= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeGuide.FIRST_IDX){
+			return com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeGuide.page(pageIdx - com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeGuide.FIRST_IDX);
+		}
 		switch (pageIdx){
 			case 0: default:
 				result.add(new QuickRecipe( new Potion.SeedToPotion(), new ArrayList<>(Arrays.asList(new Plant.Seed.PlaceHolder().quantity(3))), new WndBag.Placeholder(ItemSpriteSheet.POTION_HOLDER){

@@ -287,7 +287,8 @@ public class WndJournal extends WndTabbed {
 	public static class AlchemyTab extends Component {
 		
 		private RedButton[] pageButtons;
-		private static final int NUM_BUTTONS = 9;
+		private static final int NUM_BUTTONS = 13; //Xianxia 0.20: + the four recipe books
+		private static final int VANILLA_BUTTONS = 9;
 		
 		private static final int[] sprites = {
 				ItemSpriteSheet.SEED_HOLDER,
@@ -298,7 +299,12 @@ public class WndJournal extends WndTabbed {
 				ItemSpriteSheet.BOMB_HOLDER,
 				ItemSpriteSheet.MISSILE_HOLDER,
 				ItemSpriteSheet.ELIXIR_HOLDER,
-				ItemSpriteSheet.SPELL_HOLDER
+				ItemSpriteSheet.SPELL_HOLDER,
+				//Xianxia 0.20
+				ItemSpriteSheet.XIANXIA_PILLS,
+				ItemSpriteSheet.TALISMANS,
+				ItemSpriteSheet.FORMATION_DISKS,
+				ItemSpriteSheet.TREASURES
 		};
 		
 		public static int currentPageIdx   = 0;
@@ -344,9 +350,10 @@ public class WndJournal extends WndTabbed {
 		protected void layout() {
 			super.layout();
 			
+			//Xianxia 0.20: the vanilla pages as before, then a row of the four recipe books
 			if (width() >= 180){
-				float buttonWidth = width()/pageButtons.length;
-				for (int i = 0; i < NUM_BUTTONS; i++) {
+				float buttonWidth = width()/VANILLA_BUTTONS;
+				for (int i = 0; i < VANILLA_BUTTONS; i++) {
 					pageButtons[i].setRect(x + i*buttonWidth, y, buttonWidth, ITEM_HEIGHT);
 					PixelScene.align(pageButtons[i]);
 				}
@@ -355,7 +362,7 @@ public class WndJournal extends WndTabbed {
 				float buttonWidth = width()/5;
 				float y = 0;
 				float x = 0;
-				for (int i = 0; i < NUM_BUTTONS; i++) {
+				for (int i = 0; i < VANILLA_BUTTONS; i++) {
 					pageButtons[i].setRect(this.x + x, this.y + y, buttonWidth, ITEM_HEIGHT);
 					PixelScene.align(pageButtons[i]);
 					x += buttonWidth;
@@ -365,6 +372,12 @@ public class WndJournal extends WndTabbed {
 						buttonWidth = width()/4;
 					}
 				}
+			}
+			float rowY = pageButtons[VANILLA_BUTTONS-1].bottom();
+			float bookWidth = width()/(NUM_BUTTONS - VANILLA_BUTTONS);
+			for (int i = VANILLA_BUTTONS; i < NUM_BUTTONS; i++) {
+				pageButtons[i].setRect(x + (i - VANILLA_BUTTONS)*bookWidth, rowY, bookWidth, ITEM_HEIGHT);
+				PixelScene.align(pageButtons[i]);
 			}
 			
 			list.setRect(x, pageButtons[NUM_BUTTONS-1].bottom() + 1, width,

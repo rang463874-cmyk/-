@@ -329,6 +329,7 @@ public class XianxiaHooks {
 	//RegularLevel.createItems: one pill on every regular floor, two in the upper realm
 	public static void onCreateItems(RegularLevel level){
 		if (hero() == null || !hero().heroClass.isXianxia()) return;
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeGuide.onCreateItems(level); //0.20: the recipe books
 		//0.7: a manual or slip on half the floors (every upper floor)
 		if (isUpper(Dungeon.depth) || Random.Int(2) == 0) level.addItemToSpawn(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.DaoLoot.random(Dungeon.depth, 0));
 		//0.9: a formation disk on a quarter of the floors (every third upper floor)

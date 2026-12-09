@@ -541,13 +541,30 @@ public abstract class Elixir extends Item {
 				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby.class, Sorrowmoss.Seed.class, 5, Talisman.FalseDeath.class),
 				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution.class, Stormvine.Seed.class, 5, Talisman.LesserTribulation.class),
 				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping.class, Earthroot.Seed.class, 5, Talisman.Sumeru.class),
+				//0.20: the last pills, the 상품 talismans and the great formations get recipes too
+				new PillRecipe(SpiritHerb.DragonFruit.class, SpiritHerb.VermilionFruit.class, 15, NineGatePill.class),
+				new PillRecipe(SpiritHerb.DragonFruit.class, SpiritHerb.SnowLotus.class, 16, GreatRevivalPill.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage.class, SpiritHerb.BloodGrass.class, 8, Talisman.BorrowedLife.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse.class, SpiritHerb.SnowLotus.class, 8, Talisman.ReturnLight.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror.class, MonsterLoot.DreamHerb.class, 8, Talisman.SoulExile.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage.class, MonsterLoot.FoxTailPowder.class, 8, Talisman.Possession.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify.class, SpiritHerb.Lingzhi.class, 8, Talisman.Decree.class),
+				new PillRecipe(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging.class, SpiritHerb.VermilionFruit.class, 8, Talisman.LeyBurst.class),
+				new PillRecipe(StoneOfBlast.class, MonsterLoot.SwordShard.class, 12, FormationDisk.ZhuxianSword.class),
+				new PillRecipe(StoneOfIntuition.class, MonsterLoot.FoxPearl.class, 12, FormationDisk.Starfield.class),
+				new PillRecipe(StoneOfClairvoyance.class, MonsterLoot.IronPlate.class, 12, FormationDisk.HeavenSeal.class),
+				new PillRecipe(StoneOfBlast.class, SpiritHerb.DragonFruit.class, 12, FormationDisk.VermilionBird.class),
+				new PillRecipe(StoneOfShock.class, BossLoot.ThunderShard.class, 12, FormationDisk.NineHeavensThunder.class),
 		};
+
 		Recipe[] loot0 = MonsterLoot.recipes(); //0.14: the lower monsters' materials
 		Recipe[] boss = BossLoot.recipes(); //0.18: the lower bosses' materials
 		Recipe[] loot = java.util.Arrays.copyOf(loot0, loot0.length + boss.length);
 		System.arraycopy(boss, 0, loot, loot0.length, boss.length);
 		Recipe[] all = java.util.Arrays.copyOf(base, base.length + loot.length);
 		System.arraycopy(loot, 0, all, base.length, loot.length);
+		all = java.util.Arrays.copyOf(all, all.length + 1);
+		all[all.length - 1] = new TreasureForge(); //0.20: treasures (법보)
 		return all;
 	}
 
