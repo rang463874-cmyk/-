@@ -460,10 +460,11 @@ public enum Spell {
 				paid(hero);
 				hero.busy();
 				hero.sprite.zap(cell);
-				MagicMissile.boltFromChar(hero.sprite.parent, boltType(), hero.sprite, path.path.get(last), () -> {
+				HeroFx.bolt(element, hero, path.path.get(last), true, () -> { //0.21.4: the owner's effect pictures
 					for (int i = 1; i <= last; i++) {
 						int c = path.path.get(i);
 						CellEmitter.get(c).burst(burst(), 3);
+						HeroFx.impact(element, c, false);
 						Char ch = Actor.findChar(c);
 						if (ch != null && ch != hero && ch.alignment != Char.Alignment.ALLY) strike(hero, ch, 1f, hero.pos);
 					}
@@ -479,13 +480,14 @@ public enum Spell {
 				paid(hero);
 				hero.busy();
 				hero.sprite.zap(bolt.collisionPos);
-				MagicMissile.boltFromChar(hero.sprite.parent, boltType(), hero.sprite, bolt.collisionPos, () -> {
+				HeroFx.bolt(element, hero, bolt.collisionPos, form == Form.BLAST, () -> { //0.21.4: the owner's effect pictures
 					if (form == Form.BLAST) {
 						hitArea(hero, area(bolt.collisionPos, size), bolt.collisionPos);
 						Sample.INSTANCE.play(Assets.Sounds.BLAST);
 					} else {
 						Char ch = Actor.findChar(bolt.collisionPos);
 						CellEmitter.get(bolt.collisionPos).burst(burst(), 4);
+						HeroFx.impact(element, bolt.collisionPos, false);
 						if (ch != null && ch != hero) {
 							strike(hero, ch, 1f, hero.pos);
 							if (effect == Effect.CHAIN) chain(hero, ch);
@@ -517,6 +519,7 @@ public enum Spell {
 	private void hitArea(Hero hero, ArrayList<Integer> cells, int origin) {
 		for (int c : cells) {
 			if (Dungeon.level.heroFOV[c]) CellEmitter.get(c).burst(burst(), 3);
+			HeroFx.impact(element, c, c == origin);
 			Char ch = Actor.findChar(c);
 			if (ch != null && ch != hero && ch.alignment != Char.Alignment.ALLY) strike(hero, ch, 1f, origin);
 		}

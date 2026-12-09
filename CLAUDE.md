@@ -67,10 +67,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   any non-yao hero may rob it (Claude's reading of "탐내거나 위협하면").
 - Dec 9 2026 (0.21.2): the owner's pictures of the three shopkeepers and the yao chief's beast form.
 - Dec 9 2026 (0.21.3): the owner's four attack effect pictures for the floor 5/10/15/20 bosses.
+- Dec 9 2026 (0.21.4): the owner's effect sheet for the hero's spells (5 elements x bolt/long bolt/impacts) and slashes.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.3, `appVersionCode` 1027 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.4, `appVersionCode` 1028 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -379,6 +380,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `effects/xianxia_boss_fx_<tier>.png`, drawn by `xianxia/BossFx.play(tier, from, cells)` (an Image per visible struck cell,
   grows and fades in 0.55 s, vortexes/orb spin, the lance turned from the boss to the cell; no GameScene = nothing) from the
   release of RotMire (both attacks), QimenDaoist (all), IronPuppet (all but LINK), BloodSacrifice (lance, burst).
+- 0.21.4 (Dec 9 2026): the owner's hero effect sheet `tools/xianxiaart/fx_art/player_fx.png` (transparent, soft glow;
+  rows wood/fire/earth/metal/water x bolt, long bolt, small impact, big impact; straight and ring slash) ->
+  `tools/xianxiaart/make_player_fx.py` (premultiplied box downscale at pitch 6.4, glow alpha < 60 dropped, trimmed) ->
+  `effects/xianxia_spell_<element>_<0..3>.png`, `xianxia_slash_line/ring.png`, drawn by `xianxia/HeroFx` (`kind`: wind ->
+  wood, ice -> water, thunder/none -> metal): `bolt` (Spell BOLT short, BLAST/LINE long; replaces MagicMissile, callback
+  on arrival, at once without a GameScene), `impact` (Spell bolt hit, LINE cells, `hitArea` cells, big at the centre),
+  `swordQi` (Technique.SWORD_QI flies the straight slash), `slash` (XianxiaHooks.onHeroHit for every non-thrown hit,
+  the ring slash when the blow kills).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

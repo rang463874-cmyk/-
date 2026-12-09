@@ -486,6 +486,7 @@ public class XianxiaHooks {
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs.BloodDebt.collect(h); //0.21: the blood debt
 		Art a = weaponArt(h);
 		damage = ArtPerks.onHit(h, enemy, damage, a); //0.19: the arts' rank effects
+		if (a != Art.HIDDEN_WEAPON) HeroFx.slash(h, enemy, damage >= enemy.HP + enemy.shielding()); //0.21.4: slash pictures
 		book(h).train(a, 1f);
 		if (h.heroClass.isXianxia()) Qi.get(h).onHit();
 		DaoBook.onHit(h, enemy, damage);

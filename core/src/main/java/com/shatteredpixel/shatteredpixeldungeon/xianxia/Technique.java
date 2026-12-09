@@ -142,7 +142,7 @@ public enum Technique {
 				hero.busy();
 				hero.sprite.zap(bolt.collisionPos);
 				Invisibility.dispel();
-				MagicMissile.boltFromChar(hero.sprite.parent, MagicMissile.MAGIC_MISSILE, hero.sprite, bolt.collisionPos, new Callback() {
+				HeroFx.swordQi(hero, bolt.collisionPos, new Callback() { //0.21.4: the owner's slash picture flies
 					@Override
 					public void call() {
 						Char ch = Actor.findChar(bolt.collisionPos);
