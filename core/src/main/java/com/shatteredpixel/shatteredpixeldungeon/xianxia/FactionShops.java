@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.RecipeScroll;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpellSlip;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritHerb;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.FactionMobs;
+import com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.NpcSprites;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperMob.Faction;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.UpperSprites;
 import com.watabou.noosa.Game;
@@ -519,11 +520,11 @@ public class FactionShops {
 		public Faction faction = Faction.ORTHODOX;
 		public int left, top, right, bottom;
 
-		{ spriteClass = UpperSprites.Senior.class; }
+		{ spriteClass = NpcSprites.OrthodoxMerchant.class; }
 
 		public void setFaction(Faction f) {
 			faction = f;
-			spriteClass = f == Faction.ORTHODOX ? UpperSprites.Senior.class : f == Faction.DEMONIC ? UpperSprites.Thief.class : UpperSprites.Shaman.class;
+			spriteClass = f == Faction.ORTHODOX ? NpcSprites.OrthodoxMerchant.class : f == Faction.DEMONIC ? NpcSprites.DemonicMerchant.class : NpcSprites.YaoMerchant.class;
 		}
 
 		@Override

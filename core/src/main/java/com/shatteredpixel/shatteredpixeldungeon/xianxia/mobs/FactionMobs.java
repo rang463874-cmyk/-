@@ -295,7 +295,7 @@ public class FactionMobs {
 	 * (lost) it takes its goods into its pocket space and sends the hero to the next floor's entrance.
 	 */
 	public static class Steward extends RaidBoss {
-		{ spriteClass = UpperSprites.Senior.class; }
+		{ spriteClass = NpcSprites.OrthodoxMerchant.class; }
 
 		public static final int TURN_LIMIT = 15;
 		private int heals = 0;
@@ -453,7 +453,7 @@ public class FactionMobs {
 	 * blood doll. At 40% HP it flees with what is left and leaves the hero 3 turns of heart demon confusion.
 	 */
 	public static class GhostMerchant extends RaidBoss {
-		{ spriteClass = UpperSprites.Thief.class; }
+		{ spriteClass = NpcSprites.DemonicMerchant.class; }
 
 		private int blinkCd = 0;
 
@@ -574,7 +574,7 @@ public class FactionMobs {
 	 */
 	public static class YaoChief extends RaidBoss {
 		{
-			spriteClass = UpperSprites.Brute.class;
+			spriteClass = NpcSprites.YaoBeast.class;
 			properties.add(Property.LARGE);
 			baseSpeed = 1.5f;
 		}
@@ -589,6 +589,8 @@ public class FactionMobs {
 
 		@Override public Faction faction() { return Faction.YAO; }
 		@Override public int tintColor() { return element == 1 ? 0xFFB080 : element == 2 ? 0xB0FF90 : element == 3 ? 0xB0D0FF : 0xF4F0E0; }
+		/** the owner's beast picture is tinted by the claws' element (NpcSprites.YaoBeast); 0 = as drawn */
+		public int elementColor() { return element == 1 ? 0xFF6020 : element == 2 ? 0x40E040 : element == 3 ? 0x60A0FF : 0; }
 		@Override public float tintStrength() { return 0.45f; }
 		@Override public float tintScale() { return 1.5f; }
 		@Override protected float retreatAt() { return 0.35f; }

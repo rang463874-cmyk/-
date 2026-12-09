@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""NPC sheets from the owner's pixel-art pictures (Gemini output, 1024px, flat grey-blue background, sparkle mark).
+
+Input:  tools/xianxiaart/npc_art/<name>.png
+Output: core/src/main/assets/sprites/xianxia_<name>.png: one row of FRAMES frames (fw x fh each):
+          0 idle, 1 idle (breathing: body 1px down), 2 attack wind-up (1px back), 3 attack (2px forward),
+          4 die (squashed to 2/3), 5 die (squashed to 1/3)
+        tools/xianxiaart/npc_art/preview.png (every sheet x4 on grey)
+Read by xianxia/mobs/NpcSprites (frame width = texture width / 6, drawn scaled to a target height).
+Re-run after adding or changing pictures: python3 tools/xianxiaart/make_npc_sprites.py
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+import make_hero_sprites as hero  # noqa: E402  (native_pitch)
+
+ART = os.path.join(ROOT, "npc_art")
+OUT = os.path.join(ROOT, "..", "..", "core", "src", "main", "assets", "sprites")
+FRAMES = 6
+
+# source px per art pixel, found by eye (the autocorrelation locks on the wrong multiple for some pictures)
+PICTURES = {
+    "orthodox_merchant": 16.0,   # 만보루 집사
+    "demonic_merchant": 12.0,    # 암시장 귀면상인
+    "yao_merchant": 12.0,        # 만요 상회 대장 (normal form)
+    "yao_beast": 12.0,           # 만요 상회 대장 (beast form)
+}
+
+
+def cut(a):
+    """RGBA: the flat background cleared by colour distance only (white robes stay), specks dropped."""
+    border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]).astype(int)
+    bg = np.median(border, 0)
+    keep = np.abs(a.astype(int) - bg).sum(2) >= 45
+    rows, cols = keep.shape
+    lab = np.zeros((rows, cols), int)
+    sizes = {}
+    n = 0
+    for r in range(rows):
+        for c in range(cols):
+            if keep[r, c] and not lab[r, c]:
+                n += 1
+                st, cnt = [(r, c)], 0
+                while st:
+                    y, x = st.pop()
+                    if y < 0 or x < 0 or y >= rows or x >= cols or not keep[y, x] or lab[y, x]:
+                        continue
+                    lab[y, x] = n
+                    cnt += 1
+                    st += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+                sizes[n] = cnt
+    big = max(sizes.values())
+    for k, sz in sizes.items():
+        if sz < big * 0.03:
+            keep[lab == k] = False
+    out = np.zeros((rows, cols, 4), np.uint8)
+    out[..., :3] = a
+    out[..., 3] = keep * 255
+    ys, xs = np.where(keep)
+    return out[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def squash(a, share):
+    h = a.shape[0]
+    keep = max(1, round(h * share))
+    idx = np.linspace(0, h - 1, keep).round().astype(int)
+    return a[idx]
+
+
+def put(frame, art, dx=0, dy=0):
+    """art bottom-centred in the frame, shifted by dx/dy"""
+    fh, fw = frame.shape[:2]
+    h, w = art.shape[:2]
+    x0 = (fw - w) // 2 + dx
+    y0 = fh - h + dy
+    for y in range(h):
+        for x in range(w):
+            if art[y, x, 3] and 0 <= y0 + y < fh and 0 <= x0 + x < fw:
+                frame[y0 + y, x0 + x] = art[y, x]
+    return frame
+
+
+def breathe(art):
+    """the upper body 1px lower (the bottom quarter, the feet, stays)"""
+    h = art.shape[0]
+    feet = max(2, h // 4)
+    out = np.zeros_like(art)
+    out[h - feet:] = art[h - feet:]
+    out[1:h - feet + 1] = np.where(art[:h - feet, :, 3:4] > 0, art[:h - feet], out[1:h - feet + 1])
+    return out
+
+
+def sheet(art):
+    h, w = art.shape[:2]
+    fw, fh = w + 4, h + 1
+    frames = [np.zeros((fh, fw, 4), np.uint8) for _ in range(FRAMES)]
+    put(frames[0], art)
+    put(frames[1], breathe(art))
+    put(frames[2], art, dx=-1)
+    put(frames[3], art, dx=2)
+    put(frames[4], squash(art, 2 / 3))
+    put(frames[5], squash(art, 1 / 3))
+    return np.concatenate(frames, 1), fw, fh
+
+
+def main():
+    previews = []
+    for name, pitch in PICTURES.items():
+        art = cut(hero.native_pitch(os.path.join(ART, name + ".png"), pitch))
+        sh, fw, fh = sheet(art)
+        Image.fromarray(sh, "RGBA").save(os.path.join(OUT, "xianxia_" + name + ".png"))
+        previews.append(sh)
+        print("built", name, "frame", fw, "x", fh)
+    pw = max(p.shape[1] for p in previews)
+    ph = sum(p.shape[0] + 2 for p in previews)
+    prev = Image.new("RGBA", (pw, ph), (90, 90, 90, 255))
+    y = 0
+    for p in previews:
+        prev.alpha_composite(Image.fromarray(p, "RGBA"), (0, y))
+        y += p.shape[0] + 2
+    prev.resize((pw * 4, ph * 4), Image.NEAREST).save(os.path.join(ART, "preview.png"))
+
+
+if __name__ == "__main__":
+    main()

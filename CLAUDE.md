@@ -65,10 +65,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 9 2026 (0.21.1): the yao shop gets a fight too (the owner's 만요 상회 대장 pattern: beast form behind a vine barrier,
   roar + caged beasts, five-phase claws by swallowed refined cores, telegraphed charge, flees at 35% leaving its cores);
   any non-yao hero may rob it (Claude's reading of "탐내거나 위협하면").
+- Dec 9 2026 (0.21.2): the owner's pictures of the three shopkeepers and the yao chief's beast form.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.1, `appVersionCode` 1025 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.2, `appVersionCode` 1026 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -366,6 +367,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   max 4) from the corners; at 35% `beforeGoods` leaves the cores on the floor as loot). `YaoPursuer` (BloodWolf) hunts after a
   won yao raid; a wanderer's raid reward goes to the other faction it has least of. `FactionMobs.raidAt` blocks buying in a
   fighting shop (vanilla gold buying used to slip through). YaoCore: absorb = half qi, method exp 15, yao +1/4 level.
+- 0.21.2 (Dec 9 2026): the owner's shopkeeper pictures `tools/xianxiaart/npc_art/{orthodox,demonic,yao}_merchant.png,
+  yao_beast.png` -> `tools/xianxiaart/make_npc_sprites.py` (fixed pitch per picture 16/12/12/12 via make_hero_sprites'
+  `native_pitch`, background cut by colour distance only so the white robe stays, 6 derived frames: idle, breathing,
+  wind-up, attack, die x2) -> `sprites/xianxia_<name>.png` read by `xianxia/mobs/NpcSprites` (`ArtSprite`: frame width =
+  texture width / 6, scaled to `drawHeight` 16/17/16 and 22 for the beast, which `YaoChief.elementColor` tints). Used by
+  `FactionShops.Merchant`, `Steward`, `GhostMerchant`, `YaoChief`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
