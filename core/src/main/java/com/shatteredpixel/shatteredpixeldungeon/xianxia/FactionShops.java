@@ -358,7 +358,14 @@ public class FactionShops {
 	/** Hero.actBuy: true if a faction shop handled the purchase */
 	public static boolean buy(final Hero h, final Heap heap) {
 		final Merchant m = merchantAt(heap.pos);
-		if (m == null) return false;
+		if (m == null) {
+			//0.21.1: no buying (with gold either) while the shopkeeper fights for its shop
+			if (heap.type == Heap.Type.FOR_SALE && FactionMobs.raidAt(heap.pos) != null) {
+				GLog.w(Messages.get(FactionShops.class, "fighting"));
+				return true;
+			}
+			return false;
+		}
 		final Item item = heap.peek();
 		final int cost = price(item, m.faction);
 		Game.runOnRenderThread(() -> {
@@ -442,7 +449,16 @@ public class FactionShops {
 		s.pursuitLeft = PURSUIT_FLOORS;
 		s.pursuedDepths.clear();
 		s.pursuedDepths.add(Dungeon.depth);
-		gain(h, of(h) != null ? of(h) : Faction.YAO, 40 + 4 * Dungeon.depth);
+		Faction to = of(h);
+		if (to == null || to == raided) {
+			//a wanderer: the faction it trusts least among the other two
+			to = null;
+			for (Faction f : Faction.values()) {
+				if (f == raided) continue;
+				if (to == null || s.contrib[f.ordinal()] < s.contrib[to.ordinal()]) to = f;
+			}
+		}
+		gain(h, to, 40 + 4 * Dungeon.depth);
 	}
 
 	// ================= errands =================
@@ -546,9 +562,16 @@ public class FactionShops {
 					: del != null ? Messages.get(Merchant.class, "opt_quest_deliver") : Messages.get(Merchant.class, "opt_quest_check");
 			String msg = Messages.get(Merchant.class, "greet_" + faction.name().toLowerCase()) + "\n\n" + contribLine(h)
 					+ "\n\n" + questText(h, faction);
-			GameScene.show(new WndOptions(sprite(), name(), msg,
-					Messages.get(Merchant.class, "opt_sell"), questOpt, Messages.get(Merchant.class, "opt_leave")) {
+			final boolean robbable = faction == Faction.YAO && h.heroClass != com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.YAO;
+			String[] opts = robbable
+					? new String[]{Messages.get(Merchant.class, "opt_sell"), questOpt, Messages.get(Merchant.class, "opt_rob"), Messages.get(Merchant.class, "opt_leave")}
+					: new String[]{Messages.get(Merchant.class, "opt_sell"), questOpt, Messages.get(Merchant.class, "opt_leave")};
+			GameScene.show(new WndOptions(sprite(), name(), msg, opts) {
 				@Override protected void onSelect(int index) {
+					if (robbable && index == 2) {
+						robConfirm(h);
+						return;
+					}
 					if (index == 0) sellPrompt(h);
 					else if (index == 1) {
 						if (state(h).qType[i] == Q_NONE) {
@@ -598,6 +621,16 @@ public class FactionShops {
 			});
 		}
 
+		/** 0.21.1: threatening the yao guild's goods wakes its chief's beast form */
+		private void robConfirm(final Hero h) {
+			GameScene.show(new WndOptions(sprite(), name(), Messages.get(Merchant.class, "rob_warn"),
+					Messages.get(Merchant.class, "opt_rob"), Messages.get(Merchant.class, "opt_leave")) {
+				@Override protected void onSelect(int index) {
+					if (index == 0) raid(h);
+				}
+			});
+		}
+
 		private void hostileMenu(final Hero h) {
 			GameScene.show(new WndOptions(sprite(), name(), Messages.get(Merchant.class, "refuse") + "\n\n" + Messages.get(Merchant.class, "raid_warn"),
 					Messages.get(Merchant.class, "opt_raid"), Messages.get(Merchant.class, "opt_leave")) {
@@ -609,7 +642,7 @@ public class FactionShops {
 
 		/** the raid: the merchant turns into its fighting form */
 		public void raid(Hero h) {
-			FactionMobs.RaidBoss b = faction == Faction.ORTHODOX ? new FactionMobs.Steward() : new FactionMobs.GhostMerchant();
+			FactionMobs.RaidBoss b = faction == Faction.ORTHODOX ? new FactionMobs.Steward() : faction == Faction.DEMONIC ? new FactionMobs.GhostMerchant() : new FactionMobs.YaoChief();
 			b.setRoom(left, top, right, bottom);
 			b.pos = pos;
 			b.HP = b.HT;

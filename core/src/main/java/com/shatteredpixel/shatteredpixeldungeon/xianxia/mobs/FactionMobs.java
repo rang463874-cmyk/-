@@ -136,6 +136,10 @@ public class FactionMobs {
 
 		/** the shop's doors become a barrier (restored by unseal) */
 		protected void sealDoors() {
+			sealDoors(Terrain.LOCKED_DOOR);
+		}
+
+		protected void sealDoors(int barrier) {
 			ArrayList<Integer> ds = new ArrayList<>(), ts = new ArrayList<>();
 			for (int y = top; y <= bottom; y++) {
 				for (int x = left; x <= right; x++) {
@@ -146,7 +150,7 @@ public class FactionMobs {
 						if (Actor.findChar(c) != null) continue;
 						ds.add(c);
 						ts.add(t);
-						Dungeon.level.set(c, Terrain.LOCKED_DOOR);
+						Dungeon.level.set(c, barrier);
 						GameScene.updateMap(c);
 					}
 				}
@@ -214,6 +218,7 @@ public class FactionMobs {
 			Hero h = Dungeon.hero;
 			unsealDoors();
 			yell(Messages.get(this, won ? "retreat" : "expel"));
+			beforeGoods(won);
 			//the goods go with it (one spoil is left behind on a won raid)
 			ArrayList<Heap> goods = FactionShops.goods(left, top, right, bottom);
 			Item spoil = null;
@@ -229,7 +234,7 @@ public class FactionMobs {
 			}
 			onEnd(won);
 			for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
-				if (m instanceof BaguaPillar || m instanceof BloodDoll) vanish(m);
+				if (m instanceof BaguaPillar || m instanceof BloodDoll || m instanceof ShopBeast) vanish(m);
 			}
 			vanish(this);
 			if (h != null) Buff.detach(h, BloodDebt.class);
@@ -237,6 +242,9 @@ public class FactionMobs {
 		}
 
 		protected void onEnd(boolean won) { }
+
+		/** before the goods are taken (the yao chief leaves its unbroken cores) */
+		protected void beforeGoods(boolean won) { }
 
 		protected void afterEnd(Hero h, boolean won) { }
 
@@ -543,6 +551,363 @@ public class FactionMobs {
 		public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); blinkCd = b.getInt("blink_cd"); }
 	}
 
+
+	// ---------- 만요 상회 대장 ----------
+
+	/** a raid boss standing in this cell's shop, or null (no buying while the shop fights) */
+	public static RaidBoss raidAt(int cell) {
+		if (Dungeon.level == null) return null;
+		for (Mob m : Dungeon.level.mobs) {
+			if (m instanceof RaidBoss && m.isAlive() && !((RaidBoss) m).done && ((RaidBoss) m).inRoom(cell)) return (RaidBoss) m;
+		}
+		return null;
+	}
+
+	/**
+	 * 만요 상회 대장 (萬妖商會 大掌櫃), the yao guild's tiger merchant. Threatened, it breaks open its yao core and turns into a
+	 * great white tiger / three-eyed fox beast (large, faster, heavier blows) behind a barrier of vines over the doors.
+	 * Every third turn it roars (pushes the hero next to it 2 tiles, stuns for a turn, lets two beasts out of the shop's cages);
+	 * each refined yao core it swallows from the shelves turns its claws fire (bleeding + burning) -> wood (roots) -> thunder
+	 * (chain shock), and the claws sweep a 3-tile fan; when the hero is 3 or more tiles away it crouches a turn and charges
+	 * in a straight line, smashing the shelves on its way. At 35% it pockets the rest of the stock and escapes through the
+	 * roof; the cores that survived on the floor are the spoils.
+	 */
+	public static class YaoChief extends RaidBoss {
+		{
+			spriteClass = UpperSprites.Brute.class;
+			properties.add(Property.LARGE);
+			baseSpeed = 1.5f;
+		}
+
+		public static final int CORES = 4;
+		public static final int ROAR_EVERY = 3, SWALLOW_EVERY = 4;
+
+		/** 0 none, 1 fire, 2 wood, 3 thunder */
+		private int element = 0;
+		private int roarCd = ROAR_EVERY, swallowCd = SWALLOW_EVERY;
+		private boolean inhaling = false;
+
+		@Override public Faction faction() { return Faction.YAO; }
+		@Override public int tintColor() { return element == 1 ? 0xFFB080 : element == 2 ? 0xB0FF90 : element == 3 ? 0xB0D0FF : 0xF4F0E0; }
+		@Override public float tintStrength() { return 0.45f; }
+		@Override public float tintScale() { return 1.5f; }
+		@Override protected float retreatAt() { return 0.35f; }
+		@Override protected float hpMult() { return 1.1f; }
+
+		@Override
+		public int damageRoll() {
+			return Math.round(super.damageRoll() * 1.4f); //beast form
+		}
+
+		@Override
+		protected void onBegin(Hero h) {
+			sealDoors(Terrain.BARRICADE);
+			ArrayList<Integer> spots = new ArrayList<>();
+			for (int c : interior()) {
+				if (c != pos && c != h.pos && Actor.findChar(c) == null && Dungeon.level.passable[c] && Dungeon.level.heaps.get(c) == null) spots.add(c);
+			}
+			Random.shuffle(spots);
+			for (int i = 0; i < CORES && !spots.isEmpty(); i++) {
+				Heap heap = Dungeon.level.drop(new com.shatteredpixel.shatteredpixeldungeon.xianxia.items.YaoCore(), spots.remove(0));
+				heap.type = Heap.Type.FOR_SALE;
+				if (heap.sprite != null) heap.sprite.view(heap);
+			}
+			swallow();
+			if (fx() && sprite != null) {
+				sprite.emitter().burst(Speck.factory(Speck.STAR), 10);
+				sprite.resetColor();
+			}
+			GLog.n(Messages.get(this, "transform"));
+		}
+
+		private ArrayList<Heap> cores() {
+			ArrayList<Heap> out = new ArrayList<>();
+			for (Heap heap : FactionShops.goods(left, top, right, bottom)) {
+				if (heap.peek() instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.items.YaoCore) out.add(heap);
+			}
+			return out;
+		}
+
+		/** swallows the nearest refined core on the shelves: the next element */
+		private void swallow() {
+			Heap best = null;
+			for (Heap heap : cores()) {
+				if (best == null || Dungeon.level.distance(pos, heap.pos) < Dungeon.level.distance(pos, best.pos)) best = heap;
+			}
+			if (best == null) return;
+			if (fx() && Dungeon.level.heroFOV[best.pos]) CellEmitter.get(best.pos).burst(Speck.factory(Speck.STAR), 6);
+			best.destroy();
+			element = element % 3 + 1;
+			if (sprite != null) {
+				sprite.resetColor();
+				if (fx()) sprite.showStatus(com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite.WARNING, Messages.get(this, "el_" + element));
+			}
+			GLog.w(Messages.get(this, "swallow", Messages.get(this, "el_" + element)));
+		}
+
+		private ArrayList<Integer> roarCells() {
+			ArrayList<Integer> out = new ArrayList<>();
+			for (int d : PathFinder.NEIGHBOURS8) {
+				int c = pos + d;
+				if (c >= 0 && c < Dungeon.level.length() && !Dungeon.level.solid[c]) out.add(c);
+			}
+			return out;
+		}
+
+		@Override
+		protected boolean onTurn() {
+			if (paralysed > 0) return false;
+			if (--swallowCd <= 0) {
+				swallowCd = SWALLOW_EVERY;
+				swallow();
+			}
+			if (inhaling) {
+				inhaling = false;
+				roar();
+				spend(TICK);
+				return true;
+			}
+			if (--roarCd <= 1) {
+				roarCd = ROAR_EVERY;
+				inhaling = true;
+				for (int c : roarCells()) GameScene.targetedCell(c, 1f);
+				if (fx() && sprite != null) sprite.showStatus(com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite.WARNING, Messages.get(this, "skill_roar"));
+				if (Dungeon.hero != null) Dungeon.hero.interrupt();
+			}
+			return false;
+		}
+
+		private void roar() {
+			if (fx() && sprite != null) {
+				sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.3f, 3);
+				com.watabou.noosa.audio.Sample.INSTANCE.play(com.shatteredpixel.shatteredpixeldungeon.Assets.Sounds.CHALLENGE);
+			}
+			for (int c : roarCells()) {
+				Char ch = Actor.findChar(c);
+				if (ch == null || ch.alignment == alignment) continue;
+				int to = c + (c - pos);
+				com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica traj = new com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica(c, to + (c - pos), com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica.MAGIC_BOLT);
+				if (traj.dist > 0) com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave.throwChar(ch, traj, 2, false, true, this);
+				if (ch.isAlive()) Buff.prolong(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis.class, 1f);
+			}
+			//the cages open
+			int alive = 0;
+			for (Mob m : Dungeon.level.mobs) if (m instanceof ShopBeast && m.isAlive()) alive++;
+			ArrayList<Integer> spots = new ArrayList<>();
+			for (int c : corners()) if (Actor.findChar(c) == null && Dungeon.level.passable[c]) spots.add(c);
+			Random.shuffle(spots);
+			for (int i = 0; i < 2 && alive < 4 && !spots.isEmpty(); i++, alive++) {
+				ShopBeast b = i == 0 ? new SpiritFox() : new IronCub();
+				summon(b, spots.remove(0));
+			}
+			GLog.w(Messages.get(this, "roared"));
+		}
+
+		@Override
+		protected boolean getCloser(int target) {
+			return !inhaling && super.getCloser(target);
+		}
+
+		@Override protected int skillCount() { return 2; }
+
+		@Override
+		protected int[] prepare(int s, Char target) {
+			if (inhaling || target == null) return null;
+			int d = Dungeon.level.distance(pos, target.pos);
+			if (s == 0) {
+				if (d > 2) return null;
+				return fan(target.pos, 3);
+			}
+			if (d < 3) return null;
+			int[] path = line(target.pos, 9);
+			return contains(path, target.pos) ? path : null;
+		}
+
+		/** the tiles within r whose direction is within 45 degrees of the target's */
+		private int[] fan(int target, int r) {
+			int w = Dungeon.level.width();
+			int px = pos % w, py = pos / w;
+			float tx = target % w - px, ty = target / w - py;
+			float tl = (float) Math.sqrt(tx * tx + ty * ty);
+			ArrayList<Integer> out = new ArrayList<>();
+			if (tl == 0) return null;
+			for (int c = 0; c < Dungeon.level.length(); c++) {
+				int dx = c % w - px, dy = c / w - py;
+				if (c == pos || Math.max(Math.abs(dx), Math.abs(dy)) > r || Dungeon.level.solid[c]) continue;
+				float l = (float) Math.sqrt(dx * dx + dy * dy);
+				if ((dx * tx + dy * ty) / (l * tl) < 0.7f) continue;
+				com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica b = new com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica(pos, c, com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica.STOP_TARGET | com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica.STOP_SOLID);
+				if (b.collisionPos != c) continue;
+				out.add(c);
+			}
+			return toArray(out);
+		}
+
+		@Override
+		protected void release(int s, int[] cells) {
+			if (s == 0) {
+				ArrayList<Char> hit = new ArrayList<>();
+				for (int c : cells) {
+					Char ch = strike(c, 0.9f);
+					if (ch != null && ch.isAlive()) hit.add(ch);
+					if (fx() && Dungeon.level.heroFOV[c]) CellEmitter.get(c).burst(Speck.factory(element == 2 ? Speck.STAR : element == 3 ? Speck.LIGHT : Speck.WOOL), 3);
+				}
+				for (Char ch : hit) {
+					if (element == 1) {
+						Buff.affect(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class).set(Math.max(2, skillMin() / 2));
+						Buff.affect(ch, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning.class).reignite(ch, 4f);
+					} else if (element == 2) {
+						Buff.prolong(ch, Roots.class, 2f);
+					} else if (element == 3) {
+						chain(ch);
+					}
+				}
+				return;
+			}
+			//the charge: run down the line, smashing shelves, stopping at the first one in the way
+			int from = pos, to = pos;
+			for (int c : cells) {
+				Char ch = Actor.findChar(c);
+				if (ch != null && ch != this) {
+					strike(c, 1.5f);
+					break;
+				}
+				Heap heap = Dungeon.level.heaps.get(c);
+				if (heap != null && heap.type == Heap.Type.FOR_SALE) {
+					if (fx() && Dungeon.level.heroFOV[c]) CellEmitter.get(c).burst(Speck.factory(Speck.WOOL), 8);
+					heap.destroy();
+					GLog.w(Messages.get(this, "smashed"));
+				}
+				if (!Dungeon.level.passable[c]) break;
+				to = c;
+			}
+			if (to != from) {
+				pos = to;
+				if (fx() && sprite != null) sprite.move(from, to);
+				Dungeon.level.occupyCell(this);
+			}
+		}
+
+		/** thunder claws: the shock jumps to up to two more foes within 2 */
+		private void chain(Char first) {
+			ArrayList<Char> done = new ArrayList<>();
+			done.add(first);
+			Char cur = first;
+			for (int j = 0; j < 2; j++) {
+				Char next = null;
+				for (Char ch : Actor.chars()) {
+					if (ch == this || ch.alignment == alignment || done.contains(ch) || !ch.isAlive()) continue;
+					if (Dungeon.level.distance(cur.pos, ch.pos) <= 2) { next = ch; break; }
+				}
+				if (next == null) break;
+				done.add(next);
+				cur = next;
+			}
+			for (Char ch : done) {
+				int dmg = Math.max(1, Math.round(Random.NormalIntRange(skillMin(), skillMax()) * 0.35f));
+				ch.damage(dmg, new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning());
+				if (fx() && ch.sprite != null) ch.sprite.centerEmitter().burst(com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle.FACTORY, 6);
+				if (ch == Dungeon.hero && !ch.isAlive()) Dungeon.fail(this);
+			}
+		}
+
+		@Override protected int cooldown(int s) { return s == 0 ? 2 : 4; }
+		@Override protected String skillKey(int s) { return s == 0 ? "claw" : "charge"; }
+
+		@Override
+		protected void beforeGoods(boolean won) {
+			//the cores still on the floor are left behind
+			for (Heap heap : cores()) {
+				int c = heap.pos;
+				heap.destroy();
+				if (won) XianxiaHooks.dropAt(new com.shatteredpixel.shatteredpixeldungeon.xianxia.items.YaoCore(), c);
+			}
+		}
+
+		@Override
+		protected void onEnd(boolean won) {
+			if (won) GLog.w(Messages.get(this, "escape"));
+			if (fx() && sprite != null && sprite.visible) CellEmitter.get(pos).burst(Speck.factory(Speck.ROCK), 12);
+		}
+
+		@Override
+		public String description() {
+			return super.description() + "\n\n" + Messages.get(YaoChief.class, "status", Messages.get(this, "el_" + element), cores().size(), roarCd);
+		}
+
+		@Override
+		public void storeInBundle(Bundle b) {
+			super.storeInBundle(b);
+			b.put("element", element);
+			b.put("roar_cd", roarCd);
+			b.put("swallow_cd", swallowCd);
+			b.put("inhaling", inhaling);
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle b) {
+			super.restoreFromBundle(b);
+			element = b.getInt("element");
+			roarCd = b.contains("roar_cd") ? b.getInt("roar_cd") : ROAR_EVERY;
+			swallowCd = b.contains("swallow_cd") ? b.getInt("swallow_cd") : SWALLOW_EVERY;
+			inhaling = b.getBoolean("inhaling");
+		}
+	}
+
+	/** the beasts the guild keeps in cages (released by the chief's roar) */
+	public static abstract class ShopBeast extends Mob implements UpperSprites.Tinted {
+		protected int lvl;
+		{
+			state = HUNTING;
+			alignment = Alignment.ENEMY;
+		}
+		protected abstract float hp();
+		protected abstract float dmg();
+		public ShopBeast() {
+			super();
+			lvl = Math.max(1, Dungeon.depth);
+			setStats();
+		}
+		private void setStats() {
+			int d = lvlOr(lvl);
+			int t = Math.max(1, UpperMob.tierFor(d));
+			HT = HP = Math.max(4, Math.round((lower(lvl) ? 6 + 5 * d : 40 + 6 * t) * 0.6f * hp()));
+			defenseSkill = lower(lvl) ? Math.round(2 + 1.1f * d) : 30 + t;
+			EXP = 0;
+			maxLvl = -2;
+		}
+		@Override public int damageRoll() {
+			int t = Math.max(1, UpperMob.tierFor(lvlOr(lvl)));
+			int lo = lower(lvl) ? lowMin(lvl, 0.7f) : Math.round((14 + t) * 0.45f);
+			int hi = lower(lvl) ? lowMax(lvl, 0.7f) : Math.round((28 + 2 * t) * 0.45f);
+			return Math.round(Random.NormalIntRange(lo, hi) * dmg());
+		}
+		@Override public int attackSkill(Char t) { return lower(lvl) ? lowAcc(lvl, 1f) : 45 + 2 * Math.max(1, UpperMob.tierFor(lvlOr(lvl))); }
+		@Override public float tintStrength() { return 0.5f; }
+		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("lvl", lvl); }
+		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); lvl = Math.max(1, b.getInt("lvl")); setStats(); HP = Math.min(HP, HT); }
+	}
+
+	/** 야생 영호: a quick spirit fox */
+	public static class SpiritFox extends ShopBeast {
+		{ spriteClass = UpperSprites.Rat.class; baseSpeed = 2f; }
+		@Override protected float hp() { return 0.7f; }
+		@Override protected float dmg() { return 1f; }
+		@Override public int tintColor() { return 0xFFA040; }
+		@Override public float tintScale() { return 1.1f; }
+		@Override public int drRoll() { return 0; }
+	}
+
+	/** 철갑 아기곰: a small iron-hided bear */
+	public static class IronCub extends ShopBeast {
+		{ spriteClass = UpperSprites.Brute.class; }
+		@Override protected float hp() { return 1.6f; }
+		@Override protected float dmg() { return 0.8f; }
+		@Override public int tintColor() { return 0x808890; }
+		@Override public float tintScale() { return 0.75f; }
+		@Override public int drRoll() { return Random.NormalIntRange(0, Math.max(2, lvlOr(lvl) / 2)); }
+	}
+
 	/** 혈영 인형: bursts after two turns, hurting everything around it */
 	public static class BloodDoll extends Mob implements UpperSprites.Tinted {
 		{
@@ -630,7 +995,21 @@ public class FactionMobs {
 	public interface Pursuer { }
 
 	public static Mob pursuer(Faction f) {
-		return f == Faction.ORTHODOX ? new OrthodoxPursuer() : new DemonicPursuer();
+		return f == Faction.ORTHODOX ? new OrthodoxPursuer() : f == Faction.DEMONIC ? new DemonicPursuer() : new YaoPursuer();
+	}
+
+	/** 만요 상회 사냥꾼: a guild's hunting wolf */
+	public static class YaoPursuer extends BloodWolf implements Pursuer {
+		protected int lvl;
+		public YaoPursuer() { super(); lvl = Math.max(1, Dungeon.depth); applyStats(true); }
+		@Override protected void applyStats(boolean setHP) { if (!scaled(this, lvl, setHP)) super.applyStats(setHP); }
+		@Override public int baseMin() { return lower(lvl) ? lowMin(lvl, 1.0f) : super.baseMin(); }
+		@Override public int baseMax() { return lower(lvl) ? lowMax(lvl, 1.0f) : super.baseMax(); }
+		@Override public int attackSkill(Char t) { return lower(lvl) ? lowAcc(lvl, 1.2f) : super.attackSkill(t); }
+		@Override public int drRoll() { return lower(lvl) ? lowDr(lvl) : super.drRoll(); }
+		@Override public int tintColor() { return 0xE0A040; }
+		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("lvl", lvl); }
+		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); lvl = Math.max(1, b.getInt("lvl")); }
 	}
 
 	/** 만보루 호법: an orthodox enforcer with a flying sword */

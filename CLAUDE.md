@@ -62,10 +62,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   for that faction's contribution, earned by errands and by selling gear/pills there; orthodox heroes raid demonic shops and
   demonic heroes orthodox ones (the owner's NPC patterns: 만보루 집사, 암시장 귀면상인), a won raid gives a reward and sets
   pursuers on the hero. Numbers, errands and the secret-recipe locking are Claude's.
+- Dec 9 2026 (0.21.1): the yao shop gets a fight too (the owner's 만요 상회 대장 pattern: beast form behind a vine barrier,
+  roar + caged beasts, five-phase claws by swallowed refined cores, telegraphed charge, flees at 35% leaving its cores);
+  any non-yao hero may rob it (Claude's reading of "탐내거나 위협하면").
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.0, `appVersionCode` 1024 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.1, `appVersionCode` 1025 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -354,6 +357,15 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
     and HP into his Barrier), blinks to a corner when hit leaving a `BloodDoll`, blasts unsold goods (3x3 fire/toxic), <= 40%
     flees with 3 turns of Vertigo. Pursuers (`OrthodoxPursuer`/`DemonicPursuer`, 2-4 per new floor from `tick`; a kill +3).
   - Dev menu: "세력 상점 (다음 층) / 공헌도" (force a faction's shop on the next floor, +100 to all three).
+- 0.21.1 (Dec 9 2026), the yao guild's raid: the yao shop's menu has "rob" for every non-yao hero (`robConfirm`) ->
+  `FactionMobs.YaoChief` 만요 상회 대장 (LARGE, speed 1.5, damage x1.4; doors -> BARRICADE via `sealDoors(terrain)`; drops 4
+  `xianxia/items/YaoCore` 정제 요단 as FOR_SALE heaps and swallows the nearest every `SWALLOW_EVERY` 4 turns: claw element
+  fire (bleeding + burning) -> wood (roots 2) -> thunder (chain to 2 more within 2); skills `claw` = 3-tile 90-degree fan
+  within 2, `charge` = line up to 9 when 3+ away, smashes FOR_SALE heaps, stops at the first char (x1.5); every 3rd turn
+  inhales (marks the 8 cells, doesn't move) then roars: throw 2 + paralysis 1, 2 `ShopBeast`s (`SpiritFox`, `IronCub`,
+  max 4) from the corners; at 35% `beforeGoods` leaves the cores on the floor as loot). `YaoPursuer` (BloodWolf) hunts after a
+  won yao raid; a wanderer's raid reward goes to the other faction it has least of. `FactionMobs.raidAt` blocks buying in a
+  fighting shop (vanilla gold buying used to slip through). YaoCore: absorb = half qi, method exp 15, yao +1/4 level.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
