@@ -292,7 +292,7 @@ public class GimmickRooms {
 
 	/** 균열 코어: answers only an empty or a brimming sea of qi */
 	public static class RiftCore extends Fixture {
-		{ spriteClass = UpperSprites.Statue.class; }
+		{ spriteClass = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.NpcSprites.RiftCore.class; }
 		@Override public int tintColor() { return 0xC04080; }
 		@Override
 		public boolean interact(Char c) {

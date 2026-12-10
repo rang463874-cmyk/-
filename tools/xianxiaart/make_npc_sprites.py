@@ -85,6 +85,15 @@ PICTURES = {
     "blood_doll": None,          # 혈영 인형
     "orthodox_pursuer": None,    # 만보루 호법
     "demonic_pursuer": None,     # 암시장 추살자
+    "yao_hunter": None,          # 만요 상회 사냥꾼
+    "spirit_fox": None,          # 야생 영호
+    "iron_cub": None,            # 철갑 아기곰
+    "summon_golem": None,        # 석괴
+    "summon_flower": None,       # 화정
+    "summon_insect": None,       # 독충
+    "summon_wraith": None,       # 원귀
+    "inner_beast": None,         # 심상 영수
+    "rift_core": None,           # 균열 코어
 }
 
 # islands smaller than this share of the biggest part are dropped (default 3%); the guardian's four orbs and the

@@ -83,10 +83,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 10 2026 (0.22.5): the owner's sprites (drawn at vanilla dot size) for the upper-realm monsters but the thunder hawk and
   the three upper bosses.
 - Dec 10 2026 (0.22.6): the owner's sprites for the thunder hawk, the bagua pillar, the blood doll and the two pursuers.
+- Dec 10 2026 (0.22.7): the owner's sprites for the yao hunter wolf, the spirit fox, the iron cub, the four spirit summons,
+  the inner beast and the rift core.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.6 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1039 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.7 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1040 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -453,6 +455,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.22.6 (Dec 10 2026): `npc_art/{up_thunderhawk,bagua_pillar,blood_doll,orthodox_pursuer,demonic_pursuer}.png` ->
   `NpcSprites.UpThunderHawk` (11), `BaguaPillar` (18), `BloodDoll` (10), `OrthodoxPursuer`/`DemonicPursuer` (15), set on
   ThunderHawk and FactionMobs' BaguaPillar/BloodDoll/OrthodoxPursuer/DemonicPursuer; only YaoPursuer keeps a placeholder.
+- 0.22.7 (Dec 10 2026): `npc_art/{yao_hunter,spirit_fox,iron_cub,summon_golem,summon_flower,summon_insect,summon_wraith,inner_beast,
+  rift_core}.png` -> `NpcSprites.YaoHunter` (11), `SpiritFox` (9), `IronCub` (12), `SummonGolem` (14), `SummonFlower` (10),
+  `SummonInsect` (9), `SummonWraith` (14, alpha 0.8), `InnerBeast` (8, alpha 0.85; `InnerWorld.InnerBeast` pins it, it extends
+  the golem), `RiftCore` (12). SpiritSummon's tinted vanilla sprite classes are unused now. Still without art: the echo
+  (EchoCorridorRoom) and the lightning rod (ThunderNestRoom).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

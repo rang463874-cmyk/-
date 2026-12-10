@@ -80,7 +80,7 @@ public abstract class SpiritSummon extends Mob implements UpperSprites.Tinted {
 
 	/** 석괴: a stone golem, slow and tough */
 	public static class Golem extends SpiritSummon {
-		{ spriteClass = GolemSpriteT.class; baseSpeed = 0.8f; }
+		{ spriteClass = NpcSprites.SummonGolem.class; baseSpeed = 0.8f; }
 		@Override protected float hpMult() { return 1.8f; }
 		@Override protected float dmgMult() { return 0.45f; }
 		@Override protected float lifeMult() { return 1.3f; }
@@ -91,7 +91,7 @@ public abstract class SpiritSummon extends Mob implements UpperSprites.Tinted {
 
 	/** 화정: a flower spirit, frail but keen */
 	public static class FlowerSpirit extends SpiritSummon {
-		{ spriteClass = GhostSpriteT.class; flying = true; }
+		{ spriteClass = NpcSprites.SummonFlower.class; flying = true; }
 		@Override protected float hpMult() { return 0.5f; }
 		@Override protected float dmgMult() { return 0.55f; }
 		@Override protected float lifeMult() { return 0.9f; }
@@ -100,7 +100,7 @@ public abstract class SpiritSummon extends Mob implements UpperSprites.Tinted {
 
 	/** 독충: a poison insect, poisons what it bites */
 	public static class Insect extends SpiritSummon {
-		{ spriteClass = BeeSpriteT.class; flying = true; baseSpeed = 1.5f; }
+		{ spriteClass = NpcSprites.SummonInsect.class; flying = true; baseSpeed = 1.5f; }
 		@Override protected float hpMult() { return 0.35f; }
 		@Override protected float dmgMult() { return 0.3f; }
 		@Override protected float lifeMult() { return 0.7f; }
@@ -114,7 +114,7 @@ public abstract class SpiritSummon extends Mob implements UpperSprites.Tinted {
 
 	/** 원혼 (0.11, the hundred ghosts talisman): a vengeful ghost, short-lived */
 	public static class Wraith extends SpiritSummon {
-		{ spriteClass = GhostSpriteT.class; flying = true; }
+		{ spriteClass = NpcSprites.SummonWraith.class; flying = true; }
 		@Override protected float hpMult() { return 0.6f; }
 		@Override protected float dmgMult() { return 0.4f; }
 		@Override protected float lifeMult() { return 0.7f; }

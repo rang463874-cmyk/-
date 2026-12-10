@@ -155,6 +155,7 @@ public class InnerWorld {
 
 	/** the beast trial's companion: lives as long as the duel */
 	public static class InnerBeast extends SpiritSummon.Golem {
+		{ spriteClass = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.NpcSprites.InnerBeast.class; }
 		@Override
 		protected boolean act() {
 			life = 999;

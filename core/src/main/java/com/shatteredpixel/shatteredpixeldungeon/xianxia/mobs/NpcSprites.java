@@ -505,4 +505,70 @@ public class NpcSprites {
 		@Override protected String asset() { return "sprites/xianxia_demonic_pursuer.png"; }
 		@Override protected float drawHeight() { return 15f; }
 	}
+
+	/** 만요 상회 사냥꾼 */
+	public static class YaoHunter extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_yao_hunter.png"; }
+		@Override protected float drawHeight() { return 11f; }
+	}
+
+	/** 야생 영호 */
+	public static class SpiritFox extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_spirit_fox.png"; }
+		@Override protected float drawHeight() { return 9f; }
+	}
+
+	/** 철갑 아기곰 */
+	public static class IronCub extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_iron_cub.png"; }
+		@Override protected float drawHeight() { return 12f; }
+	}
+
+	/** 석괴 */
+	public static class SummonGolem extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_summon_golem.png"; }
+		@Override protected float drawHeight() { return 14f; }
+	}
+
+	/** 화정 */
+	public static class SummonFlower extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_summon_flower.png"; }
+		@Override protected float drawHeight() { return 10f; }
+	}
+
+	/** 독충 */
+	public static class SummonInsect extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_summon_insect.png"; }
+		@Override protected float drawHeight() { return 9f; }
+	}
+
+	/** 원귀 */
+	public static class SummonWraith extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_summon_wraith.png"; }
+		@Override protected float drawHeight() { return 14f; }
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			alpha(0.8f);
+		}
+	}
+
+	/** 심상 영수 */
+	public static class InnerBeast extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_inner_beast.png"; }
+		@Override protected float drawHeight() { return 8f; }
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			alpha(0.85f);
+		}
+	}
+
+	/** 균열 코어 */
+	public static class RiftCore extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_rift_core.png"; }
+		@Override protected float drawHeight() { return 12f; }
+	}
 }

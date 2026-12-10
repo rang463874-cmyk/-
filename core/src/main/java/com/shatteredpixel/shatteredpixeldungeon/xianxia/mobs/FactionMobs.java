@@ -892,7 +892,7 @@ public class FactionMobs {
 
 	/** 야생 영호: a quick spirit fox */
 	public static class SpiritFox extends ShopBeast {
-		{ spriteClass = UpperSprites.Rat.class; baseSpeed = 2f; }
+		{ spriteClass = NpcSprites.SpiritFox.class; baseSpeed = 2f; }
 		@Override protected float hp() { return 0.7f; }
 		@Override protected float dmg() { return 1f; }
 		@Override public int tintColor() { return 0xFFA040; }
@@ -902,7 +902,7 @@ public class FactionMobs {
 
 	/** 철갑 아기곰: a small iron-hided bear */
 	public static class IronCub extends ShopBeast {
-		{ spriteClass = UpperSprites.Brute.class; }
+		{ spriteClass = NpcSprites.IronCub.class; }
 		@Override protected float hp() { return 1.6f; }
 		@Override protected float dmg() { return 0.8f; }
 		@Override public int tintColor() { return 0x808890; }
@@ -1002,7 +1002,7 @@ public class FactionMobs {
 
 	/** 만요 상회 사냥꾼: a guild's hunting wolf */
 	public static class YaoPursuer extends BloodWolf implements Pursuer {
-		{ spriteClass = UpperSprites.Ripper.class; }  //만요 상회 사냥꾼 has no picture yet; its parent's art is its own
+		{ spriteClass = NpcSprites.YaoHunter.class; }
 		protected int lvl;
 		public YaoPursuer() { super(); lvl = Math.max(1, Dungeon.depth); applyStats(true); }
 		@Override protected void applyStats(boolean setHP) { if (!scaled(this, lvl, setHP)) super.applyStats(setHP); }
