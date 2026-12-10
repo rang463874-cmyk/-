@@ -690,7 +690,7 @@ public class GimmickRooms {
 	/** 과거 잔상: walks the hero's own trail, two steps behind; bumps hurt whoever stands in its way */
 	public static class Echo extends NPC implements UpperSprites.Tinted {
 		{
-			spriteClass = UpperSprites.Wraith.class;
+			spriteClass = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.NpcSprites.Echo.class;
 			properties.add(Property.INORGANIC);
 			properties.add(Property.STATIC);
 			flying = true;
@@ -895,8 +895,9 @@ public class GimmickRooms {
 
 	/** 피뢰 영석: tap to wake it (only one wakes at a time); the strikes then fall round it */
 	public static class LightningRod extends Fixture {
-		{ spriteClass = UpperSprites.Statue.class; }
+		{ spriteClass = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.NpcSprites.LightningRod.class; }
 		boolean active = false;
+		public boolean isActive() { return active; }
 		@Override public int tintColor() { return active ? 0x80C0FF : 0x405060; }
 		@Override public float tintStrength() { return 0.7f; }
 		@Override

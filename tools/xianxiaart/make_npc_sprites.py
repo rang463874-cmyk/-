@@ -94,6 +94,8 @@ PICTURES = {
     "summon_wraith": None,       # 원귀
     "inner_beast": None,         # 심상 영수
     "rift_core": None,           # 균열 코어
+    "echo": None,                # 과거 잔상
+    "lightning_rod": None,       # 피뢰 영석
 }
 
 # islands smaller than this share of the biggest part are dropped (default 3%); the guardian's four orbs and the

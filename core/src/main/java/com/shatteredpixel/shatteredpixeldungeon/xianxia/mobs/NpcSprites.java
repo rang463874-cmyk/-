@@ -548,6 +548,12 @@ public class NpcSprites {
 		@Override protected float drawHeight() { return 14f; }
 
 		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			resetColor();
+		}
+
+		@Override
 		public void resetColor() {
 			super.resetColor();
 			alpha(0.8f);
@@ -560,6 +566,12 @@ public class NpcSprites {
 		@Override protected float drawHeight() { return 8f; }
 
 		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			resetColor();
+		}
+
+		@Override
 		public void resetColor() {
 			super.resetColor();
 			alpha(0.85f);
@@ -570,5 +582,44 @@ public class NpcSprites {
 	public static class RiftCore extends ArtSprite {
 		@Override protected String asset() { return "sprites/xianxia_rift_core.png"; }
 		@Override protected float drawHeight() { return 12f; }
+	}
+
+	/** 과거 잔상 */
+	public static class Echo extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_echo.png"; }
+		@Override protected float drawHeight() { return 15f; }
+
+		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			resetColor();
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			alpha(0.6f);
+		}
+	}
+
+	/** 피뢰 영석: dimmed until the hero turns it on */
+	public static class LightningRod extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_lightning_rod.png"; }
+		@Override protected float drawHeight() { return 15f; }
+
+		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			resetColor();
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			if (ch instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.GimmickRooms.LightningRod
+					&& !((com.shatteredpixel.shatteredpixeldungeon.xianxia.GimmickRooms.LightningRod) ch).isActive()) {
+				tint(0x202830, 0.45f);
+			}
+		}
 	}
 }

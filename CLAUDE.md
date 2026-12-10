@@ -85,10 +85,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 10 2026 (0.22.6): the owner's sprites for the thunder hawk, the bagua pillar, the blood doll and the two pursuers.
 - Dec 10 2026 (0.22.7): the owner's sprites for the yao hunter wolf, the spirit fox, the iron cub, the four spirit summons,
   the inner beast and the rift core.
+- Dec 10 2026 (0.22.8): the owner's sprites for the echo (회상의 회랑) and the lightning rod (뇌정 둥지).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.7 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1040 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.8 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1041 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -458,8 +459,10 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.22.7 (Dec 10 2026): `npc_art/{yao_hunter,spirit_fox,iron_cub,summon_golem,summon_flower,summon_insect,summon_wraith,inner_beast,
   rift_core}.png` -> `NpcSprites.YaoHunter` (11), `SpiritFox` (9), `IronCub` (12), `SummonGolem` (14), `SummonFlower` (10),
   `SummonInsect` (9), `SummonWraith` (14, alpha 0.8), `InnerBeast` (8, alpha 0.85; `InnerWorld.InnerBeast` pins it, it extends
-  the golem), `RiftCore` (12). SpiritSummon's tinted vanilla sprite classes are unused now. Still without art: the echo
-  (EchoCorridorRoom) and the lightning rod (ThunderNestRoom).
+  the golem), `RiftCore` (12). SpiritSummon's tinted vanilla sprite classes are unused now.
+- 0.22.8 (Dec 10 2026): `npc_art/{echo,lightning_rod}.png` -> `NpcSprites.Echo` (15, alpha 0.6) for `GimmickRooms.Echo` and
+  `NpcSprites.LightningRod` (15, tinted dark while `GimmickRooms.LightningRod.isActive()` is false). Alpha sprites call
+  `resetColor` from `link` too. Every monster has the owner's art now (MONSTER_ART_TODO.md is empty).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
