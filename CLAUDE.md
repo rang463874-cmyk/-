@@ -408,7 +408,8 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.21.7 (Dec 9 2026): `npc_art/mob_{bandit,vine,qifox,ironbear,illusion,straggler}.png` (pitch 16/auto/12/12/12/12) ->
   `NpcSprites.Bandit/Vine/QiFox/IronBear/IllusionCaster/SwordStraggler` (heights 14/16/11/18/15/15) for LowerMobs'
   Bandit, Vine, QiFox, IronBear, IllusionCaster, SwordStraggler; `Clone` = `IllusionCopy` (the caster at alpha 0.55, kept
-  through resetColor). Mark a monster done (✅) in `docs/MONSTER_ART_TODO.md` when its art arrives.
+  through resetColor). Remove a monster from `docs/MONSTER_ART_TODO.md` when its art arrives (Dec 10 2026, owner: the list holds only
+  monsters still without art, each with a dot size in vanilla proportions, e.g. 12 x 15 for a person).
 - 0.21.8 (Dec 9 2026): green-screen pictures (make_npc_sprites `cut` also drops green-dominant pixels, g - max(r, b) > 50,
   when the border is green) `npc_art/mob_{bloodshade,leygolem,leyflag,pillmutant,hexer,thunderjiao}.png` (golem and flag
   split from one picture; detected pitch, jiao 12) -> `NpcSprites.BloodShade/BloodGhost (11, alpha 0.7)/LeyGolem/LeyFlag/
