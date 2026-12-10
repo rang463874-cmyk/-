@@ -23,7 +23,7 @@ import com.watabou.utils.Random;
 //Xianxia: 뇌응 (thunder hawk, a yao beast): flies fast and calls down lightning from range.
 public class ThunderHawk extends UpperMob {
 	{
-		spriteClass = UpperSprites.Bat.class;
+		spriteClass = NpcSprites.UpThunderHawk.class;
 		baseSpeed = 2f;
 		flying = true;
 	}

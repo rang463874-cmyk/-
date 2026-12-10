@@ -475,4 +475,34 @@ public class NpcSprites {
 		@Override protected String asset() { return "sprites/xianxia_boss_swordimmortal.png"; }
 		@Override protected float drawHeight() { return 19f; }
 	}
+
+	/** 뇌응 */
+	public static class UpThunderHawk extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_thunderhawk.png"; }
+		@Override protected float drawHeight() { return 11f; }
+	}
+
+	/** 팔괘 진법 기둥 */
+	public static class BaguaPillar extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_bagua_pillar.png"; }
+		@Override protected float drawHeight() { return 18f; }
+	}
+
+	/** 혈영 인형 */
+	public static class BloodDoll extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_blood_doll.png"; }
+		@Override protected float drawHeight() { return 10f; }
+	}
+
+	/** 만보루 호법 */
+	public static class OrthodoxPursuer extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_orthodox_pursuer.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 암시장 추살자 */
+	public static class DemonicPursuer extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_demonic_pursuer.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
 }

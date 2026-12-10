@@ -82,10 +82,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   the ghost soldier, the three calamity remnants and the sword cultivator.
 - Dec 10 2026 (0.22.5): the owner's sprites (drawn at vanilla dot size) for the upper-realm monsters but the thunder hawk and
   the three upper bosses.
+- Dec 10 2026 (0.22.6): the owner's sprites for the thunder hawk, the bagua pillar, the blood doll and the two pursuers.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.5 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1038 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.6 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1039 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -449,6 +450,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `NpcSprites.Up<Class>` for TalismanCultivator/FormationMaster/BloodCultivator/CorpseRefiner/Jiangshi/SoulDevourer/BloodWolf/
   NineTailFox/FloodDragonKing/BloodSeaPatriarch/SwordImmortal (heights 15/16/16/15/15/15/9/16/22/20/19). ThunderHawk keeps
   the tinted bat; `FactionMobs.YaoPursuer`/`DemonicPursuer` pin their old Ripper/Senior looks.
+- 0.22.6 (Dec 10 2026): `npc_art/{up_thunderhawk,bagua_pillar,blood_doll,orthodox_pursuer,demonic_pursuer}.png` ->
+  `NpcSprites.UpThunderHawk` (11), `BaguaPillar` (18), `BloodDoll` (10), `OrthodoxPursuer`/`DemonicPursuer` (15), set on
+  ThunderHawk and FactionMobs' BaguaPillar/BloodDoll/OrthodoxPursuer/DemonicPursuer; only YaoPursuer keeps a placeholder.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

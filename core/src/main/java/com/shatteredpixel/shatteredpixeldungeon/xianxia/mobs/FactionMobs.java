@@ -410,7 +410,7 @@ public class FactionMobs {
 	/** 팔괘 수호진 기둥: the steward's formation pillar */
 	public static class BaguaPillar extends Mob implements UpperSprites.Tinted {
 		{
-			spriteClass = UpperSprites.Statue.class;
+			spriteClass = NpcSprites.BaguaPillar.class;
 			properties.add(Property.IMMOVABLE);
 			properties.add(Property.INORGANIC);
 			properties.add(Property.STATIC);
@@ -913,7 +913,7 @@ public class FactionMobs {
 	/** 혈영 인형: bursts after two turns, hurting everything around it */
 	public static class BloodDoll extends Mob implements UpperSprites.Tinted {
 		{
-			spriteClass = UpperSprites.Wraith.class;
+			spriteClass = NpcSprites.BloodDoll.class;
 			properties.add(Property.IMMOVABLE);
 			properties.add(Property.INORGANIC);
 			state = PASSIVE;
@@ -1017,7 +1017,7 @@ public class FactionMobs {
 
 	/** 만보루 호법: an orthodox enforcer with a flying sword */
 	public static class OrthodoxPursuer extends SwordCultivator implements Pursuer {
-		{ spriteClass = UpperSprites.Statue.class; }  //만보루 호법 has no picture yet; the sword cultivator's art is its own
+		{ spriteClass = NpcSprites.OrthodoxPursuer.class; }  //만보루 호법: its own picture, not the sword cultivator's
 		protected int lvl;
 		public OrthodoxPursuer() { super(); lvl = Math.max(1, Dungeon.depth); applyStats(true); }
 		@Override protected void applyStats(boolean setHP) { if (!scaled(this, lvl, setHP)) super.applyStats(setHP); }
@@ -1032,7 +1032,7 @@ public class FactionMobs {
 
 	/** 암시장 추살자: a demonic assassin of the black market */
 	public static class DemonicPursuer extends BloodCultivator implements Pursuer {
-		{ spriteClass = UpperSprites.Senior.class; }  //암시장 추살자 has no picture yet; its parent's art is its own
+		{ spriteClass = NpcSprites.DemonicPursuer.class; }  //암시장 추살자: its own picture, not the blood cultivator's
 		protected int lvl;
 		public DemonicPursuer() { super(); lvl = Math.max(1, Dungeon.depth); applyStats(true); }
 		@Override protected void applyStats(boolean setHP) { if (!scaled(this, lvl, setHP)) super.applyStats(setHP); }

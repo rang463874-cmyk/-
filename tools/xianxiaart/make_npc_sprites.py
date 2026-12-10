@@ -80,6 +80,11 @@ PICTURES = {
     "boss_flooddragon": None,    # 교룡왕
     "boss_bloodsea": None,       # 혈해마존
     "boss_swordimmortal": None,  # 검선
+    "up_thunderhawk": None,      # 뇌응
+    "bagua_pillar": None,        # 팔괘 진법 기둥
+    "blood_doll": None,          # 혈영 인형
+    "orthodox_pursuer": None,    # 만보루 호법
+    "demonic_pursuer": None,     # 암시장 추살자
 }
 
 # islands smaller than this share of the biggest part are dropped (default 3%); the guardian's four orbs and the
