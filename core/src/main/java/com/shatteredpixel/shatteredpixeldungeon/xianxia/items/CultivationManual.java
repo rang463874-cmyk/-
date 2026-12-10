@@ -108,6 +108,8 @@ public class CultivationManual extends Item {
 			if (root != null) sb.append("\n\n").append(root.summary());
 			com.shatteredpixel.shatteredpixeldungeon.xianxia.Origin origin = hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.Origin.class);
 			if (origin != null && origin.chosen) sb.append("\n\n").append(origin.summary());
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny destiny = hero.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.class);
+			if (destiny != null && destiny.chosen) sb.append("\n\n").append(destiny.summary());
 			String chal = com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaChallenges.summary();
 			if (chal != null) sb.append("\n\n").append(chal);
 		}

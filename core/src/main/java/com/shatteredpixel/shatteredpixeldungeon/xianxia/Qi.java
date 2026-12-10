@@ -65,7 +65,7 @@ public class Qi extends Buff {
 		Hero hero = (Hero) target;
 		int m = 20 + 8 * Realm.of(hero.lvl).ordinal();
 		if (kind() == Kind.IMMORTAL) m = Math.round(m * 1.5f);
-		m = Math.round(m * Rebirth.qiMult() * SpiritRoot.qiMult(hero) * Origin.qiMult(hero) * XianxiaChallenges.qiMult()
+		m = Math.round(m * Rebirth.qiMult() * SpiritRoot.qiMult(hero) * Origin.qiMult(hero) * Destiny.qiMult(hero) * XianxiaChallenges.qiMult()
 				* DaoBook.qiMult(hero) * com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BoundlessSea.mult(hero));
 		return m + com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.QiCap.bonus(hero);
 	}
@@ -114,6 +114,7 @@ public class Qi extends Buff {
 		if (k == Kind.SPIRIT) rate = 0.25f;
 		else if (k == Kind.IMMORTAL) rate = 0.34f;
 		else if (k == Kind.WANDERER) rate = 0.15f;
+		rate = Destiny.qiRate(target, rate); //0.23: 순환 기맥
 		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.qiBonus(target); //0.14: the heart demon overcome
 		rate += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.BossLoot.qiTick(target); //0.18: the lotus mirror
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidTouched.on(target)) rate = 0; //the ancient remnant's void

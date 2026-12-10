@@ -63,6 +63,7 @@ public class Gold extends Item {
 		Statistics.itemTypesDiscovered.add(getClass());
 
 		quantity = com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.gold(hero, quantity); //Xianxia: the qiankun bag (건곤대)
+		quantity = Math.max(1, Math.round(quantity * com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.goldMult(hero))); //Xianxia: innate fates (복연/박복)
 		Dungeon.gold += quantity;
 		Statistics.goldCollected += quantity;
 		Badges.validateGoldCollected();

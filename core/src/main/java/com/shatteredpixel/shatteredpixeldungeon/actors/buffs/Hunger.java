@@ -91,6 +91,7 @@ public class Hunger extends Buff implements Hero.Doom {
 					hungerDelay *= 1.5f;
 				}
 				hungerDelay /= SaltCube.hungerGainMultiplier();
+				hungerDelay *= com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.hungerDelay(target); //Xianxia: innate fates (벽곡/대식가)
 
 				float newLevel = level + (1f/hungerDelay);
 				if (newLevel >= STARVING) {

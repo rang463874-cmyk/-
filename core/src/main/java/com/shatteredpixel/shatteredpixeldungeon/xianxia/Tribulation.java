@@ -131,7 +131,7 @@ public class Tribulation extends Buff {
 	//false when the tribulation failed
 	private boolean strike(Hero hero){
 		int dmg = Math.max(1, Math.round(hero.HT * strikePercent() * Rebirth.tribulationMult()
-				* Origin.tribulationMult(hero) * XianxiaChallenges.tribulationMult()
+				* Origin.tribulationMult(hero) * Destiny.tribulationMult(hero) * XianxiaChallenges.tribulationMult()
 				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.factor(hero)));
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		for (int c : marked){

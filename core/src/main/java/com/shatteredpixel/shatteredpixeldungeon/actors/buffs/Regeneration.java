@@ -82,6 +82,7 @@ public class Regeneration extends Buff {
 					delay /= SaltCube.healthRegenMultiplier();
 				}
 
+				delay *= com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.regenDelay(target); //Xianxia: innate fates (생기 충만/병약)
 				partialRegen += 1f / delay;
 
 				if (partialRegen >= 1) {

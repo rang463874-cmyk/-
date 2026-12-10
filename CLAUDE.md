@@ -87,10 +87,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   the inner beast and the rift core.
 - Dec 10 2026 (0.22.8): the owner's sprites for the echo (회상의 회랑) and the lightning rod (뇌정 둥지).
 - Dec 10 2026 (0.22.9): the owner's hero select illustrations for the four classes; portrait screens show the character's side.
+- Dec 10 2026 (0.23): innate fates (선천운명) picked at the start like Project Zomboid's traits, with penalty fates that give
+  points. The owner's reference (a Naver blog post) could not be fetched here (blocked), so names/effects/points are
+  Claude's genre-common ones; switch to the blog's list if the owner pastes it.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.9 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1042 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1043 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -468,6 +471,15 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (16:9) -> `tools/xianxiaart/make_splashes.py` (the Gemini star at (0.911, 0.836) of the picture filled in by diffusion, 800x450)
   -> `splashes/<class>.jpg` (`Assets.Splashes.ORTHODOX..WANDERER`, `HeroClass.splashArt`). `HeroClass.splashFocus()` (character's
   x share: 0.18/0.51/0.42/0.26) places the background on portrait screens in `HeroSelectScene.setSelectedHero`.
+- 0.23.0 (Dec 10 2026), innate fates: `xianxia/Destiny` (hero buff, added unchosen by `XianxiaHooks.initHero`, old saves get none;
+  `Fate` enum: cost > 0 good / < 0 bad, `pair` = mutually exclusive; `START_POINTS` 3, `points(set)` >= 0 to confirm; saved
+  `fates`/`chosen`/`saved_depth`). `tick` opens `xianxia/WndDestiny` (ScrollPane rows dispatched by y in `onClick`, tap toggles and
+  replaces an excluded fate, Random/Clear/Confirm, can't be closed); `Origin.tick` waits for `Destiny.settled`. Effects:
+  XianxiaHooks heroHT/heroDamage/accuracyMult/evasionMult/drBonus/heroDamageTaken/train (`artsMult(h, art)`)/killExp/
+  meditationFactor/breakthrough (`onBreakthrough`: HEART_DEMON injury)/tryRevive (`save`: HEAVEN_FATE once per depth, HP/4),
+  Qi.max and Qi.act (`qiRate`), Tribulation.strike, and vanilla `//Xianxia:` hooks in Gold.doPickUp (`goldMult`),
+  Shopkeeper.sellPrice (`shopMult`), Hunger.act (`hungerDelay`), Regeneration.act (`regenDelay`). PATRON's items in `choose`.
+  `summary()` in the manual's description. Strings `xianxia.destiny.d_<fate>(_desc)`, `xianxia.wnddestiny.*`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
