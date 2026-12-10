@@ -28,8 +28,13 @@ public class NpcSprites {
 
 		public ArtSprite() {
 			super();
-			texture(asset());
-			SmartTexture tx = TextureCache.get(asset());
+			build(asset());
+		}
+
+		/** cuts the frames of a sheet (called again by sprites that pick their sheet from the char in link) */
+		protected void build(String asset) {
+			texture(asset);
+			SmartTexture tx = TextureCache.get(asset);
 			int fw = tx.width / FRAMES, fh = tx.height;
 			TextureFilm frames = new TextureFilm(texture, fw, fh);
 
@@ -227,5 +232,71 @@ public class NpcSprites {
 	public static class ThunderJiao extends ArtSprite {
 		@Override protected String asset() { return "sprites/xianxia_mob_thunderjiao.png"; }
 		@Override protected float drawHeight() { return 18f; }
+	}
+
+	/** 천마의 화신 */
+	public static class DemonAvatar extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_avatar.png"; }
+		@Override protected float drawHeight() { return 17f; }
+	}
+
+	/** 태고 고신의 잔재 */
+	public static class AncientRemnant extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_remnant.png"; }
+		@Override protected float drawHeight() { return 18f; }
+	}
+
+	/** 사상 진법 수호자 (with its four orbs, so drawn larger) */
+	public static class FourSymbolsGuardian extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_mob_guardian.png"; }
+		@Override protected float drawHeight() { return 22f; }
+	}
+
+	/** 사상 석상: the sheet follows the statue's symbol, a sealed statue is darkened */
+	public static class SymbolStatue extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_statue_dragon.png"; }
+		@Override protected float drawHeight() { return 16f; }
+
+		@Override
+		public void link(Char ch) {
+			if (ch instanceof LowerEvents.SymbolStatue && ((LowerEvents.SymbolStatue) ch).symbol != null) {
+				build(statueAsset(((LowerEvents.SymbolStatue) ch).symbol));
+			}
+			super.link(ch);
+			resetColor();
+		}
+
+		static String statueAsset(LowerEvents.Symbol s) {
+			switch (s) {
+				case TIGER: return "sprites/xianxia_statue_tiger.png";
+				case BIRD: return "sprites/xianxia_statue_bird.png";
+				case TORTOISE: return "sprites/xianxia_statue_tortoise.png";
+				default: return "sprites/xianxia_statue_dragon.png";
+			}
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			if (ch instanceof LowerEvents.SymbolStatue && ((LowerEvents.SymbolStatue) ch).sealed) tint(0x202020, 0.6f);
+		}
+	}
+
+	/** 청명향 화로: dark until lit */
+	public static class Brazier extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_brazier.png"; }
+		@Override protected float drawHeight() { return 12f; }
+
+		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			resetColor();
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			if (ch instanceof LowerEvents.Brazier && !((LowerEvents.Brazier) ch).lit) tint(0x101018, 0.55f);
+		}
 	}
 }

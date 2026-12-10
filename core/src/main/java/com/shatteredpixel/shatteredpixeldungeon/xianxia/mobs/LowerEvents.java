@@ -223,7 +223,7 @@ public class LowerEvents {
 	/** 사상 진법 수호자: links to one of the four statues every five turns and fights with its power */
 	public static class FourSymbolsGuardian extends LowerMob {
 		{
-			spriteClass = UpperSprites.Senior.class;
+			spriteClass = NpcSprites.FourSymbolsGuardian.class;
 			properties.add(Char.Property.MINIBOSS);
 			immunities.add(ToxicGas.class);
 			state = PASSIVE;
@@ -405,7 +405,7 @@ public class LowerEvents {
 
 	/** a symbol statue: can't be broken; sealed when linked and struck by the element it fears or by a talisman */
 	public static class SymbolStatue extends Prop {
-		{ spriteClass = UpperSprites.Statue.class; }
+		{ spriteClass = NpcSprites.SymbolStatue.class; }
 		public Symbol symbol = Symbol.DRAGON;
 		public int guardian = -1;
 		public boolean sealed = false;
@@ -602,7 +602,7 @@ public class LowerEvents {
 
 	/** 청명향 화로: lit by any blow of the hero's */
 	public static class Brazier extends Prop {
-		{ spriteClass = UpperSprites.Statue.class; }
+		{ spriteClass = NpcSprites.Brazier.class; }
 		public int owner = -1;
 		public boolean lit = false;
 		@Override public int tintColor() { return lit ? 0xFFB040 : 0x404048; }

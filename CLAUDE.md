@@ -76,10 +76,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 10 2026 (0.22): the spell art raises spell damage too; meditation gives half the exp; far weaker monsters still give
   some exp; a side bag for spirit herbs, talismans and formation disks in the start kit; a herb-growing art (영식) and
   planting spells by realm so herb ingredients are easy to get (design and numbers Claude's).
+- Dec 10 2026 (0.22.2): the owner's sprites for lower-realm monsters 12..13, the four symbols guardian, its four statues and
+  the mirror room's brazier.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1034 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1035 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -424,6 +426,10 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   wraps it in `GameScene.add`), so `Herbalism.plant` now calls `GameScene.add(garden)` (duplicates are ignored; old
   seedlings grow after a reload, when `Actor.init` adds the level's blobs). WndInfoCell shows a seedling's turns left
   (`Garden.tileDesc(cell)`, key `desc_turns`).
+- 0.22.2 (Dec 10 2026): `npc_art/mob_{avatar,remnant,guardian}.png`, `statue_{dragon,tiger,bird,tortoise}.png`, `brazier.png`
+  (detected pitch; per-picture `ISLAND` in make_npc_sprites keeps the guardian's orbs) -> `NpcSprites.DemonAvatar/AncientRemnant/
+  FourSymbolsGuardian/SymbolStatue/Brazier` (heights 17/18/22/16/12). `ArtSprite.build(asset)` can be re-run: `SymbolStatue`
+  picks its sheet by the statue's `symbol` in `link`; sealed statues and unlit braziers are darkened in `resetColor`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

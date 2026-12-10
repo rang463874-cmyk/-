@@ -896,7 +896,7 @@ public class LowerMobs {
 	/** 천마의 화신: on its next turn resists 90% of whatever kind of attack (melee, ranged, arts) the hero just used */
 	public static class DemonAvatar extends LowerMob {
 		{
-			spriteClass = UpperSprites.Succubus.class;
+			spriteClass = NpcSprites.DemonAvatar.class;
 			properties.add(Char.Property.DEMONIC);
 		}
 		public static final int NONE = 0, MELEE = 1, RANGED = 2, ARTS = 3;
@@ -945,7 +945,7 @@ public class LowerMobs {
 	/** 태고 고신의 잔재: the tiles it leaves become a void that stops health and qi from returning */
 	public static class AncientRemnant extends LowerMob {
 		{
-			spriteClass = UpperSprites.Golem.class;
+			spriteClass = NpcSprites.AncientRemnant.class;
 			properties.add(Char.Property.INORGANIC);
 		}
 		@Override public int tintColor() { return 0x50306a; }

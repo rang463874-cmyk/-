@@ -49,10 +49,23 @@ PICTURES = {
     "mob_pillmutant": None,      # 단독 변이체
     "mob_hexer": None,           # 백골도인
     "mob_thunderjiao": 12.0,     # 뇌전교
+    # 0.22.2: 12, 13 and the four symbols event room (grey backgrounds; the corner sparkle painted out when copied)
+    "mob_avatar": None,          # 천마의 화신
+    "mob_remnant": None,         # 태고 고신의 잔재
+    "mob_guardian": None,        # 사상 진법 수호자
+    "statue_dragon": None,       # 청룡 석상
+    "statue_tiger": None,        # 백호 석상
+    "statue_bird": None,         # 주작 석상
+    "statue_tortoise": None,     # 현무 석상
+    "brazier": None,             # 청명향 화로
 }
 
+# islands smaller than this share of the biggest part are dropped (default 3%); the guardian's four orbs and the
+# remnant's floating shards are parts of the picture
+ISLAND = {"mob_guardian": 0.002, "mob_remnant": 0.004}
 
-def cut(a):
+
+def cut(a, island=0.03):
     """RGBA: the flat background cleared by colour distance only (white robes stay), specks dropped."""
     border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]).astype(int)
     bg = np.median(border, 0)
@@ -80,7 +93,7 @@ def cut(a):
                 sizes[n] = cnt
     big = max(sizes.values())
     for k, sz in sizes.items():
-        if sz < big * 0.03:
+        if sz < big * island:
             keep[lab == k] = False
     out = np.zeros((rows, cols, 4), np.uint8)
     out[..., :3] = a
@@ -135,7 +148,7 @@ def sheet(art):
 def main():
     previews = []
     for name, pitch in PICTURES.items():
-        art = cut(hero.native_pitch(os.path.join(ART, name + ".png"), pitch))
+        art = cut(hero.native_pitch(os.path.join(ART, name + ".png"), pitch), ISLAND.get(name, 0.03))
         sh, fw, fh = sheet(art)
         Image.fromarray(sh, "RGBA").save(os.path.join(OUT, "xianxia_" + name + ".png"))
         previews.append(sh)
