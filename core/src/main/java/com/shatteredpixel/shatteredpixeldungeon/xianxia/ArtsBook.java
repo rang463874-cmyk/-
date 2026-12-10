@@ -316,12 +316,20 @@ public class ArtsBook extends Buff {
 
 		//formation: the eye for hidden traps and doors
 		float form = power(Art.FORMATION);
-		if (form > 0 && target instanceof Hero && Random.Float() < 0.03f*form*ArtPerks.searchMult((Hero) target)){
+		if (form > 0 && target instanceof Hero && Random.Float() < 0.03f*form*ArtPerks.searchMult((Hero) target)
+				&& searchable((Hero) target)){
 			((Hero) target).search(false);
 		}
 
 		spend(TICK);
 		return true;
+	}
+
+	/** right after a floor change this buff can act before the hero has looked around: its field of view is still
+	 *  sized for the old floor (a 17x17 side floor -> a big floor crashed Hero.search), so skip the search until it matches */
+	private static boolean searchable(Hero h){
+		return Dungeon.level != null && h.fieldOfView != null && h.fieldOfView.length == Dungeon.level.length()
+				&& h.pos >= 0 && h.pos < Dungeon.level.length();
 	}
 
 	//dev tools / debugging

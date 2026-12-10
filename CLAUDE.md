@@ -83,7 +83,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1036 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.4 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1037 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -439,6 +439,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   pilgrim_a/b by id parity, 14; kind 1 = ghost soldier, 13, alpha 0.75), `CalamityRemnant` (sheet by kind, 15), `SwordCultivator`
   (15). Sprites that pick a sheet from the char set `ch` and call `build` in `link` first. `FactionMobs.OrthodoxPursuer` keeps
   the tinted statue (it extends SwordCultivator but has no picture yet).
+- 0.22.4 (Dec 10 2026): crash fix: `ArtsBook.act`'s formation search ran right after a floor change, before the hero's
+  `fieldOfView` was resized for the new floor (17x17 side floor -> a big floor: ArrayIndexOutOfBounds in `Hero.search`);
+  it now waits until `ArtsBook.searchable` (fov length = level length).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
