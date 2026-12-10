@@ -147,7 +147,9 @@ public class Herbalism {
 	}
 
 	public static void plant(int cell, int turns, int q) {
-		Blob.seed(cell, Math.max(1, turns) * Garden.STEP + q, Garden.class);
+		Garden g = Blob.seed(cell, Math.max(1, turns) * Garden.STEP + q, Garden.class);
+		//a new blob must join the actors, or it never grows (0.22.1 fix); adding one twice is ignored
+		GameScene.add(g);
 		if (Dungeon.level.map[cell] == Terrain.EMPTY || Dungeon.level.map[cell] == Terrain.EMBERS) {
 			com.shatteredpixel.shatteredpixeldungeon.levels.Level.set(cell, Terrain.GRASS);
 			if (ShatteredPixelDungeon.scene() instanceof GameScene) GameScene.updateMap(cell);
@@ -270,6 +272,11 @@ public class Herbalism {
 		@Override
 		public String tileDesc() {
 			return Messages.get(this, "desc");
+		}
+
+		/** WndInfoCell: with the turns left */
+		public String tileDesc(int cell) {
+			return Messages.get(this, "desc_turns", turnsLeft(cell));
 		}
 	}
 }

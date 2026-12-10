@@ -79,7 +79,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1033 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1034 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -420,6 +420,10 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   ArtPerks.onHerb). Six `Spell`s `Form.PLANT` (Effects PLANT/GROWTH/BLOOM, grades 0..5; `freeSlot()` = no slot needed,
   `DaoBook.slotted` true once known; `qiCost`; no CastAim); SOW_SPIRIT known by everyone (onInitHero + every load);
   `DaoLoot.random` gives grades 4-5 (planting only) a third of the time when the roll passes 3.
+- 0.22.1 (Dec 10 2026): seedlings never ripened: the static `Blob.seed` doesn't add a new blob to the actors (vanilla
+  wraps it in `GameScene.add`), so `Herbalism.plant` now calls `GameScene.add(garden)` (duplicates are ignored; old
+  seedlings grow after a reload, when `Actor.init` adds the level's blobs). WndInfoCell shows a seedling's turns left
+  (`Garden.tileDesc(cell)`, key `desc_turns`).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

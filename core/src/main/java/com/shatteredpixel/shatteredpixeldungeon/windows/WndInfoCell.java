@@ -178,7 +178,11 @@ public class WndInfoCell extends Window {
 				if (desc.length() > 0) {
 					desc += "\n\n";
 				}
-				desc += blob.tileDesc();
+				if (blob instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.Herbalism.Garden) { //Xianxia 0.22.1: a seedling's turns left
+					desc += ((com.shatteredpixel.shatteredpixeldungeon.xianxia.Herbalism.Garden) blob).tileDesc(cell);
+				} else {
+					desc += blob.tileDesc();
+				}
 			}
 		}
 		
