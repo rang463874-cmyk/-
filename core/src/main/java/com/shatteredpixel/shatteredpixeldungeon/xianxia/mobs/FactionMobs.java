@@ -1016,6 +1016,7 @@ public class FactionMobs {
 
 	/** 만보루 호법: an orthodox enforcer with a flying sword */
 	public static class OrthodoxPursuer extends SwordCultivator implements Pursuer {
+		{ spriteClass = UpperSprites.Statue.class; }  //만보루 호법 has no picture yet; the sword cultivator's art is its own
 		protected int lvl;
 		public OrthodoxPursuer() { super(); lvl = Math.max(1, Dungeon.depth); applyStats(true); }
 		@Override protected void applyStats(boolean setHP) { if (!scaled(this, lvl, setHP)) super.applyStats(setHP); }

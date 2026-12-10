@@ -78,10 +78,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   planting spells by realm so herb ingredients are easy to get (design and numbers Claude's).
 - Dec 10 2026 (0.22.2): the owner's sprites for lower-realm monsters 12..13, the four symbols guardian, its four statues and
   the mirror room's brazier.
+- Dec 10 2026 (0.22.3): the owner's sprites for the gu jar, gu insect and gu king, the power tower, two fanatic pilgrims and
+  the ghost soldier, the three calamity remnants and the sword cultivator.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1035 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1036 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -430,6 +432,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (detected pitch; per-picture `ISLAND` in make_npc_sprites keeps the guardian's orbs) -> `NpcSprites.DemonAvatar/AncientRemnant/
   FourSymbolsGuardian/SymbolStatue/Brazier` (heights 17/18/22/16/12). `ArtSprite.build(asset)` can be re-run: `SymbolStatue`
   picks its sheet by the statue's `symbol` in `link`; sealed statues and unlit braziers are darkened in `resetColor`.
+- 0.22.3 (Dec 10 2026): `npc_art/{gu_jar,gu_insect,gu_king,power_tower,pilgrim_a,pilgrim_b,ghost_soldier,remnant_wind,remnant_fire,
+  remnant_thunder,sword_cultivator}.png` (detected pitch) -> `NpcSprites.GuJar` (12), `GuInsect` (king sheet 14, else 8 + 0.75 per
+  eaten up to 4, brood tint 0.25; `refresh()` from devour/crown), `PowerTower` (20, kinds 1/2 tinted), `SoulPilgrim` (kind 0 =
+  pilgrim_a/b by id parity, 14; kind 1 = ghost soldier, 13, alpha 0.75), `CalamityRemnant` (sheet by kind, 15), `SwordCultivator`
+  (15). Sprites that pick a sheet from the char set `ch` and call `build` in `link` first. `FactionMobs.OrthodoxPursuer` keeps
+  the tinted statue (it extends SwordCultivator but has no picture yet).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

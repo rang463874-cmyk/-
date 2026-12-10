@@ -535,7 +535,7 @@ public class LowerBosses {
 	/** 동력탑: metal, fire or thunder; stands still, can only be broken from beside it (or sealed with a talisman) */
 	public static class PowerTower extends LowerMob {
 		{
-			spriteClass = UpperSprites.Statue.class;
+			spriteClass = NpcSprites.PowerTower.class;
 			properties.add(Property.IMMOVABLE);
 			properties.add(Property.INORGANIC);
 			properties.add(Property.STATIC);
@@ -708,7 +708,7 @@ public class LowerBosses {
 	/** 광신 수련생 / 원혼 병사: walks to the blood altar to be absorbed */
 	public static class SoulPilgrim extends LowerMob {
 		{
-			spriteClass = UpperSprites.Shaman.class;
+			spriteClass = NpcSprites.SoulPilgrim.class;
 		}
 		public int kind = 0;
 		private boolean offered = false;
@@ -977,7 +977,7 @@ public class LowerBosses {
 	/** 풍재·화재·뇌재 잔상: while they stand the sovereign takes a quarter less each */
 	public static class CalamityRemnant extends LowerMob {
 		{
-			spriteClass = UpperSprites.Wraith.class;
+			spriteClass = NpcSprites.CalamityRemnant.class;
 			properties.add(Property.UNDEAD);
 			flying = true;
 		}

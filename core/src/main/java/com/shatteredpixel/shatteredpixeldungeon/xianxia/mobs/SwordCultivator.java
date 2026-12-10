@@ -22,7 +22,7 @@ import com.watabou.utils.Random;
 
 //Xianxia: 검수 (orthodox sword cultivator): a fast, accurate fighter whose flying sword strikes from afar.
 public class SwordCultivator extends UpperMob {
-	{ spriteClass = UpperSprites.Statue.class; }
+	{ spriteClass = NpcSprites.SwordCultivator.class; }
 	private int swordCd = 0;
 	@Override public Faction faction() { return Faction.ORTHODOX; }
 	@Override public int tintColor() { return 0x9FD8FF; }

@@ -299,4 +299,112 @@ public class NpcSprites {
 			if (ch instanceof LowerEvents.Brazier && !((LowerEvents.Brazier) ch).lit) tint(0x101018, 0.55f);
 		}
 	}
+
+	/** 만독 고독의 항아리 */
+	public static class GuJar extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_gu_jar.png"; }
+		@Override protected float drawHeight() { return 12f; }
+	}
+
+	/** 고충 (grows a little with what it devoured, tinted lightly by its brood) / 만년 고왕 */
+	public static class GuInsect extends ArtSprite {
+		@Override protected String asset() { return king() ? "sprites/xianxia_gu_king.png" : "sprites/xianxia_gu_insect.png"; }
+		@Override protected float drawHeight() {
+			if (king()) return 14f;
+			int eaten = ch instanceof LowerEvents.GuInsect ? ((LowerEvents.GuInsect) ch).eaten : 0;
+			return 8f + 0.75f * Math.min(4, eaten);
+		}
+		private boolean king() { return ch instanceof LowerEvents.GuInsect && ((LowerEvents.GuInsect) ch).king; }
+
+		@Override
+		public void link(Char ch) {
+			this.ch = ch;
+			build(asset());
+			super.link(ch);
+			resetColor();
+		}
+
+		/** after devouring or the crowning: the sheet and size follow the insect */
+		public void refresh() {
+			build(asset());
+			resetColor();
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			if (ch instanceof LowerEvents.GuInsect && !king()) tint(((LowerEvents.GuInsect) ch).tintColor(), 0.25f);
+		}
+	}
+
+	/** 동력탑: the metal tower as drawn, fire and thunder tinted */
+	public static class PowerTower extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_power_tower.png"; }
+		@Override protected float drawHeight() { return 20f; }
+
+		@Override
+		public void link(Char ch) {
+			super.link(ch);
+			resetColor();
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			if (ch instanceof LowerBosses.PowerTower) {
+				int k = ((LowerBosses.PowerTower) ch).kind;
+				if (k == 1) tint(0xFF5020, 0.35f);
+				else if (k == 2) tint(0x60A0FF, 0.35f);
+			}
+		}
+	}
+
+	/** 광신 수련생 (two looks) / 원혼 병사 (translucent) */
+	public static class SoulPilgrim extends ArtSprite {
+		@Override protected String asset() {
+			if (ch instanceof LowerBosses.SoulPilgrim) {
+				if (((LowerBosses.SoulPilgrim) ch).kind == 1) return "sprites/xianxia_ghost_soldier.png";
+				if (ch.id() % 2 == 1) return "sprites/xianxia_pilgrim_b.png";
+			}
+			return "sprites/xianxia_pilgrim_a.png";
+		}
+		@Override protected float drawHeight() { return ghost() ? 13f : 14f; }
+		private boolean ghost() { return ch instanceof LowerBosses.SoulPilgrim && ((LowerBosses.SoulPilgrim) ch).kind == 1; }
+
+		@Override
+		public void link(Char ch) {
+			this.ch = ch;
+			build(asset());
+			super.link(ch);
+			resetColor();
+		}
+
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			if (ghost()) alpha(0.75f);
+		}
+	}
+
+	/** 풍재 / 화재 / 뇌재 잔상 */
+	public static class CalamityRemnant extends ArtSprite {
+		@Override protected String asset() {
+			int k = ch instanceof LowerBosses.CalamityRemnant ? ((LowerBosses.CalamityRemnant) ch).kind : 0;
+			return k == 1 ? "sprites/xianxia_remnant_fire.png" : k == 2 ? "sprites/xianxia_remnant_thunder.png" : "sprites/xianxia_remnant_wind.png";
+		}
+		@Override protected float drawHeight() { return 15f; }
+
+		@Override
+		public void link(Char ch) {
+			this.ch = ch;
+			build(asset());
+			super.link(ch);
+		}
+	}
+
+	/** 검수 */
+	public static class SwordCultivator extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_sword_cultivator.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
 }

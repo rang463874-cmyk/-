@@ -678,7 +678,7 @@ public class LowerEvents {
 
 	/** 만독 고독의 항아리: breaks when the hero comes near and lets the gu out to devour each other */
 	public static class GuJar extends Prop {
-		{ spriteClass = UpperSprites.Statue.class; }
+		{ spriteClass = NpcSprites.GuJar.class; }
 		@Override public int tintColor() { return 0x5a7a30; }
 		@Override public float tintScale() { return 0.7f; }
 
@@ -719,7 +719,7 @@ public class LowerEvents {
 	/** a gu from the jar: hunts its own kind first; the last one standing after enough devouring becomes the gu king */
 	public static class GuInsect extends LowerMob {
 		{
-			spriteClass = UpperSprites.Scorpio.class;
+			spriteClass = NpcSprites.GuInsect.class;
 			flying = true;
 			lootChance = 0;
 		}
@@ -767,7 +767,7 @@ public class LowerEvents {
 			int grow = Math.max(2, prey.HT / 3);
 			HT += grow;
 			HP = Math.min(HT, HP + grow + HT / 4);
-			if (sprite != null) { sprite.resetColor(); sprite.scale.set(tintScale()); }
+			if (sprite instanceof NpcSprites.GuInsect) ((NpcSprites.GuInsect) sprite).refresh();
 			say(this, CharSprite.NEGATIVE, "devour");
 			if (!king && kin() == 0 && eaten >= 3) crown();
 		}
@@ -778,7 +778,7 @@ public class LowerEvents {
 			HP = HT;
 			EXP = EXP * 4;
 			properties.add(Char.Property.MINIBOSS);
-			if (sprite != null) { sprite.resetColor(); sprite.scale.set(tintScale()); }
+			if (sprite instanceof NpcSprites.GuInsect) ((NpcSprites.GuInsect) sprite).refresh();
 			GLog.n(Messages.get(this, "crowned"));
 			if (Dungeon.hero != null) aggro(Dungeon.hero);
 		}

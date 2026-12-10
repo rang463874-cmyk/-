@@ -58,6 +58,17 @@ PICTURES = {
     "statue_bird": None,         # 주작 석상
     "statue_tortoise": None,     # 현무 석상
     "brazier": None,             # 청명향 화로
+    "gu_jar": None,              # 만독 고독의 항아리
+    "gu_insect": None,           # 고충
+    "gu_king": None,             # 만년 고왕
+    "power_tower": None,         # 동력탑
+    "pilgrim_a": None,           # 광신 수련생 (1)
+    "pilgrim_b": None,           # 광신 수련생 (2)
+    "ghost_soldier": None,       # 원혼 병사
+    "remnant_wind": None,        # 풍재 잔상
+    "remnant_fire": None,        # 화재 잔상
+    "remnant_thunder": None,     # 뇌재 잔상
+    "sword_cultivator": None,    # 검수
 }
 
 # islands smaller than this share of the biggest part are dropped (default 3%); the guardian's four orbs and the
