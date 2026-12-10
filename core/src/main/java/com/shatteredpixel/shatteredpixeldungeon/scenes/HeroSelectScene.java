@@ -460,6 +460,13 @@ public class HeroSelectScene extends PixelScene {
 		} else {
 			title.visible = false;
 
+			//Xianxia: portrait screens show the part of the illustration where the character stands
+			float bw = background.width();
+			background.x = Math.min(0, Math.max(Camera.main.width - bw, Camera.main.width/2f - cl.splashFocus()*bw));
+			PixelScene.align(background);
+			fadeLeft.x = background.x-5;
+			fadeRight.x = background.x + bw + 5;
+
 			startBtn.visible = startBtn.active = true;
 			startBtn.text(Messages.titleCase(cl.title()));
 			startBtn.setSize(startBtn.reqWidth() + 8, 21);

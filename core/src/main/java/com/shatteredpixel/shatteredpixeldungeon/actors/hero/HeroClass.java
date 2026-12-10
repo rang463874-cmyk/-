@@ -402,6 +402,17 @@ public enum HeroClass {
 		}
 	}
 
+	//Xianxia: where the character stands in its illustration (share of the width); portrait screens centre on it
+	public float splashFocus(){
+		switch (this) {
+			case ORTHODOX: return 0.18f;
+			case DEMONIC:  return 0.51f;
+			case YAO:      return 0.42f;
+			case WANDERER: return 0.26f;
+			default:       return 0.5f;
+		}
+	}
+
 	public String splashArt(){
 		switch (this) {
 			case WARRIOR: default:
@@ -416,15 +427,15 @@ public enum HeroClass {
 				return Assets.Splashes.DUELIST;
 			case CLERIC:
 				return Assets.Splashes.CLERIC;
-			//Xianxia: placeholder art
+			//Xianxia: the owner's illustrations
 			case ORTHODOX:
-				return Assets.Splashes.MAGE;
+				return Assets.Splashes.ORTHODOX;
 			case DEMONIC:
-				return Assets.Splashes.ROGUE;
+				return Assets.Splashes.DEMONIC;
 			case YAO:
-				return Assets.Splashes.HUNTRESS;
+				return Assets.Splashes.YAO;
 			case WANDERER:
-				return Assets.Splashes.WARRIOR;
+				return Assets.Splashes.WANDERER;
 		}
 	}
 	

@@ -86,10 +86,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 10 2026 (0.22.7): the owner's sprites for the yao hunter wolf, the spirit fox, the iron cub, the four spirit summons,
   the inner beast and the rift core.
 - Dec 10 2026 (0.22.8): the owner's sprites for the echo (회상의 회랑) and the lightning rod (뇌정 둥지).
+- Dec 10 2026 (0.22.9): the owner's hero select illustrations for the four classes; portrait screens show the character's side.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.8 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1041 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.9 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1042 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -99,7 +100,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 
 - 0.1 skeleton (Dec 7 2026), code in `xianxia/`:
   - `HeroClass.ORTHODOX/DEMONIC/YAO` (ordinals 6..8, `isXianxia()`, `selectable()`; vanilla classes hidden:
-    `isUnlocked` false, HeroSelectScene lists only `selectable()`); placeholder sheets/splashes (mage/rogue/huntress),
+    `isUnlocked` false, HeroSelectScene lists only `selectable()`); placeholder sheets/splashes (mage/rogue/huntress; both replaced by the owner's art in 0.17.1/0.22.9),
     avatars.png frames 6..8 copied from them; placeholder kits; no armor abilities (`HeroClass.armorAbilities` empty,
     DwarfKing drops no crown, WndHeroInfo hides the tab). No talents (`Talent.initClassTalents` returns early,
     `Hero.talentPointsAvailable` 0), no subclasses (Tengu drops no mask), WndHeroInfo hides those tabs.
@@ -463,6 +464,10 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.22.8 (Dec 10 2026): `npc_art/{echo,lightning_rod}.png` -> `NpcSprites.Echo` (15, alpha 0.6) for `GimmickRooms.Echo` and
   `NpcSprites.LightningRod` (15, tinted dark while `GimmickRooms.LightningRod.isActive()` is false). Alpha sprites call
   `resetColor` from `link` too. Every monster has the owner's art now (MONSTER_ART_TODO.md is empty).
+- 0.22.9 (Dec 10 2026): the owner's hero select illustrations `tools/xianxiaart/splash_art/{orthodox,demonic,yao,wanderer}.png`
+  (16:9) -> `tools/xianxiaart/make_splashes.py` (the Gemini star at (0.911, 0.836) of the picture filled in by diffusion, 800x450)
+  -> `splashes/<class>.jpg` (`Assets.Splashes.ORTHODOX..WANDERER`, `HeroClass.splashArt`). `HeroClass.splashFocus()` (character's
+  x share: 0.18/0.51/0.42/0.26) places the background on portrait screens in `HeroSelectScene.setSelectedHero`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

@@ -250,6 +250,11 @@ public class Assets {
 		public static final String HUNTRESS = "splashes/huntress.jpg";
 		public static final String DUELIST  = "splashes/duelist.jpg";
 		public static final String CLERIC   = "splashes/cleric.jpg";
+		//Xianxia: the owner's illustrations (tools/xianxiaart/make_splashes.py)
+		public static final String ORTHODOX = "splashes/orthodox.jpg";
+		public static final String DEMONIC  = "splashes/demonic.jpg";
+		public static final String YAO      = "splashes/yao.jpg";
+		public static final String WANDERER = "splashes/wanderer.jpg";
 
 		public static final String SEWERS   = "splashes/sewers.jpg";
 		public static final String PRISON   = "splashes/prison.jpg";
