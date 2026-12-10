@@ -24,7 +24,7 @@ import java.util.ArrayList;
 //Xianxia: 교룡왕 (flood dragon king), the yao boss of floor 31. Tail sweeps around it, rolling torrents that
 //leave water behind, calls wolves and hawks; enraged, it heals while it lies in water.
 public class FloodDragonKing extends UpperBoss {
-	{ spriteClass = UpperSprites.Scorpio.class; }
+	{ spriteClass = NpcSprites.UpFloodDragonKing.class; }
 	private static final int TAIL = 0, TORRENT = 1, CALL = 2;
 	@Override public Faction faction() { return Faction.YAO; }
 	@Override public int tintColor() { return 0x30A0B0; }

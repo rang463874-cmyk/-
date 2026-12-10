@@ -17,8 +17,8 @@ allprojects {
         //Full releases gets +2 on version code, needed for an F-Droid quirk
         //Xianxia: the mod's own version (based on Shattered Pixel Dungeon 4.0.2).
         //To release: raise both (code +1 every release, never lower) and push to main.
-        appVersionCode = 1037
-        appVersionName = '0.22.4'
+        appVersionCode = 1038
+        appVersionName = '0.22.5'
         spdBaseVersion = '4.0.2'
 
         appJavaCompatibility = JavaVersion.VERSION_11

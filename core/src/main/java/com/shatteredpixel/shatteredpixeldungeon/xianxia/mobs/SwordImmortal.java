@@ -25,7 +25,7 @@ import java.util.ArrayList;
 //of swords rolling out in rings, an X-shaped sword formation, flying swords spreading from the hero; at half health
 //two disciples come to its side.
 public class SwordImmortal extends UpperBoss {
-	{ spriteClass = UpperSprites.Statue.class; }
+	{ spriteClass = NpcSprites.UpSwordImmortal.class; }
 	private static final int RAIN = 0, RIVER = 1, FORMATION = 2, FLYING = 3;
 	private boolean disciples = false;
 	@Override public Faction faction() { return Faction.ORTHODOX; }

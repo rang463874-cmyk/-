@@ -23,7 +23,7 @@ import com.watabou.utils.Random;
 //Xianxia: 탈혼 수사 (demonic soul devourer): its soul bolts tear qi out of the hero and feed on it.
 public class SoulDevourer extends UpperMob {
 	{
-		spriteClass = UpperSprites.Warlock.class;
+		spriteClass = NpcSprites.UpSoulDevourer.class;
 		properties.add(Property.DEMONIC);
 	}
 	@Override public Faction faction() { return Faction.DEMONIC; }

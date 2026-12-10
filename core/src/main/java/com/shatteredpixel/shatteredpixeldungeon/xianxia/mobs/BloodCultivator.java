@@ -22,7 +22,7 @@ import com.watabou.utils.Random;
 
 //Xianxia: 혈마 수사 (demonic blood cultivator): drinks the blood it spills, fiercer when wounded.
 public class BloodCultivator extends UpperMob {
-	{ spriteClass = UpperSprites.Senior.class; }
+	{ spriteClass = NpcSprites.UpBloodCultivator.class; }
 	@Override public Faction faction() { return Faction.DEMONIC; }
 	@Override public int tintColor() { return 0xB0101A; }
 	@Override protected float hpFactor() { return 1.1f; }

@@ -22,7 +22,7 @@ import com.watabou.utils.Random;
 
 //Xianxia: 진법사 (orthodox formation master): traps the hero in a binding formation and wards its allies.
 public class FormationMaster extends UpperMob {
-	{ spriteClass = UpperSprites.Guard.class; }
+	{ spriteClass = NpcSprites.UpFormationMaster.class; }
 	private int formCd = 3;
 	@Override public Faction faction() { return Faction.ORTHODOX; }
 	@Override public int tintColor() { return 0x7FA8FF; }

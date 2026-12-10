@@ -22,7 +22,7 @@ import com.watabou.utils.Random;
 
 //Xianxia: 부록사 (orthodox talisman cultivator): keeps its distance and throws fire talismans.
 public class TalismanCultivator extends UpperMob {
-	{ spriteClass = UpperSprites.Thief.class; }
+	{ spriteClass = NpcSprites.UpTalismanCultivator.class; }
 	@Override public Faction faction() { return Faction.ORTHODOX; }
 	@Override public int tintColor() { return 0xFFE08A; }
 	@Override protected float hpFactor() { return 0.75f; }

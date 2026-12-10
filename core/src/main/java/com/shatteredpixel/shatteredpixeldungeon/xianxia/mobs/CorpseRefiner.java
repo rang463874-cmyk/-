@@ -22,7 +22,7 @@ import com.watabou.utils.Random;
 
 //Xianxia: 연시 수사 (demonic corpse refiner): raises refined corpses (강시) and hangs back behind them.
 public class CorpseRefiner extends UpperMob {
-	{ spriteClass = UpperSprites.Warlock.class; }
+	{ spriteClass = NpcSprites.UpCorpseRefiner.class; }
 	private int raiseCd = 2;
 	@Override public Faction faction() { return Faction.DEMONIC; }
 	@Override public int tintColor() { return 0x5FBF6A; }

@@ -80,10 +80,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   the mirror room's brazier.
 - Dec 10 2026 (0.22.3): the owner's sprites for the gu jar, gu insect and gu king, the power tower, two fanatic pilgrims and
   the ghost soldier, the three calamity remnants and the sword cultivator.
+- Dec 10 2026 (0.22.5): the owner's sprites (drawn at vanilla dot size) for the upper-realm monsters but the thunder hawk and
+  the three upper bosses.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.4 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1037 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22.5 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1038 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -442,6 +444,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.22.4 (Dec 10 2026): crash fix: `ArtsBook.act`'s formation search ran right after a floor change, before the hero's
   `fieldOfView` was resized for the new floor (17x17 side floor -> a big floor: ArrayIndexOutOfBounds in `Hero.search`);
   it now waits until `ArtsBook.searchable` (fov length = level length).
+- 0.22.5 (Dec 10 2026): `npc_art/up_{talisman,formation,bloodcult,corpse,jiangshi,souldevourer,bloodwolf,ninetail}.png`,
+  `boss_{flooddragon,bloodsea,swordimmortal}.png` (chunky pixel art; sparkle box bottom-right painted over; detected pitch) ->
+  `NpcSprites.Up<Class>` for TalismanCultivator/FormationMaster/BloodCultivator/CorpseRefiner/Jiangshi/SoulDevourer/BloodWolf/
+  NineTailFox/FloodDragonKing/BloodSeaPatriarch/SwordImmortal (heights 15/16/16/15/15/15/9/16/22/20/19). ThunderHawk keeps
+  the tinted bat; `FactionMobs.YaoPursuer`/`DemonicPursuer` pin their old Ripper/Senior looks.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

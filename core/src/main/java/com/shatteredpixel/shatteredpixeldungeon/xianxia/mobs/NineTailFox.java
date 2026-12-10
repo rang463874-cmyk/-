@@ -22,7 +22,7 @@ import com.watabou.utils.Random;
 
 //Xianxia: 구미호 (nine-tailed fox, a yao beast in human guise): charms from afar, feeds on the charmed, slips away once when hurt.
 public class NineTailFox extends UpperMob {
-	{ spriteClass = UpperSprites.Succubus.class; }
+	{ spriteClass = NpcSprites.UpNineTailFox.class; }
 	private int charmCd = 2;
 	private boolean blinked = false;
 	@Override public Faction faction() { return Faction.YAO; }

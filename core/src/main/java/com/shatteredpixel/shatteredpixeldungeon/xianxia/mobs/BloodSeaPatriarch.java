@@ -25,7 +25,7 @@ import java.util.ArrayList;
 //chain that drags the hero in and tears out qi, refined corpses; enraged, it devours its own corpses to heal.
 public class BloodSeaPatriarch extends UpperBoss {
 	{
-		spriteClass = UpperSprites.Warlock.class;
+		spriteClass = NpcSprites.UpBloodSeaPatriarch.class;
 		properties.add(Property.DEMONIC);
 	}
 	private static final int SEA = 0, CHAIN = 1, CORPSES = 2, FEAST = 3;

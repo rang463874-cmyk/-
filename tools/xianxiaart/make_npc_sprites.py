@@ -69,6 +69,17 @@ PICTURES = {
     "remnant_fire": None,        # 화재 잔상
     "remnant_thunder": None,     # 뇌재 잔상
     "sword_cultivator": None,    # 검수
+    "up_talisman": None,         # 부록사 (from here on: chunky pixel art at vanilla dot size)
+    "up_formation": None,        # 진법사
+    "up_bloodcult": None,        # 혈마 수사
+    "up_corpse": None,           # 연시 수사
+    "up_jiangshi": None,         # 강시
+    "up_souldevourer": None,     # 탈혼 수사
+    "up_bloodwolf": None,        # 혈랑
+    "up_ninetail": None,         # 구미호
+    "boss_flooddragon": None,    # 교룡왕
+    "boss_bloodsea": None,       # 혈해마존
+    "boss_swordimmortal": None,  # 검선
 }
 
 # islands smaller than this share of the biggest part are dropped (default 3%); the guardian's four orbs and the

@@ -1002,6 +1002,7 @@ public class FactionMobs {
 
 	/** 만요 상회 사냥꾼: a guild's hunting wolf */
 	public static class YaoPursuer extends BloodWolf implements Pursuer {
+		{ spriteClass = UpperSprites.Ripper.class; }  //만요 상회 사냥꾼 has no picture yet; its parent's art is its own
 		protected int lvl;
 		public YaoPursuer() { super(); lvl = Math.max(1, Dungeon.depth); applyStats(true); }
 		@Override protected void applyStats(boolean setHP) { if (!scaled(this, lvl, setHP)) super.applyStats(setHP); }
@@ -1031,6 +1032,7 @@ public class FactionMobs {
 
 	/** 암시장 추살자: a demonic assassin of the black market */
 	public static class DemonicPursuer extends BloodCultivator implements Pursuer {
+		{ spriteClass = UpperSprites.Senior.class; }  //암시장 추살자 has no picture yet; its parent's art is its own
 		protected int lvl;
 		public DemonicPursuer() { super(); lvl = Math.max(1, Dungeon.depth); applyStats(true); }
 		@Override protected void applyStats(boolean setHP) { if (!scaled(this, lvl, setHP)) super.applyStats(setHP); }

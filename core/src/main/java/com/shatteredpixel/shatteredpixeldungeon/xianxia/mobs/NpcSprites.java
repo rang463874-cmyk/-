@@ -407,4 +407,72 @@ public class NpcSprites {
 		@Override protected String asset() { return "sprites/xianxia_sword_cultivator.png"; }
 		@Override protected float drawHeight() { return 15f; }
 	}
+
+	// Xianxia 0.22.5: upper realm monsters and bosses (chunky pixel art at vanilla dot size)
+
+	/** 부록사 */
+	public static class UpTalismanCultivator extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_talisman.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 진법사 */
+	public static class UpFormationMaster extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_formation.png"; }
+		@Override protected float drawHeight() { return 16f; }
+	}
+
+	/** 혈마 수사 */
+	public static class UpBloodCultivator extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_bloodcult.png"; }
+		@Override protected float drawHeight() { return 16f; }
+	}
+
+	/** 연시 수사 */
+	public static class UpCorpseRefiner extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_corpse.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 강시 */
+	public static class UpJiangshi extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_jiangshi.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 탈혼 수사 */
+	public static class UpSoulDevourer extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_souldevourer.png"; }
+		@Override protected float drawHeight() { return 15f; }
+	}
+
+	/** 혈랑 */
+	public static class UpBloodWolf extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_bloodwolf.png"; }
+		@Override protected float drawHeight() { return 9f; }
+	}
+
+	/** 구미호 */
+	public static class UpNineTailFox extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_up_ninetail.png"; }
+		@Override protected float drawHeight() { return 16f; }
+	}
+
+	/** 교룡왕 */
+	public static class UpFloodDragonKing extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_flooddragon.png"; }
+		@Override protected float drawHeight() { return 22f; }
+	}
+
+	/** 혈해마존 */
+	public static class UpBloodSeaPatriarch extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_bloodsea.png"; }
+		@Override protected float drawHeight() { return 20f; }
+	}
+
+	/** 검선 */
+	public static class UpSwordImmortal extends ArtSprite {
+		@Override protected String asset() { return "sprites/xianxia_boss_swordimmortal.png"; }
+		@Override protected float drawHeight() { return 19f; }
+	}
 }

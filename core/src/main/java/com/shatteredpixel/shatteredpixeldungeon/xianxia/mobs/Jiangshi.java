@@ -23,7 +23,7 @@ import com.watabou.utils.Random;
 //Xianxia: 강시 (refined corpse), raised by corpse refiners and the blood sea patriarch: tough, plain, gives nothing.
 public class Jiangshi extends UpperMob {
 	{
-		spriteClass = UpperSprites.Ghoul.class;
+		spriteClass = NpcSprites.UpJiangshi.class;
 		properties.add(Property.UNDEAD);
 		lootChance = 0;
 	}

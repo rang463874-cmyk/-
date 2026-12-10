@@ -23,7 +23,7 @@ import com.watabou.utils.Random;
 //Xianxia: 혈랑 (blood wolf, a yao beast): swift, hunts in packs (UpperRealmLevel adds packmates), its bites bleed.
 public class BloodWolf extends UpperMob {
 	{
-		spriteClass = UpperSprites.Ripper.class;
+		spriteClass = NpcSprites.UpBloodWolf.class;
 		baseSpeed = 2f;
 	}
 	@Override public Faction faction() { return Faction.YAO; }
