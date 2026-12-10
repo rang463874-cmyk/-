@@ -613,3 +613,22 @@ im.paste(Image.new('RGBA', (16, 16)), (5 * 16, (ROW + 16) * 16))
 im.paste(boss_loot('thunder'), (5 * 16, (ROW + 16) * 16))
 im.save(PNG)
 print('items.png', im.size)
+
+# ---- 0.22: 영물낭 (spirit satchel), ItemSpriteSheet.SPIRIT_SATCHEL = row 49 col 6 ----
+def satchel():
+    im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+    O = (30, 20, 15, 255)
+    d.polygon([(3, 5), (12, 5), (14, 14), (1, 14)], fill=O)
+    d.polygon([(4, 6), (11, 6), (13, 13), (2, 13)], fill=(70, 130, 80, 255))      # jade-green cloth
+    d.line((3, 10, 12, 10), fill=(50, 100, 60, 255))
+    d.rectangle((5, 2, 10, 5), fill=O); d.rectangle((6, 3, 9, 4), fill=(70, 130, 80, 255))
+    d.line((4, 5, 11, 5), fill=(220, 190, 90, 255))                                # gold cord
+    d.line((7, 8, 7, 12), fill=(120, 200, 110, 255))                               # a leaf
+    d.ellipse((7, 7, 10, 10), fill=(140, 220, 120, 255))
+    d.rectangle((3, 11, 5, 13), fill=(230, 210, 140, 255)); d.point((4, 12), fill=(200, 40, 40, 255))  # a talisman tip
+    return im
+
+im.paste(Image.new('RGBA', (16, 16)), (6 * 16, (ROW + 16) * 16))
+im.paste(satchel(), (6 * 16, (ROW + 16) * 16))
+im.save(PNG)
+print('items.png', im.size)

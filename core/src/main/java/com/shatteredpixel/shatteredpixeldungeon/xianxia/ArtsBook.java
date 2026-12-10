@@ -41,6 +41,8 @@ public class ArtsBook extends Buff {
 
 	//0.19: once-per-floor rank effects (depth x 100 + branch)
 	public int guardSave = -1, bloodSave = -1;
+	//0.22: the spirit satchel was handed out (start kit, or once for older saves)
+	public boolean satchelGiven = false;
 
 	public static ArtsBook get(Hero hero){
 		return Buff.affect(hero, ArtsBook.class);
@@ -131,6 +133,11 @@ public class ArtsBook extends Buff {
 				}
 				trialTurns = Art.eyeTurns(r);
 				GLog.h(Messages.get(this, "trial_eye", a.title(), trialTurns));
+				break;
+			case HARVEST:
+				trialLeft = Art.harvestCount(r);
+				trialTurns = Art.harvestTurns(r);
+				GLog.h(Messages.get(this, "trial_harvest", a.title(), trialLeft, trialTurns));
 				break;
 			case PILL:
 				pills = pickPills(r);
@@ -224,6 +231,13 @@ public class ArtsBook extends Buff {
 			passTrial(a);
 			return;
 		}
+	}
+
+	/** 0.22 Herbalism: a herb of the hero's garden ripened */
+	public void onHarvest(){
+		Art a = trial();
+		if (a == null || a.trialKind() != Art.TrialKind.HARVEST) return;
+		if (--trialLeft <= 0) passTrial(a);
 	}
 
 	/** InnerWorld: the duel ended */
@@ -343,6 +357,7 @@ public class ArtsBook extends Buff {
 		bundle.put("pills", pills);
 		bundle.put("guard_save", guardSave);
 		bundle.put("blood_save", bloodSave);
+		bundle.put("satchel_given", satchelGiven);
 	}
 
 	@Override
@@ -370,6 +385,7 @@ public class ArtsBook extends Buff {
 		pills = bundle.contains("pills") ? bundle.getStringArray("pills") : new String[0];
 		guardSave = bundle.contains("guard_save") ? bundle.getInt("guard_save") : -1;
 		bloodSave = bundle.contains("blood_save") ? bundle.getInt("blood_save") : -1;
+		satchelGiven = bundle.getBoolean("satchel_given");
 	}
 
 	@Override

@@ -73,10 +73,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 9 2026 (0.21.7): the owner's sprites for lower-realm monsters 1..6 of `docs/MONSTER_ART_TODO.md` (the list of
   monsters still without art, with concept and look, that the owner draws from).
 - Dec 9 2026 (0.21.8): the owner's sprites for lower-realm monsters 7..11 (with the ley flag and the blood ghost).
+- Dec 10 2026 (0.22): the spell art raises spell damage too; meditation gives half the exp; far weaker monsters still give
+  some exp; a side bag for spirit herbs, talismans and formation disks in the start kit; a herb-growing art (영식) and
+  planting spells by realm so herb ingredients are easy to get (design and numbers Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.21.8, `appVersionCode` 1032 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.22, `appVersionCode` 1033 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -406,6 +409,17 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   when the border is green) `npc_art/mob_{bloodshade,leygolem,leyflag,pillmutant,hexer,thunderjiao}.png` (golem and flag
   split from one picture; detected pitch, jiao 12) -> `NpcSprites.BloodShade/BloodGhost (11, alpha 0.7)/LeyGolem/LeyFlag/
   PillMutant/Hexer/ThunderJiao` (heights 15/11/19/15/16/17/18).
+
+- 0.22 (Dec 10 2026): `Spell.artDamage` (+8% per spell art power) in `Spell.damage`; `XianxiaHooks.meditationTurns` x2;
+  `killExp` past 2x maxLvl = x max(0.2, 2maxLvl/lvl) instead of 0. `xianxia/items/SpiritSatchel` (Bag, 30, herbs/talismans/
+  disks, icon `ItemSpriteSheet.SPIRIT_SATCHEL` = row 49 col 6, its own ItemSprite as the WndBag/InventoryPane tab) from
+  `XianxiaHooks.initHero` and once for old saves via `ArtsBook.satchelGiven` in `tick`. `Art.HERBALISM` (13th, appended:
+  saves keep their arrays) with `TrialKind.HARVEST` (`harvestCount/Turns`, `ArtsBook.onHarvest`). `xianxia/Herbalism`:
+  `Garden` blob (value = turns x 8 + quality; ripens into `SpiritHerb.randomHerb(quality)` on its tile), `cast`/`plant`/
+  `canPlant`, `growTurns`, rank effects (cost/cooldown, extra herb, qi, seed, wild seedlings in `tick`, herb heal via
+  ArtPerks.onHerb). Six `Spell`s `Form.PLANT` (Effects PLANT/GROWTH/BLOOM, grades 0..5; `freeSlot()` = no slot needed,
+  `DaoBook.slotted` true once known; `qiCost`; no CastAim); SOW_SPIRIT known by everyone (onInitHero + every load);
+  `DaoLoot.random` gives grades 4-5 (planting only) a third of the time when the roll passes 3.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

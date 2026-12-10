@@ -99,9 +99,14 @@ public abstract class SpiritHerb extends Item {
 
 	/** mostly common herbs, a third uncommon, 3% the dragon blood fruit */
 	public static Item randomHerb() {
+		return randomHerb(0);
+	}
+
+	/** 0.22: garden herbs of a better quality (the planting spell's grade) are rarer kinds more often */
+	public static Item randomHerb(int quality) {
 		int roll = Random.Int(100);
-		if (roll < 3) return new DragonFruit();
-		Class<?>[] pool = roll < 35 ? UNCOMMON : COMMON;
+		if (roll < 3 + 3 * quality) return new DragonFruit();
+		Class<?>[] pool = roll < 35 + 8 * quality ? UNCOMMON : COMMON;
 		try {
 			return (Item) pool[Random.Int(pool.length)].newInstance();
 		} catch (Exception e) {

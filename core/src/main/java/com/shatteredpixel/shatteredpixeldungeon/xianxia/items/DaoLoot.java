@@ -43,7 +43,16 @@ public class DaoLoot {
 	public static Item random(int depth, int bonus) {
 		//spells stop at heaven grade; upper floors favour methods a little more
 		boolean upper = XianxiaHooks.isUpper(depth);
-		return Random.Int(100) < (upper ? 50 : 35) ? method(rollGrade(depth, bonus)) : spell(Math.min(3, rollGrade(depth, bonus)));
+		if (Random.Int(100) < (upper ? 50 : 35)) return method(rollGrade(depth, bonus));
+		int g = rollGrade(depth, bonus);
+		//0.22: past heaven grade only the planting spells exist (영식 술법 4-5)
+		if (g > 3 && hasSpellOf(g) && Random.Int(3) == 0) return spell(g);
+		return spell(Math.min(3, g));
+	}
+
+	private static boolean hasSpellOf(int grade) {
+		for (Spell s : Spell.values()) if (s.grade == grade) return true;
+		return false;
 	}
 
 	public static MethodManual method(int grade) {

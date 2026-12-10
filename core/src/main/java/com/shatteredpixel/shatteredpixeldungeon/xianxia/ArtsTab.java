@@ -207,6 +207,7 @@ public class ArtsTab extends Component {
 				if (!book.trialGradeMet()) s += " " + Messages.get(ArtsTab.class, "status_chain_grade", Messages.get(ArtsBook.class, "tgrade_" + Art.chainGrade(r)));
 				return s;
 			case EYE:        return Messages.get(ArtsTab.class, "status_eye", Math.max(0, book.eyeDistance()), book.trialTurns());
+			case HARVEST:    return Messages.get(ArtsTab.class, "status_harvest", Math.max(0, book.trialLeft()), book.trialTurns());
 			case PILL: default:
 				return Messages.get(ArtsTab.class, "status_pill", book.pillNames(), book.trialTurns());
 		}
@@ -225,6 +226,8 @@ public class ArtsTab extends Component {
 				return Messages.get(ArtsTab.class, "info_chain", Art.chainCount(r), Messages.get(ArtsBook.class, "tgrade_" + Art.chainGrade(r)), Art.chainTurns(r));
 			case EYE:
 				return Messages.get(ArtsTab.class, "info_eye", Art.eyeTurns(r));
+			case HARVEST:
+				return Messages.get(ArtsTab.class, "info_harvest", Art.harvestCount(r), Art.harvestTurns(r));
 			case PILL: default:
 				return Messages.get(ArtsTab.class, "info_pill", Art.pillTurns(r));
 		}
@@ -237,7 +240,8 @@ public class ArtsTab extends Component {
 				return Messages.get(ArtsTab.class, "eff_weapon", pct6, pct4);
 			case GUARD:         return Messages.get(ArtsTab.class, "eff_guard", Math.round(p));
 			case MOVEMENT:      return Messages.get(ArtsTab.class, "eff_move", pct4);
-			case SPELL:         return Messages.get(ArtsTab.class, "eff_spell", pct6);
+			case SPELL:         return Messages.get(ArtsTab.class, "eff_spell", pct6, pct4, Math.round(8 * p));
+			case HERBALISM:     return Messages.get(ArtsTab.class, "eff_herbalism", pct6, Math.round(3 * p));
 			case TALISMAN:      return Messages.get(ArtsTab.class, "eff_talisman", Math.round(3 * p));
 			case FORMATION:     return Messages.get(ArtsTab.class, "eff_formation", Math.round(3 * p));
 			case ALCHEMY:       return Messages.get(ArtsTab.class, "eff_alchemy", Math.round(3 * p));

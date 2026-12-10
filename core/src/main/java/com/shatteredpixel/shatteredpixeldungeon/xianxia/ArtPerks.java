@@ -460,6 +460,7 @@ public class ArtPerks {
 
 	public static void onHerb(Hero h) {
 		if (has(h, Art.ALCHEMY, 5)) heal(h, Math.round(h.HT * 0.1f));
+		Herbalism.onHerbEaten(h); //0.22
 	}
 
 	// ================= buffs =================

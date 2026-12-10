@@ -208,8 +208,10 @@ public class XianxiaHooks {
 	public static int killExp(int baseExp, int maxLvl, int vanillaExp){
 		Hero h = hero();
 		if (h == null || !h.heroClass.isXianxia()) return vanillaExp;
-		if (baseExp <= 0 || h.lvl > maxLvl * 2) return 0;
+		if (baseExp <= 0) return 0;
 		float e = baseExp * KILL_EXP;
+		//0.22 (owner): far weaker foes still give something: full up to 2x maxLvl, then 2maxLvl/lvl, at least 20%
+		if (h.lvl > maxLvl * 2) e *= Math.max(0.2f, maxLvl * 2f / h.lvl);
 		if (h.heroClass == HeroClass.DEMONIC) e *= 2f; //the demonic path cultivates through slaughter
 		e *= Origin.killExpMult(h);
 		return Math.max(1, Math.round(e));
@@ -217,7 +219,7 @@ public class XianxiaHooks {
 
 	//meditation: turns of rest it takes to gain one level (before class factors)
 	public static float meditationTurns(Hero h){
-		return 120f + 20f * Realm.of(h.lvl).ordinal();
+		return 2f * (120f + 20f * Realm.of(h.lvl).ordinal()); //0.22 (owner): meditation gives half as much
 	}
 
 	public static float meditationFactor(Hero h){
@@ -357,12 +359,15 @@ public class XianxiaHooks {
 		Rebirth.onInitHero(h);
 		Origin.onInitHero(h);
 		DaoBook.onInitHero(h);
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritSatchel.grant(h); //0.22 (owner): the start kit's spirit satchel
 	}
 
 	//Hero.act, every turn
 	public static void tick(Hero h){
 		if (!h.heroClass.isXianxia()) return;
 		ArtPerks.tick(h); //0.19
+		Herbalism.tick(h); //0.22
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritSatchel.grant(h); //0.22: older saves get the satchel once
 		InnerWorld.tick(h);
 		FactionShops.tick(h); //0.21: pursuers
 		DaoCodex.sync(h); //0.16: the catalog's dao page

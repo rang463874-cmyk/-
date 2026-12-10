@@ -67,6 +67,7 @@ public class DaoBook extends Buff {
 		b.knownM[first.ordinal()] = true;
 		b.slotted[Spell.QI_BOLT.ordinal()] = true;
 		b.knownS[Spell.QI_BOLT.ordinal()] = true;
+		b.knownS[Spell.SOW_SPIRIT.ordinal()] = true; //0.22: everyone knows how to sow a spirit herb
 		SpiritRoot r = SpiritRoot.get(h);
 		if (r != null) {
 			for (Spell s : Spell.values()) {
@@ -165,24 +166,26 @@ public class DaoBook extends Buff {
 	}
 
 	public boolean slotted(Spell s) {
+		if (s.freeSlot()) return knownS[s.ordinal()]; //0.22: planting spells need no slot
 		return slotted[s.ordinal()];
 	}
 
 	public int slottedCount() {
 		int n = 0;
-		for (boolean b : slotted) if (b) n++;
+		for (Spell s : Spell.values()) if (slotted[s.ordinal()] && !s.freeSlot()) n++;
 		return n;
 	}
 
 	public java.util.ArrayList<Spell> slottedSpells() {
 		java.util.ArrayList<Spell> list = new java.util.ArrayList<>();
 		Hero h = (Hero) target;
-		for (Spell s : Spell.values()) if (slotted[s.ordinal()] && knownS[s.ordinal()] && s.learnable(h)) list.add(s);
+		for (Spell s : Spell.values()) if (slotted(s) && knownS[s.ordinal()] && s.learnable(h)) list.add(s);
 		return list;
 	}
 
 	/** returns false when the slots are full */
 	public boolean toggle(Spell s) {
+		if (s.freeSlot()) return true; //0.22: always at hand
 		int i = s.ordinal();
 		if (slotted[i]) {
 			slotted[i] = false;
@@ -204,6 +207,7 @@ public class DaoBook extends Buff {
 
 	public void onCast(Spell s) {
 		cool[s.ordinal()] = target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero ? ArtPerks.spellCooldown((com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) target, s.cooldown) : s.cooldown;
+		if (s.freeSlot() && target instanceof Hero) cool[s.ordinal()] = Herbalism.cooldown((Hero) target, cool[s.ordinal()]); //0.22
 		Gongfa g = main();
 		if (g != null && g.element != null && s.element != null && g.element.base() == s.element.base()) addExp(1f);
 	}
@@ -514,5 +518,6 @@ public class DaoBook extends Buff {
 			if (main >= 0) knownM[main] = true;
 			for (int i = 0; i < slotted.length; i++) if (slotted[i]) knownS[i] = true;
 		}
+		knownS[Spell.SOW_SPIRIT.ordinal()] = true; //0.22: older saves learn the first planting spell too
 	}
 }

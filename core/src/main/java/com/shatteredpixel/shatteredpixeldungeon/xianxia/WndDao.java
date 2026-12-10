@@ -265,7 +265,8 @@ public class WndDao extends WndTabbed {
 				String lock = book.knows(spell) ? spell.lockReason(h) : Messages.get(WndDao.class, "need_slip");
 				final boolean slotted = book.slotted(spell);
 				if (lock != null) msg.append("\n\n").append(lock);
-				String[] opts = lock != null && !slotted ? new String[0]
+				if (spell.freeSlot()) msg.append("\n\n").append(Messages.get(WndDao.class, "free_slot")); //0.22
+				String[] opts = (lock != null && !slotted) || spell.freeSlot() ? new String[0]
 						: new String[]{Messages.get(WndDao.class, slotted ? "unslot" : "slot")};
 				GameScene.show(new WndOptions(spell.title(), msg.toString(), opts) {
 					@Override

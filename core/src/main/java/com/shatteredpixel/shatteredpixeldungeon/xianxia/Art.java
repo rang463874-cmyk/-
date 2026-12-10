@@ -25,7 +25,9 @@ public enum Art {
 	FORMATION       (20f),
 	ALCHEMY         (20f),
 	BEAST           (3f),
-	BLOOD           (5f);
+	BLOOD           (5f),
+	//0.22 (owner): 영식, growing spirit herbs with the planting spells (xianxia/Herbalism)
+	HERBALISM       (12f);
 
 	public static final float MAX_EXP = 100f;
 	public static final int MAX_RANK = Realm.values().length - 1;
@@ -42,7 +44,8 @@ public enum Art {
 		COMPREHEND, //spells: learn spells of a higher grade, then cast one
 		CHAIN,      //talismans: burn different talismans one after another in time
 		EYE,        //formations: find the hidden formation eye on the floor
-		PILL        //alchemy: brew one of the pills the furnace asks for
+		PILL,       //alchemy: brew one of the pills the furnace asks for
+		HARVEST     //0.22 herbalism: harvest spirit herbs from the hero's own garden in time
 	}
 
 	public TrialKind trialKind(){
@@ -51,6 +54,7 @@ public enum Art {
 			case TALISMAN:  return TrialKind.CHAIN;
 			case FORMATION: return TrialKind.EYE;
 			case ALCHEMY:   return TrialKind.PILL;
+			case HERBALISM: return TrialKind.HARVEST;
 			default:        return TrialKind.INNER;
 		}
 	}
@@ -69,6 +73,10 @@ public enum Art {
 
 	// ---- the formation art ----
 	public static int eyeTurns(int rank){ return 300 + 40 * rank; }
+
+	// ---- the herbalism art: herbs to harvest from the garden ----
+	public static int harvestCount(int rank){ return 3 + rank; }
+	public static int harvestTurns(int rank){ return 400 + 50 * rank; }
 
 	// ---- the alchemy art ----
 	public static int pillTurns(int rank){ return 1500 + 100 * rank; }

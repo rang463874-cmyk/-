@@ -818,6 +818,7 @@ public class ItemSpriteSheet {
 	public static final int XIANXIA_PILLS3  = xy(1, 38);  //Xianxia 0.10: pills (Elixir.icon 19+) +0..+18 (rows 38-39)
 	public static final int TALISMANS       = xy(1, 40);  //Xianxia 0.11: talismans (부적) +0..+28 (rows 40-41)
 	public static final int TREASURES       = xy(1, 42);  //Xianxia 0.13: treasures (법보) +0..+89 (rows 42-47)
+	public static final int SPIRIT_SATCHEL  = xy(7, 49);  //Xianxia 0.22: 영물낭 (row 49, col 6)
 	public static final int STORAGE_POUCH   = xy(1, 49);  //Xianxia 0.16: storage pouches, tier 1..8 -> +0..7
 	public static final int MONSTER_LOOT    = xy(1, 48);  //Xianxia 0.14: lower monsters' materials +0..4, treasure materials +5..9, gu king core +10
 	static{

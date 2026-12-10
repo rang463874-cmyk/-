@@ -129,16 +129,38 @@ public enum Spell {
 	THUNDER_LIGHT   (Element.THUNDER, 2, Form.BOLT,   11,  5,  1.9f, Effect.CHAIN,    4),
 	HEAVEN_THUNDER  (Element.THUNDER, 3, Form.RAIN,   20,  12, 2.2f, Effect.SHOCK,    2),
 	CYCLONE         (Element.WIND,    1, Form.RAIN,   8,   7,  0.8f, Effect.PULL,     2),
-	WIND_GOD        (Element.WIND,    2, Form.SELF,   12,  20, 0.6f, Effect.TORNADO,  0);
+	WIND_GOD        (Element.WIND,    2, Form.SELF,   12,  20, 0.6f, Effect.TORNADO,  0),
 
-	public enum Form { BOLT, BLAST, LINE, NOVA, RAIN, SELF, BLINK, SUMMON;
+	//0.22 (owner): 영식 술법, planting spells by realm (power = seedlings, size = radius; Herbalism grows them).
+	//They need no spell slot and grades 4-5 are found only in the upper realm.
+	SOW_SPIRIT      (Element.WOOD,    0, Form.PLANT,  4,   30, 1f,   Effect.PLANT,    0),
+	SPIRIT_RAIN     (Element.WATER,   1, Form.PLANT,  8,   40, 3f,   Effect.GROWTH,   1),
+	FERTILE_EARTH   (Element.EARTH,   2, Form.PLANT,  12,  50, 4f,   Effect.PLANT,    2),
+	MYRIAD_GROWTH   (Element.WOOD,    3, Form.PLANT,  16,  60, 5f,   Effect.BLOOM,    2),
+	HUNDRED_HERBS   (Element.WOOD,    4, Form.PLANT,  22,  70, 7f,   Effect.GROWTH,   2),
+	IMMORTAL_GARDEN (Element.WOOD,    5, Form.PLANT,  28,  80, 9f,   Effect.BLOOM,    3);
+
+	public enum Form { BOLT, BLAST, LINE, NOVA, RAIN, SELF, BLINK, SUMMON, PLANT;
 		public boolean targeted() { return this != NOVA && this != SELF && this != SUMMON; }
 	}
 
 	public enum Effect { NONE, BURN, BLEED, ROOT, POISON, CHILL, FROST, STUN, CRIPPLE, KNOCK, VERTIGO, SLOW, CHAIN,
 		BARRIER, HEAL, REGEN, CLEANSE, HASTE, INVIS, MIND,
 		//0.9 spirit arts
-		FIRE_STEP, SHOCK, PULL, TORNADO, QI_SPRING, GOLEM, FLOWER, INSECT }
+		FIRE_STEP, SHOCK, PULL, TORNADO, QI_SPRING, GOLEM, FLOWER, INSECT,
+		//0.22 planting
+		PLANT, GROWTH, BLOOM }
+
+	/** 0.22: planting spells are always at hand, without a slot */
+	public boolean freeSlot() {
+		return form == Form.PLANT;
+	}
+
+	/** the qi it costs now (spell art perks, herbalism perks) */
+	public int qiCost(Hero h) {
+		int c = ArtPerks.spellCost(h, cost);
+		return form == Form.PLANT ? Herbalism.spellCost(h, c) : c;
+	}
 
 	public static final int RAIN_RANGE = 8;
 
@@ -234,7 +256,13 @@ public enum Spell {
 
 	/** the average damage, for the descriptions */
 	public int damage(Hero h) {
-		return Math.max(1, Math.round(baseDamage(h) * power * efficiency(h)));
+		return Math.max(1, Math.round(baseDamage(h) * power * efficiency(h) * artDamage(h)));
+	}
+
+	/** 0.22 (owner): the spell art raises spell damage on top of the efficiency: +8% per rank and exp (power) */
+	public static float artDamage(Hero h) {
+		if (h == null || !h.heroClass.isXianxia()) return 1f;
+		return 1f + 0.08f * ArtsBook.get(h).power(Art.SPELL);
 	}
 
 	private int rollDamage(Hero h, float mult) {
@@ -272,6 +300,11 @@ public enum Spell {
 				sb.append("\n").append(Messages.get(Spell.class, "e_blink", size));
 				sb.append("\n").append(Messages.get(Spell.class, "e_fire_step", Math.round(fireBodyBonus(h) * 100), Math.round(dur(h, 6))));
 				break;
+			case PLANT: case GROWTH: case BLOOM:
+				sb.append("\n").append(Messages.get(Spell.class, "e_plant", Math.round(power), size, Herbalism.growTurns(h, this)));
+				if (effect != Effect.PLANT) sb.append("\n").append(Messages.get(Spell.class, "e_" + effect.name().toLowerCase()));
+				sb.append("\n").append(Messages.get(Spell.class, "e_herb_grade", Herbalism.qualityName(Herbalism.quality(h, this))));
+				break;
 			case QI_SPRING: sb.append("\n").append(Messages.get(Spell.class, "e_qi_spring", Math.round(springQi(h) * 10) / 10f, Math.round(dur(h, 10)))); break;
 			case TORNADO: sb.append("\n").append(Messages.get(Spell.class, "e_tornado", tornadoTurns(h), damage(h))); break;
 			case GOLEM: case FLOWER: case INSECT: {
@@ -294,7 +327,7 @@ public enum Spell {
 	// ---- casting ----
 
 	public boolean ready(Hero h) {
-		return DaoBook.get(h).cooldown(this) <= 0 && Qi.get(h).current() >= ArtPerks.spellCost(h, cost);
+		return DaoBook.get(h).cooldown(this) <= 0 && Qi.get(h).current() >= qiCost(h);
 	}
 
 	/** from the manual window (render thread) */
@@ -304,7 +337,7 @@ public enum Spell {
 			GLog.w(Messages.get(Spell.class, "cooling", title(), book.cooldown(this)));
 			return;
 		}
-		if (Qi.get(hero).current() < ArtPerks.spellCost(hero, cost)) {
+		if (Qi.get(hero).current() < qiCost(hero)) {
 			GLog.w(Messages.get(Technique.class, "no_qi", Qi.get(hero).kind().title()));
 			return;
 		}
@@ -328,11 +361,11 @@ public enum Spell {
 				return Messages.get(Spell.class, "prompt", title());
 			}
 		});
-		CastAim.start(this);
+		if (form != Form.PLANT) CastAim.start(this); //0.22: planting aims at the ground, not at a foe
 	}
 
 	private void paid(Hero hero) {
-		Qi.get(hero).pay(ArtPerks.spellCost(hero, cost));
+		Qi.get(hero).pay(qiCost(hero));
 		DaoBook.get(hero).onCast(this);
 		ArtPerks.onSpell(hero, this); //0.19
 		ArtsBook.get(hero).onSpellCast(this); //0.19: the spell art's comprehension
@@ -370,6 +403,22 @@ public enum Spell {
 
 	private void cast(final Hero hero, final int cell) {
 		switch (form) {
+			case PLANT:
+				if (cell < 0 || !Dungeon.level.heroFOV[cell] || Dungeon.level.distance(hero.pos, cell) > RAIN_RANGE) {
+					GLog.w(Messages.get(Technique.class, "bad_cell"));
+					return;
+				}
+				if (!Herbalism.canPlant(hero, this, cell)) {
+					GLog.w(Messages.get(Spell.class, "no_soil"));
+					return;
+				}
+				paid(hero);
+				Herbalism.cast(hero, this, cell);
+				hero.sprite.zap(cell);
+				Sample.INSTANCE.play(Assets.Sounds.PLANT);
+				hero.spendAndNext(1f);
+				return;
+
 			case SELF:
 				paid(hero);
 				selfEffect(hero);

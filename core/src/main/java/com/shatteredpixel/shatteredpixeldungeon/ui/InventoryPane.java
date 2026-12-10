@@ -488,7 +488,9 @@ public class InventoryPane extends Component {
 	}
 
 	private Image bagIcon(Bag bag ) {
-		if (bag instanceof VelvetPouch) {
+		if (bag instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritSatchel) { //Xianxia 0.22: the spirit satchel's tab
+			return new com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite(bag);
+		} else if (bag instanceof VelvetPouch) {
 			return Icons.get( Icons.SEED_POUCH );
 		} else if (bag instanceof ScrollHolder) {
 			return Icons.get( Icons.SCROLL_HOLDER );
