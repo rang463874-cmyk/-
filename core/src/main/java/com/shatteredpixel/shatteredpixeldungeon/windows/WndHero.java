@@ -55,7 +55,7 @@ import java.util.Locale;
 public class WndHero extends WndTabbed {
 	
 	private static final int WIDTH		= 120;
-	private static final int HEIGHT		= 150; //Xianxia: room for the realm line and the breakthrough button (was 120)
+	private static final int HEIGHT		= 160; //Xianxia: room for the realm and age lines and the breakthrough button (was 120)
 	
 	private StatsTab stats;
 	private TalentsTab talents;
@@ -230,6 +230,8 @@ public class WndHero extends WndTabbed {
 			//Xianxia: the realm, the bottleneck and the breakthrough
 			if (hero.heroClass.isXianxia()) {
 				statSlot( Messages.get(WndHero.class, "realm"), com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.fullName(hero.lvl) );
+				com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan life = com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan.get(hero); //Xianxia 0.24
+				if (life != null) statSlot( Messages.get(WndHero.class, "age"), life.line() );
 				if (com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.isPeak(hero.lvl) && hero.exp >= hero.maxExp()) {
 					statSlot( Messages.get(this, "exp"), Messages.get(WndHero.class, "exp_full") );
 				} else {

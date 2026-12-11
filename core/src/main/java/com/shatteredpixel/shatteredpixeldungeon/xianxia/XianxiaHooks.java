@@ -237,7 +237,7 @@ public class XianxiaHooks {
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h))
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h))
 				+ com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Marrow.bonus(h);
 	}
 
@@ -359,6 +359,7 @@ public class XianxiaHooks {
 		Rebirth.onInitHero(h);
 		Origin.onInitHero(h);
 		Destiny.onInitHero(h); //0.23 (owner): innate fates, picked on the first turn
+		Lifespan.ensure(h); //0.24 (owner): lifespan
 		DaoBook.onInitHero(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.SpiritSatchel.grant(h); //0.22 (owner): the start kit's spirit satchel
 	}
@@ -378,6 +379,7 @@ public class XianxiaHooks {
 			DaoBook.onInitHero(h);
 		}
 		Destiny.tick(h);
+		Lifespan.ensure(h); //0.24: older saves start at 16
 		if (Destiny.settled(h)) Origin.tick(h); //the origin window waits for the fates
 		Samsara.tick(h);
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.tick(h);
@@ -480,7 +482,7 @@ public class XianxiaHooks {
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h);
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h) * Lifespan.damageMult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;

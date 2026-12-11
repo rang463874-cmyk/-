@@ -117,7 +117,7 @@ public class Rebirth {
 		}));
 	}
 
-	private static void choosePerk() {
+	static void choosePerk() {
 		final Perk[] perks = Perk.values();
 		String[] options = new String[perks.length];
 		boolean allMax = true;
@@ -160,6 +160,14 @@ public class Rebirth {
 			if (c.rebirths == count()) com.shatteredpixel.shatteredpixeldungeon.utils.GLog.p(Messages.get(Rebirth.class, "unlocked", c.title()));
 		}
 		Dungeon.win(Amulet.class);
+		Dungeon.deleteGame(GamesInProgress.curSlot, true);
+		Badges.saveGlobal();
+		Game.switchScene(RankingsScene.class);
+	}
+
+	/** 0.24: the lifespan ran out below nascent soul: the run ends in the wheel of rebirth, without a perk */
+	static void ageOut() {
+		Dungeon.fail(Lifespan.class);
 		Dungeon.deleteGame(GamesInProgress.curSlot, true);
 		Badges.saveGlobal();
 		Game.switchScene(RankingsScene.class);

@@ -791,6 +791,12 @@ public class LowerMobs {
 			}
 		}
 
+		//0.24: its shadow bolts eat a year of life
+		@Override protected void onBoltHit(Char target) {
+			super.onBoltHit(target);
+			if (target == Dungeon.hero && target.isAlive()) com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan.burn(Dungeon.hero, 1f);
+		}
+
 		@Override public void storeInBundle(Bundle b) { super.storeInBundle(b); b.put("doll_cd", dollCd); }
 		@Override public void restoreFromBundle(Bundle b) { super.restoreFromBundle(b); dollCd = b.getInt("doll_cd"); }
 	}

@@ -48,6 +48,7 @@ public class SoulDevourer extends UpperMob {
 				target.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(this, "drained", Math.round(took)));
 			}
 		}
+		if (target == Dungeon.hero && target.isAlive()) com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan.burn(Dungeon.hero, 3f); //0.24: eats years
 		if (target.isAlive() && Random.Int(3) == 0) Buff.prolong(target, Weakness.class, 3f);
 	}
 }

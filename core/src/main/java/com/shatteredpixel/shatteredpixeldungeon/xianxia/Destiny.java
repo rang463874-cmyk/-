@@ -210,6 +210,7 @@ public class Destiny extends Buff {
 		SICKLY(6, -3, 0, "regenp:-50"), //병약
 		LONE_STAR(6, -2, 0, "shopp:30"), //고성
 		HEART_DEMON(6, -4, 0, "heartdemon:1"), //심마 잠복
+		SHORT_LIFE(6, -3, 0, "life:-30"), //단명 (0.24)
 		ROOT_FIVE(6, -4, 8, "rootn:5"), //오영근 (0.23.7: a penalty)
 		//0.23.3 (owner): a test fate: points enough for every fate, the final score x0
 		TESTER(6, -9999, 0, "noscore:1"); //[시험용] 천기누설
@@ -304,7 +305,7 @@ public class Destiny extends Buff {
 					return Messages.get(Destiny.class, k, sgn(n / 2f, true), sgn(2f * n, true));
 				case WIS: return Messages.get(Destiny.class, k, sgn(n / 2f, true));
 				case QI: return Messages.get(Destiny.class, k, sgn(n / 4f, true));
-				case LIFE: return Messages.get(Destiny.class, k, sgn(n / 2f, true));
+				case LIFE: return Messages.get(Destiny.class, k, sgn(n, true));
 				case HP: return Messages.get(Destiny.class, k, sgn(n / 8f, true));
 				case SPEED: return Messages.get(Destiny.class, k, sgn(n / 2f, true));
 				case FOOT: case FOCUS: return Messages.get(Destiny.class, k, sgn(n / 10f, true));
@@ -428,7 +429,9 @@ public class Destiny extends Buff {
 
 	public static float evasionMult(Char ch)    { return atLeast(0.5f, 1f + sum(ch, Stat.FOOT) / 1000f + sum(ch, Stat.EVAP) / 100f); }
 	public static float accuracyMult(Char ch)   { return atLeast(0.5f, 1f + sum(ch, Stat.FOCUS) / 1000f + sum(ch, Stat.ACCP) / 100f); }
-	public static float hpMult(Char ch)         { return atLeast(0.5f, 1f + sum(ch, Stat.LIFE) / 200f + sum(ch, Stat.HP) / 800f + sum(ch, Stat.HPP) / 100f); }
+	public static float hpMult(Char ch)         { return atLeast(0.5f, 1f + sum(ch, Stat.HP) / 800f + sum(ch, Stat.HPP) / 100f); }
+	/** 0.24: 수명 is the lifespan now: +N% of the limit */
+	public static float lifeShare(Char ch)      { return sum(ch, Stat.LIFE) / 100f; }
 	public static float qiMult(Char ch)         { return atLeast(0.5f, 1f + sum(ch, Stat.QI) / 400f + sum(ch, Stat.QIP) / 100f); }
 	public static float killExpMult(Char ch)    { return atLeast(0f, 1f + sum(ch, Stat.CULT) / 100f + sum(ch, Stat.KEXPP) / 100f); }
 	public static float tribulationMult(Char ch){ return atLeast(0.3f, 1f + sum(ch, Stat.TRIBP) / 100f); }

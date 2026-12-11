@@ -50,6 +50,7 @@ import com.shatteredpixel.shatteredpixeldungeon.xianxia.Art;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsBook;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.DaoBook;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.Injury;
+import com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.Qi;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm;
 import com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks;
@@ -162,11 +163,11 @@ public abstract class Elixir extends Item {
 			PureYangPill.class, UnmovingPill.class, ThunderPill.class};
 	private static final Class<?>[] RARE = {InsightPill.class, BreakthroughPill.class, MarrowPill.class,
 			FoundationPill.class, RootPill.class, QiCapPill.class, CrystalPill.class, NascentPill.class, SoulPill.class,
-			LifePill.class, RegrowthPill.class, MeridianPill.class, TribulationWardPill.class};
-	private static final Class<?>[] PRECIOUS = {GoldenCorePill.class, RevivalPill.class, DivinePill.class};
+			LifePill.class, RegrowthPill.class, MeridianPill.class, TribulationWardPill.class, LongevityPill.class};
+	private static final Class<?>[] PRECIOUS = {GoldenCorePill.class, RevivalPill.class, DivinePill.class, SourcePill.class};
 	/** 0.10: the immortal pills (선단) only lie in the upper realm */
 	private static final Class<?>[] PRECIOUS_UPPER = {GoldenCorePill.class, RevivalPill.class, DivinePill.class,
-			NineGatePill.class, GreatRevivalPill.class};
+			NineGatePill.class, GreatRevivalPill.class, SourcePill.class};
 
 	/** 0.16: every pill in book order, for the catalog */
 	public static final Class<?>[] ALL = {HealingPill.class, QiPill.class, FastingPill.class, ClearHeartPill.class, VajraPill.class,
@@ -175,7 +176,7 @@ public abstract class Elixir extends Item {
 			RootPill.class, QiCapPill.class, CrystalPill.class, NascentPill.class, DivinePill.class, NineGatePill.class,
 			SoulPill.class, LifePill.class, GreatRevivalPill.class, IronSkinPill.class, SwordHeartPill.class, RegrowthPill.class,
 			PurgePill.class, FrostHeartPill.class, OceanPill.class, BlazePill.class, PureYangPill.class, MeridianPill.class,
-			UnmovingPill.class, ThunderPill.class, TribulationWardPill.class};
+			UnmovingPill.class, ThunderPill.class, TribulationWardPill.class, LongevityPill.class, SourcePill.class};
 
 	private static Class<?>[] precious(int depth) {
 		return XianxiaHooks.isUpper(depth) ? PRECIOUS_UPPER : PRECIOUS;
@@ -488,6 +489,8 @@ public abstract class Elixir extends Item {
 				new PillRecipe(SpiritHerb.NineLeaf.class, SpiritHerb.Lingzhi.class, 8, RootPill.class),
 				new PillRecipe(SpiritHerb.SnowLotus.class, Mageroyal.Seed.class, 5, QiCapPill.class),
 				new PillRecipe(SpiritHerb.Lingzhi.class, SpiritHerb.VermilionFruit.class, 10, GoldenCorePill.class),
+				new PillRecipe(SpiritHerb.Lingzhi.class, Sungrass.Seed.class, 4, LongevityPill.class), //0.24
+				new PillRecipe(SpiritHerb.Lingzhi.class, SpiritPill.class, 9, SourcePill.class), //0.24
 				new PillRecipe(SpiritHerb.SnowLotus.class, SpiritHerb.Ginseng.class, 10, RevivalPill.class),
 				//formation disks (진반): a runestone and a seed
 				new PillRecipe(StoneOfBlast.class, Firebloom.Seed.class, 4, FormationDisk.Killing.class),
@@ -650,6 +653,24 @@ public abstract class Elixir extends Item {
 			GLog.p(Messages.get(RootPill.class, "taken", Math.round(r.purity() * 100)));
 			h.sprite.emitter().burst(Speck.factory(Speck.UP), 6);
 		}
+	}
+
+	/** 0.24 연수단: +5% of the lifespan limit in years (15 at least) */
+	public static class LongevityPill extends Elixir {
+		@Override protected int icon() { return 48; }
+		@Override protected void take(Hero h) {
+			Lifespan.addYears(h, Lifespan.share(h, 0.05f, 15f) * potency(h));
+		}
+		@Override public int value() { return 60 * quantity; }
+	}
+
+	/** 0.24 수원단: the source of life: the lifespan limit +10% for good */
+	public static class SourcePill extends Elixir {
+		@Override protected int icon() { return 49; }
+		@Override protected void take(Hero h) {
+			Lifespan.addShare(h, 0.1f * potency(h));
+		}
+		@Override public int value() { return 150 * quantity; }
 	}
 
 	/** 태청단: widens the sea of qi: max qi +10 for good */

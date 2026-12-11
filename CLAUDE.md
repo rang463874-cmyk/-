@@ -102,10 +102,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   variant 천영근).
 - Dec 11 2026 (0.23.7): 오영근 is a penalty fate instead of a gray one.
 - Dec 11 2026 (0.23.8): the catalog shows the pictures of the mod's items (treasures, pills, talismans, ...).
+- Dec 11 2026 (0.24): lifespan (수명) with ways to burn and to lengthen it; when it runs out the hero reincarnates
+  (owner picked rebirth over death; the rest of the design and the numbers are Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.8 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1051 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1052 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -524,6 +526,18 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.23.8 (Dec 11 2026): the catalog drew `item.image` (the field), which the mod's items leave 0 (they override `image()`), so
   all 223 of its entries were blank; `WndJournal.addGridItems` calls `image()` now, unseen mod items keep their picture (title
   still ???), and `Item.collect` marks mod items seen when picked up even unidentified (`xianxiaCatalog`, //Xianxia).
+- 0.24.0 (Dec 11 2026), lifespan: `xianxia/Lifespan` (hero buff from `initHero`/old saves in `tick`, `act` = one turn; age =
+  16 + turns / `TURNS_PER_YEAR` 100 + burnt years; `baseLimit` per realm 120/250/450/800/1500/3000/6000, true immortal and
+  daluo eternal; x `limitMult` (1 + `bonusShare` + `Destiny.lifeShare` (the fates' 수명 stat, +N% now, no longer HP) + wood
+  root 0.2 + main method EVERGREEN/EARTH_VEIN 0.2, AZURE_EMPEROR 0.4 + worn `Treasure.JudgeBrush` 0.2) + `bonusYears`.
+  Frailty from 80% of the limit: `hpMult` up to -25% (heroHT; `updateHT` per 10% step) and `damageMult` up to -20%
+  (heroDamage); warnings at 80/90/95%. At the limit `end`: an unclosable WndOptions, then `Rebirth.choosePerk` (a counted
+  rebirth with a perk) from nascent soul on, else `Rebirth.ageOut` (`Dungeon.fail(Lifespan.class)`, rankings "수명이 다해
+  윤회에 들었다"). Burning: CultivationManual `AC_BURN` 연수 (5% of the limit, 10 years min, demonic half; `BurningLife` 30
+  turns damage x1.5, full qi, +HT/4), `Tribulation.fail` 5% (5 min), `LowerMobs.Hexer` bolts 1 year, `SoulDevourer` bolts 3,
+  penalty fate `SHORT_LIFE` 단명 (life -30, +3 points). Lengthening: `Elixir.LongevityPill` 연수단 (icon 48, +5% of the limit
+  in years, 15 min; RARE; lingzhi + sungrass 4) and `SourcePill` 수원단 (icon 49, +10% limit; PRECIOUS; lingzhi + spirit pill 9,
+  secret), lingzhi +5 years +5 per realm, dragon blood fruit +5% limit. WndHero's stats tab "나이" line (HEIGHT 160).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

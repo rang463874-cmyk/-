@@ -202,6 +202,7 @@ public class Tribulation extends Buff {
 			GLog.w(Messages.get(Tribulation.class, "fail_anchored"));
 		} else {
 			hero.exp = hero.maxExp() / 2;
+			Lifespan.burn(hero, Lifespan.share(hero, 0.05f, 5f)); //0.24: a failed tribulation costs years
 			Buff.affect(hero, Injury.class, Injury.DURATION);
 			GLog.n(Messages.get(Tribulation.class, "fail"));
 		}

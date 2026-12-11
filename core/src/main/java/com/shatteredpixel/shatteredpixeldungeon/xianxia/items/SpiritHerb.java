@@ -135,6 +135,7 @@ public abstract class SpiritHerb extends Item {
 			h.updateHT(true);
 			heal(h, Math.round(h.HT * 0.2f));
 			GLog.p(Messages.get(Elixir.MarrowPill.class, "taken", m.hp));
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan.addYears(h, 5 + 5 * com.shatteredpixel.shatteredpixeldungeon.xianxia.Realm.of(h.lvl).ordinal()); //0.24
 		}
 		@Override public int value() { return 60 * quantity; }
 	}
@@ -176,6 +177,7 @@ public abstract class SpiritHerb extends Item {
 			h.STR++;
 			h.sprite.showStatus(CharSprite.POSITIVE, Messages.get(DragonFruit.class, "str"));
 			GLog.p(Messages.get(DragonFruit.class, "taken"));
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.Lifespan.addShare(h, 0.05f); //0.24
 		}
 		@Override public int value() { return 200 * quantity; }
 	}
