@@ -53,7 +53,7 @@ public class Destiny extends Buff {
 		FIRE, WATER, THUNDER, WIND, EARTH, WOOD, ALLROOT, OTHER, QI, LUCK, LIFE, HP, SPEED, FOOT, FOCUS, STAMINA, MOOD,
 		CHARM, FAME, ORTHO, DEMON, GEO, PILL, FORGE, CULT, MARKET, STONES,
 		DMGP, HPP, QIP, MEDP, KEXPP, ARTSP, TRIBP, GOLDP, HUNGERP, REGENP, SHOPP, TAKENP, EVAP, ACCP,
-		PILL1, PILL2, PILL3, METHOD1, METHOD2, SPELL1, TREASURE, HEARTDEMON, PLAGUE;
+		PILL1, PILL2, PILL3, METHOD1, METHOD2, SPELL1, TREASURE, HEARTDEMON, PLAGUE, NOSCORE;
 
 		static final Stat[] ROOTS = {FIRE, WATER, THUNDER, WIND, EARTH, WOOD};
 
@@ -255,7 +255,9 @@ public class Destiny extends Buff {
 		GLUTTON(6, -2, 0, "hungerp:50"), //대식가
 		SICKLY(6, -3, 0, "regenp:-50"), //병약
 		LONE_STAR(6, -2, 0, "shopp:30"), //고성
-		HEART_DEMON(6, -4, 0, "heartdemon:1"); //심마 잠복
+		HEART_DEMON(6, -4, 0, "heartdemon:1"), //심마 잠복
+		//0.23.3 (owner): a test fate: points enough for every fate, the final score x0
+		TESTER(6, -9999, 0, "noscore:1"); //[시험용] 천기누설
 
 		public final int grade, cost, pair;
 		private final int[] v = new int[Stat.values().length];
@@ -537,6 +539,11 @@ public class Destiny extends Buff {
 				break;
 		}
 		return m * atLeast(0.3f, k);
+	}
+
+	/** Rankings.calculateScore: the test fate zeroes the final score */
+	public static boolean voidsScore(Char ch) {
+		return sum(ch, Stat.NOSCORE) > 0;
 	}
 
 	/** XianxiaHooks.breakthrough */

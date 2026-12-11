@@ -94,10 +94,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   character traits: names and lines as given, grade colours kept), effects mapped onto this game's stats by Claude, costs by
   grade (회색 1 .. 신 6-7, one less with a drawback), penalties = the page's black fates + Claude's genre-common ones.
 - Dec 11 2026 (0.23.2): spirit roots 1..5, meditation by count: 5 roots -50%, 4 base, 3 +50%, 2 +100%, 1 +200%.
+- Dec 11 2026 (0.23.3): a test penalty fate with points enough for every fate that sets the final score x0.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1045 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1046 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -497,6 +498,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.23.2 (Dec 11 2026): `SpiritRoot.roll` gives 1..5 roots (Claude's odds 8/17/30/28/17%), `cultivationMult` 3/2/1.5/1/0.5
   (owner), `purity` 2/1.4/1/0.8/0.6 (Claude), names `grade_4` 사영근 / `grade_5` 오영근, `line_cultivation_down` for 5 roots.
   Old saves keep their 1..3 roots and get the new multipliers.
+- 0.23.3 (Dec 11 2026): `Destiny.Fate.TESTER` [시험용] 천기누설 (grade 6, +9999 points, `Stat.NOSCORE`; every good fate costs
+  660 in all): `Destiny.voidsScore` sets `Statistics.chalMultiplier` 0 in `Rankings.calculateScore` (`//Xianxia:`); the
+  Random button never picks it. Shown in every build.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

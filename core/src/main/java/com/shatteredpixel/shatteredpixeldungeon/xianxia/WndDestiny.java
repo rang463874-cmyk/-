@@ -181,7 +181,7 @@ public class WndDestiny extends Window {
 		int bad = Random.IntRange(0, 3);
 		for (Destiny.Fate f : all) {
 			if (bad <= 0) break;
-			if (!f.good() && picked.stream().noneMatch(f::excludes)) {
+			if (!f.good() && f.v(Destiny.Stat.NOSCORE) == 0 && picked.stream().noneMatch(f::excludes)) {
 				picked.add(f);
 				bad--;
 			}
