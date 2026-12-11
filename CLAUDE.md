@@ -97,10 +97,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 11 2026 (0.23.3): a test penalty fate with points enough for every fate that sets the final score x0.
 - Dec 11 2026 (0.23.4): the starting traits can be read in the hero window, in a scrolling list.
 - Dec 11 2026 (0.23.5): the fates are picked on the hero select screen before the run starts; the manual no longer lists them.
+- Dec 11 2026 (0.23.6): fates that add to spirit roots are removed; each grade gets fates that choose the root (gray 오영근,
+  green 사영근, blue 삼영근, gold 이영근 with random elements of that count; purple 천영근 of a chosen basic element, red a
+  variant 천영근).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.5 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1048 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.6 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1049 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -510,6 +513,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   confirm puts the picks in static `Destiny.pending` and runs `startRun`); `onInitHero` moves them into the buff's `preset`
   (saved `preset`) and the first `tick` applies them with `choose` without a window. Runs started elsewhere (dailies) still
   get the in-game window. CultivationManual's description no longer appends `destiny.summary()`.
+- 0.23.6 (Dec 11 2026): the 57 fates with a positive root stat (element bodies, 해자, 도태 ...) are gone (`d_<name>` strings too;
+  old saves drop them on load). Root fates `ROOT_FIVE/FOUR/THREE/TWO` (grades 0..3, `Stat.ROOTN`) and `ROOT_METAL..EARTH`
+  (grade 4) / `ROOT_THUNDER/ICE/WIND` (grade 5) (`Stat.ROOTEL` = element ordinal + 1), all `pair` 8, cost = grade + 1.
+  `Destiny.applyRoot` -> `SpiritRoot.force(h, n, single)` (random basic elements, no variant roll) from `onInitHero` before
+  `DaoBook.onInitHero` (start spells follow it) and again in `choose` for in-game picks (skipped when `matches`).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

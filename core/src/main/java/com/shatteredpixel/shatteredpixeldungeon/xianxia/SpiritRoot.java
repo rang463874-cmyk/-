@@ -109,6 +109,28 @@ public class SpiritRoot extends Buff {
 		for (Element e : got) r.has[e.ordinal()] = true;
 	}
 
+	/** 0.23.6 (owner): a root fate sets the root: `single` alone, or `n` basic elements picked at random */
+	public static void force(Hero h, int n, Element single) {
+		SpiritRoot r = Buff.affect(h, SpiritRoot.class);
+		java.util.Arrays.fill(r.has, false);
+		if (single != null) {
+			r.has[single.ordinal()] = true;
+			return;
+		}
+		java.util.ArrayList<Element> pool = new java.util.ArrayList<>();
+		for (Element e : Element.values()) if (!e.variant()) pool.add(e);
+		n = Math.max(1, Math.min(pool.size(), n));
+		for (int i = 0; i < n; i++) r.has[pool.remove(Random.Int(pool.size())).ordinal()] = true;
+	}
+
+	/** whether the root already is what force(n, single) would make */
+	public boolean matches(int n, Element single) {
+		if (single != null) return count() == 1 && has(single);
+		if (count() != n) return false;
+		for (Element e : Element.values()) if (has(e) && e.variant()) return false;
+		return true;
+	}
+
 	public static SpiritRoot get(Char ch) {
 		return ch == null ? null : ch.buff(SpiritRoot.class);
 	}

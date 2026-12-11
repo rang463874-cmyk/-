@@ -53,7 +53,7 @@ public class Destiny extends Buff {
 		FIRE, WATER, THUNDER, WIND, EARTH, WOOD, ALLROOT, OTHER, QI, LUCK, LIFE, HP, SPEED, FOOT, FOCUS, STAMINA, MOOD,
 		CHARM, FAME, ORTHO, DEMON, GEO, PILL, FORGE, CULT, MARKET, STONES,
 		DMGP, HPP, QIP, MEDP, KEXPP, ARTSP, TRIBP, GOLDP, HUNGERP, REGENP, SHOPP, TAKENP, EVAP, ACCP,
-		PILL1, PILL2, PILL3, METHOD1, METHOD2, SPELL1, TREASURE, HEARTDEMON, PLAGUE, NOSCORE;
+		PILL1, PILL2, PILL3, METHOD1, METHOD2, SPELL1, TREASURE, HEARTDEMON, PLAGUE, NOSCORE, ROOTN, ROOTEL;
 
 		static final Stat[] ROOTS = {FIRE, WATER, THUNDER, WIND, EARTH, WOOD};
 
@@ -62,6 +62,7 @@ public class Destiny extends Buff {
 	}
 
 	public enum Fate {
+		ROOT_FIVE(0, 1, 8, "rootn:5"), //오영근 (무작위)
 		GWIHWABU(0, 1, 0, "geo:10,stamina:10"), //귀화부
 		CHEONSIKGWAESANG(0, 1, 0, "geo:10,luck:10"), //천식괘상
 		HOEHYANGDU(0, 1, 0, "luck:20,life:-10"), //회향두
@@ -77,12 +78,7 @@ public class Destiny extends Buff {
 		MUMUNNONGMUK(0, 1, 0, "all:-5,wis:25"), //무문농묵
 		MOKGONG(0, 1, 0, "atk:-1,wis:20"), //목공
 		JEODOL(0, 1, 0, "atk:6,def:-4"), //저돌
-		YUNYEONWANHWA(0, 1, 0, "fire:5"), //유년완화
-		SEONSUJIIN(0, 1, 0, "water:5"), //선수지인
-		MUGUROEJA(0, 1, 0, "thunder:5"), //무구뢰자
-		AEBANGPUNGJAENG(0, 1, 0, "wind:5"), //애방풍쟁
-		GONTOWANDONG(0, 1, 0, "earth:5"), //곤토완동
-		HUIHOMOKSIK(0, 1, 0, "wood:5"), //희호목식
+		ROOT_FOUR(1, 2, 8, "rootn:4"), //사영근 (무작위)
 		DANSINGWIJOK(1, 1, 0, "charm:100,fame:150"), //단신귀족
 		UNYUCHEONHA(1, 1, 0, "charm:150,fame:100"), //운유천하
 		HOYEONJEONGGI(1, 1, 0, "fame:100,charm:100,ortho:100"), //호연정기
@@ -97,14 +93,9 @@ public class Destiny extends Buff {
 		HOTASAPO(1, 2, 0, "fist:10"), //호타사포
 		SUCHOPANRYUL(1, 1, 0, "palm:15,finger:-10"), //수초판률
 		PASEONTANGUNG(1, 2, 0, "finger:10"), //파선탄궁
-		JAYEOMHAEJA(1, 2, 0, "fire:10,charm:50"), //자염해자
-		SUHANGHAEJA(1, 2, 0, "water:10,charm:50"), //수항해자
-		NOEJEONGHAEJA(1, 2, 0, "thunder:10,charm:50"), //뇌정해자
-		CHUPUNGHAEJA(1, 2, 0, "wind:10,charm:50"), //추풍해자
-		SANAKHAEJA(1, 2, 0, "earth:10,charm:50"), //산악해자
-		SAMRIMHAEJA(1, 2, 0, "wood:10,charm:50"), //삼림해자
 		SODANDONG(1, 2, 0, "pill:12"), //소단동
 		PUNGSUSA(1, 2, 0, "geo:25"), //풍수사
+		ROOT_THREE(2, 3, 8, "rootn:3"), //삼영근 (무작위)
 		CHEONSAENGRYEONGCHE(2, 3, 0, "qi:100"), //천생령체
 		HEULRONAERO(2, 2, 0, "wis:-5,stamina:15,mood:15"), //흘로내로
 		EUNGAN(2, 3, 0, "crit:30"), //응안
@@ -117,16 +108,9 @@ public class Destiny extends Buff {
 		DOGEOMHYEOPGAEK(2, 3, 0, "blade:15,sword:15"), //도검협객
 		CHAKILJI(2, 3, 0, "spear:15,finger:15"), //착일지
 		GWONJANGYOHAE(2, 3, 0, "fist:15,palm:15"), //권장요해
-		UIMAEPYOPYO(2, 3, 0, "wind:5,charm:100,fame:50"), //의매표표
-		SOTANJA(2, 3, 0, "fire:20"), //소탄자
-		NANGRIBAEKJO(2, 3, 0, "water:20"), //낭리백조
-		NOEGYEOKBULSA(2, 3, 0, "thunder:20"), //뇌격불사
-		CHOSANGBI(2, 3, 0, "wind:20"), //초상비
-		TOETOSEONGSAN(2, 3, 0, "earth:20"), //퇴토성산
-		SIKSUSEONGRIM(2, 3, 0, "wood:20"), //식수성림
-		CHEONSAENGHYEGEUN(2, 3, 0, "allroot:5,wis:10"), //천생혜근
 		YEONDANGWANGIN(2, 3, 0, "pill:20,demon:20"), //연단광인
 		AHAENGASO(2, 3, 0, "demon:50,mood:20"), //아행아소
+		ROOT_TWO(3, 4, 8, "rootn:2"), //이영근 (무작위)
 		SAMCHEONDODONG(3, 4, 0, "wis:40,life:10,ortho:50,mood:10"), //삼천도동
 		JEONIJA(3, 4, 0, "wis:20,life:10,luck:10,fame:100"), //전이자
 		JUNGNEUNGHWANSAENG(3, 4, 2, "wis:10,pill2:1"), //중능환생
@@ -139,26 +123,22 @@ public class Destiny extends Buff {
 		BONGJIHYEOLMAEK(3, 4, 3, "atk:6,luck:10,charm:100"), //봉지혈맥
 		YONGJIHYEOLMAEK(3, 4, 3, "atk:6,luck:10,life:10"), //용지혈맥
 		NAENGHYEOL(3, 4, 0, "atk:6,crit:20,charm:-100"), //냉혈
-		MADONANMIN(3, 4, 0, "atk:5,blade:15,fire:15"), //마도난민
-		HANGRYONGMUJA(3, 4, 0, "atk:5,spear:15,thunder:15"), //항룡무자
-		CHUPUNGGEOMJA(3, 4, 0, "atk:5,sword:15,wind:15"), //추풍검자
 		CHEONSALGOSEONG(3, 3, 0, "atk:8,crit:20,charm:-300"), //천살고성
-		GOSURYEONGGU(3, 4, 0, "def:4,guard:10,wood:10,life:5,charm:-100"), //고수령구
-		TAHOMUJA(3, 4, 0, "def:5,fire:15,fist:15"), //타호무자
 		OGOLJAENGJAENG(3, 4, 0, "def:5,hp:130"), //오골쟁쟁
 		CHEONSAENGDOIN(3, 4, 0, "def:6,luck:10,charm:100,ortho:100"), //천생도인
 		SAMAGIJA(3, 4, 0, "all:10,charm:100,ortho:100"), //사마기자
 		JEONGPAYEOEOL(3, 4, 0, "all:10,charm:100,demon:100"), //정파여얼
-		BONGHWANGRYEONGCHE(3, 4, 0, "sword:14,fire:14,charm:150"), //봉황령체
 		EOMULYEOSIN(3, 4, 0, "sword:15,spear:15,blade:15,atk:3,ortho:100"), //어물여신
 		YUKCHEMATAE(3, 4, 0, "fist:15,finger:15,palm:15,def:3,demon:100"), //육체마태
-		PUNGROEDOTAE(3, 4, 0, "wind:25,thunder:25,ortho:100,atk:3"), //풍뢰도태
-		PUNGHWAMATAE(3, 4, 0, "wind:25,fire:25,demon:100,atk:3"), //풍화마태
-		TOMOKDOTAE(3, 4, 0, "earth:25,wood:25,ortho:100,atk:3"), //토목도태
 		UNSEONGANGSE(3, 3, 0, "forge:30,luck:20,life:-20"), //운선강세
 		DANSIMYEONGDONG(3, 4, 0, "pill:20,wis:10,fame:100,ortho:50"), //단심영동
 		YAKRYEONGCHE(3, 4, 0, "pill:30"), //약령체
 		NOGANGEOHWAL(3, 4, 0, "market:20,charm:-100"), //노간거활
+		ROOT_METAL(4, 5, 8, "rootel:1"), //천영근 (금)
+		ROOT_WOOD(4, 5, 8, "rootel:2"), //천영근 (목)
+		ROOT_WATER(4, 5, 8, "rootel:3"), //천영근 (수)
+		ROOT_FIRE(4, 5, 8, "rootel:4"), //천영근 (화)
+		ROOT_EARTH(4, 5, 8, "rootel:5"), //천영근 (토)
 		JINJEONGYEOSAN(4, 5, 0, "guard:10,focus:50"), //진정여산
 		SINSEONJEJA(4, 5, 0, "spell1:1"), //신선제자
 		BUGAIDAE(4, 5, 0, "stones:2000,treasure:1"), //부가이대
@@ -168,18 +148,7 @@ public class Destiny extends Buff {
 		SUSEONGHUDAE(4, 5, 0, "life:50"), //수성후대
 		PACHEONGI(4, 4, 0, "geo:40,life:-20"), //파천기
 		GWANGMANGJADAE(4, 5, 0, "atk:6,def:2,charm:-100"), //광망자대
-		WONYANGHWABUNCHE(4, 4, 1, "atk:5,fire:20,other:-10"), //원양화분체
-		HANRYUSURYEONGCHE(4, 4, 1, "atk:5,water:20,other:-10"), //한류수령체
-		GUCHEONNOEGEOPJE(4, 4, 1, "atk:5,thunder:20,other:-10"), //구천뇌겁제
-		BUKYEONGPUNGSINCHE(4, 4, 1, "atk:5,wind:20,other:-10"), //북영풍신체
-		HUHWANGTOWONCHE(4, 4, 1, "atk:5,earth:20,other:-10"), //후황토원체
-		SAMRAMOKJEOLCHE(4, 4, 1, "atk:5,wood:20,other:-10"), //삼라목절체
-		BUNYEOMCHE(4, 4, 0, "atk:5,fire:10,wind:10,life:-10"), //분염체
-		POKYEOMCHE(4, 5, 0, "atk:5,fire:10,thunder:10,charm:-100"), //폭염체
 		JANGBALGEUPYO(4, 5, 0, "def:5,luck:5,charm:100"), //장발급요
-		MYEONGWANGCHE(4, 4, 0, "atk:-1,def:5,earth:10,wood:10"), //명왕체
-		NAKUCHE(4, 5, 0, "water:15,wind:15,fame:100"), //낙우체
-		JANGSAENGCHE(4, 5, 0, "water:15,wood:15,life:10"), //장생체
 		DOSEONHWANSAENG(4, 5, 5, "blade:25,atk:1,ortho:50"), //도선환생
 		DOMAHWANSAENG(4, 5, 5, "blade:25,atk:1,demon:50"), //도마환생
 		CHANGSEONHWANSAENG(4, 5, 5, "spear:25,atk:1,ortho:50"), //창선환생
@@ -192,12 +161,12 @@ public class Destiny extends Buff {
 		JANGMAHWANSAENG(4, 5, 5, "palm:25,atk:1,demon:50"), //장마환생
 		JISEONHWANSAENG(4, 5, 5, "finger:25,atk:1,ortho:50"), //지선환생
 		JIMAHWANSAENG(4, 5, 5, "finger:25,atk:1,demon:50"), //지마환생
-		SURYEONGCHE(4, 5, 0, "water:25"), //수령체
-		PUNGRYEONGCHE(4, 5, 0, "wind:25"), //풍령체
-		TORYEONGCHE(4, 5, 0, "earth:25"), //토령체
 		YEONDANGWANGMA(4, 5, 0, "pill:25,demon:50"), //연단광마
 		DANSEONHWANSAENG(4, 5, 0, "pill:25,ortho:100"), //단선환생
 		SANGEOPGIJAE(4, 5, 0, "market:10"), //상업기재
+		ROOT_THUNDER(5, 6, 8, "rootel:6"), //변이 천영근 (뇌)
+		ROOT_ICE(5, 6, 8, "rootel:7"), //변이 천영근 (빙)
+		ROOT_WIND(5, 6, 8, "rootel:8"), //변이 천영근 (풍)
 		ILNAKCHEONGEUM(5, 6, 0, "guard:20,mood:30,hp:80"), //일낙천금
 		SINJANGMUNDO(5, 6, 0, "treasure:2"), //신장문도
 		HWANGJOYUGO(5, 6, 0, "luck:20,charm:100,stones:1000,method1:1"), //황조유고
@@ -210,7 +179,6 @@ public class Destiny extends Buff {
 		GYEONGGUKJISAEK(5, 5, 0, "charm:600"), //경국지색
 		SAMYEONSUJEOK(5, 5, 0, "charm:-300,atk:10,luck:10,hp:50"), //사면수적
 		HONGGOKSAJOK(5, 6, 0, "atk:5,all:10,stamina:10"), //홍곡사족
-		BUKYEOKMAYEONG(5, 7, 0, "atk:5,fist:10,palm:10,finger:10,wind:20,fame:100"), //북역마영
 		YONGJOYEONGSIK(5, 6, 0, "atk:5,speed:10,spear:5"), //용조영식
 		HUYESAIL(5, 6, 0, "atk:5,range:20,crit:20"), //후예사일
 		HYEONGCHEONMUGANCHEOK(5, 5, 0, "atk:10,def:-3,hp:100"), //형천무간척
@@ -218,25 +186,12 @@ public class Destiny extends Buff {
 		MUSEONGHWANSAENG(5, 6, 0, "atk:10,def:3,wis:20,fame:100"), //무성환생
 		YEONGUNGJEONSEUNG(5, 6, 0, "def:5,wis:15,ortho:300,method2:1"), //영웅전승
 		GANSIDODONG(5, 7, 0, "def:5,fist:20,palm:20,finger:20,charm:-100,fame:100,demon:80"), //간시도동
-		MYEONGEUMEULHWACHE(5, 5, 1, "def:5,fire:35,other:-10"), //명음을화체
-		YUSAYAKSUCHE(5, 5, 1, "def:5,water:35,other:-10"), //유사약수체
-		JAGEUKSIKNOECHE(5, 5, 1, "def:5,thunder:35,other:-10"), //자극식뇌체
-		CHUWONBIPUNGCHE(5, 5, 1, "def:5,wind:35,other:-10"), //추원비풍체
-		CHEOKJINRYEONGTOCHE(5, 5, 1, "def:5,earth:35,other:-10"), //척진령토체
-		GODEUNGBAEKMOKCHE(5, 5, 1, "def:5,wood:35,other:-10"), //고등백목체
 		MUBEOPYEONGDONG(5, 6, 0, "all:18,atk:5"), //무법영동
 		YUKGEUNCHEONJEONG(5, 5, 4, "allroot:-10,all:10,focus:200,stamina:10"), //육근천정
 		GEOMCHI(5, 6, 0, "sword:30,swordexp:50"), //검치
 		MUGIDAESA(5, 7, 0, "sword:20,blade:20,spear:20,weapexp:30"), //무기대사
 		GAESANSSANGJEOL(5, 6, 0, "fist:30,palm:30,def:5"), //개산쌍절
 		BAEKHONGGWANIL(5, 6, 0, "spear:30,finger:30,crit:20"), //백홍관일
-		YUKGEUNBUJEONG(5, 5, 4, "allroot:20,focus:-80,stamina:-20,atk:3"), //육근부정
-		WONSOJIRYEOK(5, 5, 0, "allroot:20,all:-5"), //원소지력
-		CHANMOKCHWIHWA(5, 6, 0, "fire:20,wood:5,def:5"), //찬목취화
-		JEONGWIJEONHAE(5, 6, 0, "earth:20,water:5,speed:20"), //정위전해
-		SAMHWABULMYEOL(5, 7, 0, "fire:20,earth:20,thunder:20,atk:6,ortho:100"), //삼화불멸
-		JISAMJAE(5, 7, 0, "earth:25,wood:25,water:25,def:3"), //지삼재
-		GEONMOKRYEONGTAE(5, 6, 0, "wood:25,qi:50,charm:150,def:5"), //건목령태
 		WONHONYUHAN(6, -4, 6, "dmgp:-15"), //원혼유한
 		GONGPO(6, -3, 6, "dmgp:-10"), //공포
 		GYEONGSANG(6, -3, 7, "hpp:-10,qip:-10"), //경상
@@ -362,6 +317,8 @@ public class Destiny extends Buff {
 				case MARKET: return Messages.get(Destiny.class, k, sgn(-n, true));
 				case STONES: return Messages.get(Destiny.class, k, sgn(n / 5f, false));
 				case TREASURE: return Messages.get(Destiny.class, n > 1 ? "s_treasure2" : k);
+				case ROOTN: return Messages.get(Destiny.class, k, n);
+				case ROOTEL: return Messages.get(Destiny.class, k, SpiritRoot.Element.values()[n - 1].title());
 				default:
 					if (s.special()) return Messages.get(Destiny.class, k);
 					return Messages.get(Destiny.class, k, sgn(n, true));
@@ -568,6 +525,20 @@ public class Destiny extends Buff {
 			d.preset = EnumSet.noneOf(Fate.class);
 			d.preset.addAll(pending);
 			pending = null;
+			//before DaoBook.onInitHero, so the start method and spells follow the chosen root
+			applyRoot(h, d.preset);
+		}
+	}
+
+	/** 0.23.6 (owner): the root fate (오영근..이영근 random elements of that count, 천영근 the named one) sets the spirit root */
+	static void applyRoot(Hero h, EnumSet<Fate> set) {
+		for (Fate f : set) {
+			int n = f.v(Stat.ROOTN), el = f.v(Stat.ROOTEL);
+			if (n == 0 && el == 0) continue;
+			SpiritRoot.Element single = el > 0 ? SpiritRoot.Element.values()[el - 1] : null;
+			SpiritRoot r = SpiritRoot.get(h);
+			if (r == null || !r.matches(n, single)) SpiritRoot.force(h, n, single);
+			return;
 		}
 	}
 
@@ -609,6 +580,7 @@ public class Destiny extends Buff {
 		fates.addAll(picked);
 		chosen = true;
 		Hero h = (Hero) target;
+		applyRoot(h, fates); //runs picked in the game (dailies); already done by onInitHero otherwise
 		Dungeon.gold += Math.max(0, sum(h, Stat.STONES) / 5);
 		int fame = Math.max(0, sum(h, Stat.FAME) / 10);
 		int[] c = FactionShops.state(h).contrib;
