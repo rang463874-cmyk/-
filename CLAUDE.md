@@ -90,10 +90,13 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 10 2026 (0.23): innate fates (선천운명) picked at the start like Project Zomboid's traits, with penalty fates that give
   points. The owner's reference (a Naver blog post) could not be fetched here (blocked), so names/effects/points are
   Claude's genre-common ones; switch to the blog's list if the owner pastes it.
+- Dec 11 2026 (0.23.1): the fates are the 선천운명 list of the ruliweb wiki page the owner gave (귀곡팔황 Tale of Immortal
+  character traits: names and lines as given, grade colours kept), effects mapped onto this game's stats by Claude, costs by
+  grade (회색 1 .. 신 6-7, one less with a drawback), penalties = the page's black fates + Claude's genre-common ones.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1043 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1044 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -480,6 +483,16 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   Qi.max and Qi.act (`qiRate`), Tribulation.strike, and vanilla `//Xianxia:` hooks in Gold.doPickUp (`goldMult`),
   Shopkeeper.sellPrice (`shopMult`), Hunger.act (`hungerDelay`), Regeneration.act (`regenDelay`). PATRON's items in `choose`.
   `summary()` in the manual's description. Strings `xianxia.destiny.d_<fate>(_desc)`, `xianxia.wnddestiny.*`.
+- 0.23.1 (Dec 11 2026): `Destiny.Fate` is now data: `(grade 0..6, cost, pair, "stat:n,...")` for the 175 fates of the
+  ruliweb page (grades 회색/녹색/청색/선/성/신, enum names romanized, ko `_desc` = the page's line, en `_desc` empty) and 19
+  penalties (grade 6 `PENALTY`: 원혼유한/공포/경상/역병/생기제약/원혼전신 from the page, then 0.23.0's bad fates, old enum names
+  kept); the generator is gone, edit the table by hand. `Stat` (wiki units: ATK, DEF, CRIT, GUARD, weapon arts SWORD/BLADE/
+  SPEAR/FIST/PALM/FINGER/ALL/RANGE, WIS, roots FIRE..WOOD/ALLROOT/OTHER (= "그 외 영근"), QI, LUCK, LIFE, HP, SPEED, FOOT, FOCUS,
+  STAMINA, MOOD, CHARM, FAME/ORTHO/DEMON (starting faction contribution), GEO/PILL/FORGE (art exp), CULT, MARKET, STONES; plain
+  percentages *P; specials PILL1-3, METHOD1-2, SPELL1, TREASURE, HEARTDEMON, PLAGUE); the mapping is in Stat's javadoc and
+  `Fate.effects()` writes the game lines (`s_<stat>` keys). New hooks: `critMult` in heroDamage, `spellMult(h, element)` in
+  Spell.efficiency, `speedMult` in Hero.speed (vanilla `//Xianxia:`); dropped: armor, qiRate, HEAVEN_FATE save, PATRON.
+  `START_POINTS` 4. `WndDestiny` groups rows under foldable grade headers (`open[]` static, penalties start open, grade colours).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

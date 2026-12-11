@@ -746,6 +746,8 @@ public class Hero extends Char {
 			speed *= (2f + 0.25f*pointsInTalent(Talent.GROWING_POWER));
 		}
 
+		speed *= com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.speedMult(this); //Xianxia: innate fates (이동 속도)
+
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
 		
 		return speed;

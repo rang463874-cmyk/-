@@ -27,12 +27,22 @@ public class WndDestiny extends Window {
 
 	private static final int WIDTH_P = 132, WIDTH_L = 220, BTN_H = 18, GAP = 2;
 	private static final int GOOD = 0x66DD66, BAD = 0xFF6655;
+	/** 회색, 녹색, 청색, 선(황색), 성(자색), 신(적색), 흉운 */
+	static final int[] GRADE_COLOR = {0xBBBBBB, 0x66DD66, 0x55AAFF, 0xFFDD44, 0xCC77FF, 0xFF5544, 0x888888};
 
 	private final Destiny destiny;
 	private final EnumSet<Destiny.Fate> picked = EnumSet.noneOf(Destiny.Fate.class);
 	private final ArrayList<Row> rows = new ArrayList<>();
 
 	private final RenderedTextBlock pointsText;
+	private final Header[] headers = new Header[Destiny.GRADES];
+	/** which grades are unfolded; the penalties start open */
+	private static final boolean[] open = new boolean[Destiny.GRADES];
+	static { open[Destiny.PENALTY] = true; }
+	private Component content;
+	private ScrollPane pane;
+	private float paneTop, paneH;
+	private int paneW;
 	private final RedButton btnConfirm;
 
 	public WndDestiny(Destiny destiny) {
@@ -59,35 +69,30 @@ public class WndDestiny extends Window {
 		pointsText.setPos(0, pos);
 		float top = pos + 10 + GAP;
 
-		Component content = new Component();
-		float y = 0;
-		boolean headedBad = false;
-		RenderedTextBlock goodHead = header(Messages.get(this, "good"), GOOD, width);
-		content.add(goodHead);
-		goodHead.setPos(1, y);
-		y = goodHead.bottom() + GAP;
+		content = new Component();
+		for (int g = 0; g < Destiny.GRADES; g++) {
+			Header hd = new Header(g, width);
+			content.add(hd);
+			headers[g] = hd;
+		}
 		for (Destiny.Fate f : Destiny.Fate.values()) {
-			if (!f.good() && !headedBad) {
-				headedBad = true;
-				y += GAP;
-				RenderedTextBlock badHead = header(Messages.get(this, "bad"), BAD, width);
-				content.add(badHead);
-				badHead.setPos(1, y);
-				y = badHead.bottom() + GAP;
-			}
 			Row r = new Row(f, width);
 			content.add(r);
-			r.setPos(0, y);
 			rows.add(r);
-			y = r.bottom() + 1;
 		}
-		content.setSize(width, y);
 
-		ScrollPane pane = new ScrollPane(content) {
+		pane = new ScrollPane(content) {
 			@Override
 			public void onClick(float x, float y) {
+				for (Header hd : headers) {
+					if (y >= hd.top() && y < hd.bottom()) {
+						open[hd.grade] = !open[hd.grade];
+						relayout();
+						return;
+					}
+				}
 				for (Row r : rows) {
-					if (y >= r.top() && y < r.bottom()) {
+					if (r.visible && y >= r.top() && y < r.bottom()) {
 						toggle(r.fate);
 						return;
 					}
@@ -97,7 +102,8 @@ public class WndDestiny extends Window {
 		add(pane);
 
 		float maxPane = PixelScene.uiCamera.height * 0.85f - top - BTN_H - 2 * GAP;
-		float paneH = Math.max(40, Math.min(y, maxPane));
+		paneH = Math.max(60, maxPane);
+		paneW = width;
 
 		float btnY = top + paneH + 2 * GAP;
 		float bw = (width - 2 * GAP) / 3f;
@@ -130,15 +136,31 @@ public class WndDestiny extends Window {
 		add(btnConfirm);
 
 		resize(width, (int) (btnY + BTN_H));
-		pane.setRect(0, top, width, paneH);
+		paneTop = top;
+		relayout();
 		refresh();
 	}
 
-	private static RenderedTextBlock header(String text, int color, int width) {
-		RenderedTextBlock t = PixelScene.renderTextBlock(7);
-		t.text(text, width - 2);
-		t.hardlight(color);
-		return t;
+	/** places the grade headers and the rows of the open grades */
+	private void relayout() {
+		float y = 0;
+		for (int g = 0; g < Destiny.GRADES; g++) {
+			Header hd = headers[g];
+			if (g > 0) y += GAP;
+			hd.setPos(0, y);
+			y = hd.bottom() + 1;
+			for (Row r : rows) {
+				if (r.fate.grade != g) continue;
+				r.visible = r.active = open[g];
+				if (!open[g]) continue;
+				r.setPos(0, y);
+				y = r.bottom() + 1;
+			}
+		}
+		content.setSize(paneW, y);
+		pane.setRect(0, paneTop, paneW, paneH);
+		pane.scrollTo(0, pane.content().camera.scroll.y); //clamps after a grade folds up
+		for (Header hd : headers) hd.refresh();
 	}
 
 	private void toggle(Destiny.Fate f) {
@@ -178,11 +200,59 @@ public class WndDestiny extends Window {
 		pointsText.hardlight(p >= 0 ? TITLE_COLOR : BAD);
 		btnConfirm.enable(p >= 0);
 		for (Row r : rows) r.refresh();
+		for (Header hd : headers) if (hd != null) hd.refresh();
 	}
 
 	@Override
 	public void onBackPressed() {
 		//a choice has to be made (confirming with nothing picked is fine)
+	}
+
+	private class Header extends Component {
+
+		final int grade;
+		private final int rowW;
+		private ColorBlock bg;
+		private RenderedTextBlock label;
+
+		Header(int grade, int width) {
+			super();
+			this.grade = grade;
+			this.rowW = width;
+			label.hardlight(GRADE_COLOR[grade]);
+			refresh();
+		}
+
+		@Override
+		protected void createChildren() {
+			bg = new ColorBlock(1, 1, 0xFF2A2A2A);
+			add(bg);
+			label = PixelScene.renderTextBlock(8);
+			add(label);
+		}
+
+		@Override
+		protected void layout() {
+			if (label == null || rowW == 0) return;
+			label.setPos(x + 2, y + 3);
+			PixelScene.align(label);
+			height = 15;
+			width = rowW;
+			bg.x = x;
+			bg.y = y;
+			bg.size(rowW, height);
+		}
+
+		void refresh() {
+			int n = 0, taken = 0;
+			for (Destiny.Fate f : Destiny.Fate.values()) {
+				if (f.grade != grade) continue;
+				n++;
+				if (picked.contains(f)) taken++;
+			}
+			label.text((open[grade] ? "- " : "+ ") + Messages.get(WndDestiny.class, "grade", Messages.get(WndDestiny.class, "grade_" + grade), taken, n));
+			layout();
+		}
 	}
 
 	private class Row extends Component {
@@ -205,7 +275,7 @@ public class WndDestiny extends Window {
 
 		@Override
 		protected void createChildren() {
-			bg = new ColorBlock(1, 1, 0xFF5A4A20);
+			bg = new ColorBlock(1, 1, 0xFF4A4030);
 			add(bg);
 			name = PixelScene.renderTextBlock(7);
 			add(name);
@@ -235,9 +305,8 @@ public class WndDestiny extends Window {
 			boolean on = picked.contains(fate);
 			boolean blocked = !on && picked.stream().anyMatch(fate::excludes);
 			bg.visible = on;
-			if (on) name.hardlight(TITLE_COLOR);
-			else if (blocked) name.hardlight(0x707070);
-			else name.resetColor();
+			if (blocked) name.hardlight(0x707070);
+			else name.hardlight(GRADE_COLOR[fate.grade]);
 			desc.hardlight(blocked ? 0x606060 : 0xAAAAAA);
 		}
 	}

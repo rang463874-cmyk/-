@@ -247,7 +247,7 @@ public enum Spell {
 	public float efficiency(Hero h) {
 		float art = 1f + 0.04f * ArtsBook.get(h).power(Art.SPELL);
 		return rootFactor(h) * methodFactor(h) * art * Technique.power(h) * DaoBook.spellMult(h)
-				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.spellMult(h) * ArtPerks.spellMult(h);
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.spellMult(h) * ArtPerks.spellMult(h) * Destiny.spellMult(h, element); //0.23.1: innate fates (영근)
 	}
 
 	public static int baseDamage(Hero h) {

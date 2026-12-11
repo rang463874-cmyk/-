@@ -387,7 +387,7 @@ public class XianxiaHooks {
 	//Hero.die: a revival pill (환혼단) in the pack
 	public static boolean tryRevive(Hero h){
 		if (!h.heroClass.isXianxia()) return false;
-		return Destiny.save(h) || com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.LifeThread.save(h) || com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.ReturnLight.revive(h)
+		return com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.LifeThread.save(h) || com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.ReturnLight.revive(h)
 				|| com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.reviveAny(h);
 	}
 
@@ -480,7 +480,7 @@ public class XianxiaHooks {
 		if (form != null && !(h.belongings.attackingWeapon() instanceof MissileWeapon)) d *= form.damageMult();
 		if (h.heroClass.isXianxia() && Qi.immortal(h)) d *= 1.1f;
 		if (h.buff(com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.class) != null) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Fury.DAMAGE;
-		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h);
+		d *= SpiritRoot.damageMult(h) * Origin.damageMult(h) * Destiny.damageMult(h) * Destiny.critMult(h) * DaoBook.damageMult(h) * DaoBook.critMult(h) * Spell.FireBody.mult(h);
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Blaze.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.on(h)) d *= com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Borrowed.DAMAGE;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Talisman.Luck.sureStrike(h)) d *= 2f;
@@ -535,7 +535,7 @@ public class XianxiaHooks {
 		int dr = p <= 0 ? 0 : Random.IntRange(0, Math.round(p));
 		BeastForm form = h.buff(BeastForm.class);
 		if (form != null) dr += form.armor();
-		dr += SpiritRoot.armor(h) + Origin.armor(h) + Destiny.armor(h) + DaoBook.armor(h) + com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.IronSkin.armor(h);
+		dr += SpiritRoot.armor(h) + Origin.armor(h) + DaoBook.armor(h) + com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.IronSkin.armor(h);
 		dr += com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Treasure.armor(h);
 		return dr;
 	}
