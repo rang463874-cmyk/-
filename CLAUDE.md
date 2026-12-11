@@ -104,10 +104,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 11 2026 (0.23.8): the catalog shows the pictures of the mod's items (treasures, pills, talismans, ...).
 - Dec 11 2026 (0.24): lifespan (수명) with ways to burn and to lengthen it; when it runs out the hero reincarnates
   (owner picked rebirth over death; the rest of the design and the numbers are Claude's).
+- Dec 11 2026 (0.24.1): the owner's app icon (stone-framed bagua) and title picture (IMMORTAL PIXEL DUNGEON logo over cliffs).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.0 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1052 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1053 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -538,6 +539,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   penalty fate `SHORT_LIFE` 단명 (life -30, +3 points). Lengthening: `Elixir.LongevityPill` 연수단 (icon 48, +5% of the limit
   in years, 15 min; RARE; lingzhi + sungrass 4) and `SourcePill` 수원단 (icon 49, +10% limit; PRECIOUS; lingzhi + spirit pill 9,
   secret), lingzhi +5 years +5 per realm, dragon blood fruit +5% limit. WndHero's stats tab "나이" line (HEIGHT 160).
+- 0.24.1 (Dec 11 2026): the owner's `tools/xianxiaart/icon/app_icon.png` -> `tools/xianxiaart/make_app_icon.py` (cropped to the
+  stone frame `CROP`, rounded corners; legacy + adaptive fg at `FG_DP` 78 on the picture's black + monochrome = bright bagua,
+  main and debug mipmaps) and `title_art/title_src.png` (756x1344) -> `make_title_art.py` (Gemini sparkle diffused out, lower
+  half darkened) -> `interfaces/title_art.jpg` (`Assets.Interfaces.TITLE_ART`); `TitleScene` draws it cover-fit from the top,
+  scale capped so the logo bottom (`TITLE_ART_LOGO_BOTTOM` 578 source px) stays within half the height, buttons below it;
+  the vanilla banner/torches/glow signs are hidden (ported from the Seven Sins mod).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
