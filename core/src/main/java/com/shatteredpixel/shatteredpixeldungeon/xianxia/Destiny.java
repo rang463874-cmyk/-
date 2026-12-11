@@ -62,7 +62,6 @@ public class Destiny extends Buff {
 	}
 
 	public enum Fate {
-		ROOT_FIVE(0, 1, 8, "rootn:5"), //오영근 (무작위)
 		GWIHWABU(0, 1, 0, "geo:10,stamina:10"), //귀화부
 		CHEONSIKGWAESANG(0, 1, 0, "geo:10,luck:10"), //천식괘상
 		HOEHYANGDU(0, 1, 0, "luck:20,life:-10"), //회향두
@@ -211,6 +210,7 @@ public class Destiny extends Buff {
 		SICKLY(6, -3, 0, "regenp:-50"), //병약
 		LONE_STAR(6, -2, 0, "shopp:30"), //고성
 		HEART_DEMON(6, -4, 0, "heartdemon:1"), //심마 잠복
+		ROOT_FIVE(6, -4, 8, "rootn:5"), //오영근 (0.23.7: a penalty)
 		//0.23.3 (owner): a test fate: points enough for every fate, the final score x0
 		TESTER(6, -9999, 0, "noscore:1"); //[시험용] 천기누설
 
@@ -317,7 +317,7 @@ public class Destiny extends Buff {
 				case MARKET: return Messages.get(Destiny.class, k, sgn(-n, true));
 				case STONES: return Messages.get(Destiny.class, k, sgn(n / 5f, false));
 				case TREASURE: return Messages.get(Destiny.class, n > 1 ? "s_treasure2" : k);
-				case ROOTN: return Messages.get(Destiny.class, k, n);
+				case ROOTN: return n >= 5 ? Messages.get(Destiny.class, "s_rootall") : Messages.get(Destiny.class, k, n);
 				case ROOTEL: return Messages.get(Destiny.class, k, SpiritRoot.Element.values()[n - 1].title());
 				default:
 					if (s.special()) return Messages.get(Destiny.class, k);

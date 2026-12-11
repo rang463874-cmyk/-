@@ -100,10 +100,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 11 2026 (0.23.6): fates that add to spirit roots are removed; each grade gets fates that choose the root (gray 오영근,
   green 사영근, blue 삼영근, gold 이영근 with random elements of that count; purple 천영근 of a chosen basic element, red a
   variant 천영근).
+- Dec 11 2026 (0.23.7): 오영근 is a penalty fate instead of a gray one.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.6 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1049 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.7 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1050 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -518,6 +519,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (grade 4) / `ROOT_THUNDER/ICE/WIND` (grade 5) (`Stat.ROOTEL` = element ordinal + 1), all `pair` 8, cost = grade + 1.
   `Destiny.applyRoot` -> `SpiritRoot.force(h, n, single)` (random basic elements, no variant roll) from `onInitHero` before
   `DaoBook.onInitHero` (start spells follow it) and again in `choose` for in-game picks (skipped when `matches`).
+- 0.23.7 (Dec 11 2026): `ROOT_FIVE` is a penalty (grade 6, +4 points, like 탁한 영체), still `pair` 8; line `s_rootall`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
