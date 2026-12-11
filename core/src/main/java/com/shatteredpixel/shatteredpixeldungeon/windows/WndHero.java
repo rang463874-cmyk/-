@@ -61,6 +61,7 @@ public class WndHero extends WndTabbed {
 	private TalentsTab talents;
 	private com.shatteredpixel.shatteredpixeldungeon.xianxia.ArtsTab arts; //Xianxia: arts instead of talents
 	private BuffsTab buffs;
+	private com.shatteredpixel.shatteredpixeldungeon.xianxia.FatesTab fates; //Xianxia: starting traits tab (0.23.4)
 
 	public static int lastIdx = 0;
 
@@ -87,6 +88,12 @@ public class WndHero extends WndTabbed {
 		add( buffs );
 		buffs.setRect(0, 0, WIDTH, HEIGHT);
 		buffs.setupList();
+
+		if (Dungeon.hero.heroClass.isXianxia()) { //Xianxia: spirit root, origin and innate fates
+			fates = new com.shatteredpixel.shatteredpixeldungeon.xianxia.FatesTab();
+			add(fates);
+			fates.setRect(0, 0, WIDTH, HEIGHT);
+		}
 		
 		add( new IconTab( Icons.get(Icons.RANKINGS) ) {
 			protected void select( boolean value ) {
@@ -119,6 +126,16 @@ public class WndHero extends WndTabbed {
 				buffs.visible = buffs.active = selected;
 			}
 		} );
+		if (fates != null) { //Xianxia
+			add( new IconTab( Icons.get(Icons.SCROLL_COLOR) ) {
+				protected void select( boolean value ) {
+					super.select( value );
+					if (selected) lastIdx = 3;
+					fates.visible = fates.active = selected;
+					if (selected) fates.refresh();
+				}
+			} );
+		}
 
 		layoutTabs();
 
@@ -128,6 +145,8 @@ public class WndHero extends WndTabbed {
 			talents.layout();
 		}
 		if (arts != null) arts.setRect(0, 0, WIDTH, HEIGHT);
+		if (fates != null) fates.setRect(0, 0, WIDTH, HEIGHT);
+		if (fates == null && lastIdx > 2) lastIdx = 0; //Xianxia
 
 		select( lastIdx );
 	}
@@ -147,6 +166,7 @@ public class WndHero extends WndTabbed {
 		super.offset(xOffset, yOffset);
 		if (talents != null) talents.layout();
 		if (arts != null) arts.setRect(0, 0, WIDTH, HEIGHT);
+		if (fates != null) fates.setRect(0, 0, WIDTH, HEIGHT); //Xianxia
 		buffs.layout();
 	}
 

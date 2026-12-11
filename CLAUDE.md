@@ -95,10 +95,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   grade (회색 1 .. 신 6-7, one less with a drawback), penalties = the page's black fates + Claude's genre-common ones.
 - Dec 11 2026 (0.23.2): spirit roots 1..5, meditation by count: 5 roots -50%, 4 base, 3 +50%, 2 +100%, 1 +200%.
 - Dec 11 2026 (0.23.3): a test penalty fate with points enough for every fate that sets the final score x0.
+- Dec 11 2026 (0.23.4): the starting traits can be read in the hero window, in a scrolling list.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1046 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.4 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1047 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -501,6 +502,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.23.3 (Dec 11 2026): `Destiny.Fate.TESTER` [시험용] 천기누설 (grade 6, +9999 points, `Stat.NOSCORE`; every good fate costs
   660 in all): `Destiny.voidsScore` sets `Statistics.chalMultiplier` 0 in `Rankings.calculateScore` (`//Xianxia:`); the
   Random button never picks it. Shown in every build.
+- 0.23.4 (Dec 11 2026): `xianxia/FatesTab` = WndHero's fourth tab (xianxia heroes only, `Icons.SCROLL_COLOR`, `lastIdx` 3,
+  reset to 0 without it): a ScrollPane of text blocks (spirit root summary, origin summary, every fate's name in
+  `WndDestiny.GRADE_COLOR` + `Fate.desc()`), rebuilt by `refresh()` whenever the tab is selected. Strings `xianxia.fatestab.*`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
