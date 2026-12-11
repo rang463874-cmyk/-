@@ -101,10 +101,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   green 사영근, blue 삼영근, gold 이영근 with random elements of that count; purple 천영근 of a chosen basic element, red a
   variant 천영근).
 - Dec 11 2026 (0.23.7): 오영근 is a penalty fate instead of a gray one.
+- Dec 11 2026 (0.23.8): the catalog shows the pictures of the mod's items (treasures, pills, talismans, ...).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.7 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1050 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.8 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1051 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -520,6 +521,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `Destiny.applyRoot` -> `SpiritRoot.force(h, n, single)` (random basic elements, no variant roll) from `onInitHero` before
   `DaoBook.onInitHero` (start spells follow it) and again in `choose` for in-game picks (skipped when `matches`).
 - 0.23.7 (Dec 11 2026): `ROOT_FIVE` is a penalty (grade 6, +4 points, like 탁한 영체), still `pair` 8; line `s_rootall`.
+- 0.23.8 (Dec 11 2026): the catalog drew `item.image` (the field), which the mod's items leave 0 (they override `image()`), so
+  all 223 of its entries were blank; `WndJournal.addGridItems` calls `image()` now, unseen mod items keep their picture (title
+  still ???), and `Item.collect` marks mod items seen when picked up even unidentified (`xianxiaCatalog`, //Xianxia).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

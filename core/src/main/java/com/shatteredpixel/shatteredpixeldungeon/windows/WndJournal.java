@@ -785,12 +785,13 @@ public class WndJournal extends WndTabbed {
 					}
 				}
 
-				sprite = new ItemSprite(item.image, seen ? item.glowing() : null);
+				sprite = new ItemSprite(item.image(), seen ? item.glowing() : null); //Xianxia 0.23.8: image(), the mod's items compute it
 				if (!seen)  {
 					if (item instanceof ExoticPotion){
 						sprite.frame(ItemSpriteSheet.POTION_CRIMSON);
 					}
-					sprite.lightness(0);
+					//Xianxia 0.23.8 (owner): the mod's items show their picture before they are found
+					if (!itemClass.getName().contains(".xianxia.")) sprite.lightness(0);
 					title = "???";
 					desc = Messages.get(CatalogTab.class, "not_seen_item");
 					desc += "\n\n" + Messages.get(item, "discover_hint");

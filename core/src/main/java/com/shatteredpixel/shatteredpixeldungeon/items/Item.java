@@ -235,7 +235,7 @@ public class Item implements Bundlable {
 					if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
 						Badges.validateItemLevelAquired( this );
 						Talent.onItemCollected(Dungeon.hero, item);
-						if (isIdentified()) {
+						if (isIdentified() || xianxiaCatalog()) { //Xianxia: the mod's items count as seen once picked up
 							Catalog.setSeen(getClass());
 							Statistics.itemTypesDiscovered.add(getClass());
 						}
@@ -265,7 +265,7 @@ public class Item implements Bundlable {
 		if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
 			Badges.validateItemLevelAquired( this );
 			Talent.onItemCollected( Dungeon.hero, this );
-			if (isIdentified()){
+			if (isIdentified() || xianxiaCatalog()){ //Xianxia
 				Catalog.setSeen(getClass());
 				Statistics.itemTypesDiscovered.add(getClass());
 			}
@@ -458,6 +458,11 @@ public class Item implements Bundlable {
 
 	public final Item identify(){
 		return identify(true);
+	}
+
+	//Xianxia 0.23.8: the mod's items go in the catalog when picked up, identified or not
+	private boolean xianxiaCatalog() {
+		return getClass().getName().contains(".xianxia.");
 	}
 
 	public Item identify( boolean byHero ) {
