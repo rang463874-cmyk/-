@@ -155,6 +155,16 @@ public class HeroSelectScene extends PixelScene {
 
 				if (GamesInProgress.selectedClass == null) return;
 
+				//Xianxia (0.23.5, owner): the innate fates are picked here, before the run starts
+				if (GamesInProgress.selectedClass.isXianxia()) {
+					com.shatteredpixel.shatteredpixeldungeon.xianxia.Destiny.pending = null;
+					ShatteredPixelDungeon.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.xianxia.WndDestiny(this::startRun));
+					return;
+				}
+				startRun();
+			}
+
+			private void startRun() {
 				Dungeon.hero = null;
 				Dungeon.daily = Dungeon.dailyReplay = false;
 				Dungeon.initSeed();

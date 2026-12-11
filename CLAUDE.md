@@ -96,10 +96,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 11 2026 (0.23.2): spirit roots 1..5, meditation by count: 5 roots -50%, 4 base, 3 +50%, 2 +100%, 1 +200%.
 - Dec 11 2026 (0.23.3): a test penalty fate with points enough for every fate that sets the final score x0.
 - Dec 11 2026 (0.23.4): the starting traits can be read in the hero window, in a scrolling list.
+- Dec 11 2026 (0.23.5): the fates are picked on the hero select screen before the run starts; the manual no longer lists them.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.4 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1047 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.23.5 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1048 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -505,6 +506,10 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - 0.23.4 (Dec 11 2026): `xianxia/FatesTab` = WndHero's fourth tab (xianxia heroes only, `Icons.SCROLL_COLOR`, `lastIdx` 3,
   reset to 0 without it): a ScrollPane of text blocks (spirit root summary, origin summary, every fate's name in
   `WndDestiny.GRADE_COLOR` + `Fate.desc()`), rebuilt by `refresh()` whenever the tab is selected. Strings `xianxia.fatestab.*`.
+- 0.23.5 (Dec 11 2026): HeroSelectScene's start button opens `new WndDestiny(Runnable)` for xianxia classes (back cancels;
+  confirm puts the picks in static `Destiny.pending` and runs `startRun`); `onInitHero` moves them into the buff's `preset`
+  (saved `preset`) and the first `tick` applies them with `choose` without a window. Runs started elsewhere (dailies) still
+  get the in-game window. CultivationManual's description no longer appends `destiny.summary()`.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

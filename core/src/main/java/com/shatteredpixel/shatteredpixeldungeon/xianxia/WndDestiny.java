@@ -45,9 +45,21 @@ public class WndDestiny extends Window {
 	private int paneW;
 	private final RedButton btnConfirm;
 
+	/** 0.23.5: on the hero select screen; confirming stores the picks in Destiny.pending and starts the run */
+	private final Runnable onStart;
+
+	public WndDestiny(Runnable onStart) {
+		this(null, onStart);
+	}
+
 	public WndDestiny(Destiny destiny) {
+		this(destiny, null);
+	}
+
+	private WndDestiny(Destiny destiny, Runnable onStart) {
 		super();
 		this.destiny = destiny;
+		this.onStart = onStart;
 		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 
 		RenderedTextBlock title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
@@ -129,7 +141,13 @@ public class WndDestiny extends Window {
 			protected void onClick() {
 				if (Destiny.points(picked) < 0) return;
 				hide();
-				WndDestiny.this.destiny.choose(picked);
+				if (WndDestiny.this.destiny != null) {
+					WndDestiny.this.destiny.choose(picked);
+				} else {
+					Destiny.pending = EnumSet.noneOf(Destiny.Fate.class);
+					Destiny.pending.addAll(picked);
+					if (onStart != null) onStart.run();
+				}
 			}
 		};
 		btnConfirm.setRect(2 * (bw + GAP), btnY, bw, BTN_H);
@@ -205,7 +223,8 @@ public class WndDestiny extends Window {
 
 	@Override
 	public void onBackPressed() {
-		//a choice has to be made (confirming with nothing picked is fine)
+		//in the game a choice has to be made (confirming with nothing picked is fine); on the select screen back cancels
+		if (destiny == null) hide();
 	}
 
 	private class Header extends Component {

@@ -391,6 +391,11 @@ public class Destiny extends Buff {
 	//the buff the open window is for; a reloaded save has a new buff and asks again
 	private static Destiny askingFor = null;
 
+	/** 0.23.5 (owner): the fates picked on the hero select screen, handed to the new hero by onInitHero */
+	public static EnumSet<Fate> pending = null;
+	/** the picks from the hero select screen, applied on the first turn (null: ask in the game, e.g. daily runs) */
+	private EnumSet<Fate> preset = null;
+
 	public static boolean has(Char ch, Fate f) {
 		Destiny d = ch == null ? null : ch.buff(Destiny.class);
 		return d != null && d.fates.contains(f);
@@ -558,7 +563,12 @@ public class Destiny extends Buff {
 
 	/** initHero: the choice is still to come */
 	public static void onInitHero(Hero h) {
-		Buff.affect(h, Destiny.class);
+		Destiny d = Buff.affect(h, Destiny.class);
+		if (pending != null) {
+			d.preset = EnumSet.noneOf(Fate.class);
+			d.preset.addAll(pending);
+			pending = null;
+		}
 	}
 
 	/** false while the fates are still to be chosen (Origin waits for them) */
@@ -580,6 +590,12 @@ public class Destiny extends Buff {
 					GLog.w(Messages.get(Destiny.class, "plague", loss));
 				}
 			}
+			return;
+		}
+		if (d.preset != null) {
+			EnumSet<Fate> p = d.preset;
+			d.preset = null;
+			d.choose(p);
 			return;
 		}
 		if (askingFor == d) return;
@@ -648,6 +664,12 @@ public class Destiny extends Buff {
 		bundle.put("fates", names);
 		bundle.put("chosen", chosen);
 		bundle.put("plague", plague);
+		if (preset != null) {
+			String[] p = new String[preset.size()];
+			int j = 0;
+			for (Fate f : preset) p[j++] = f.name();
+			bundle.put("preset", p);
+		}
 	}
 
 	@Override
@@ -665,5 +687,11 @@ public class Destiny extends Buff {
 		}
 		chosen = bundle.getBoolean("chosen");
 		plague = bundle.getInt("plague");
+		if (bundle.contains("preset")) {
+			preset = EnumSet.noneOf(Fate.class);
+			for (String s : bundle.getStringArray("preset")) {
+				try { preset.add(Fate.valueOf(s)); } catch (Exception e) { /* gone */ }
+			}
+		}
 	}
 }
