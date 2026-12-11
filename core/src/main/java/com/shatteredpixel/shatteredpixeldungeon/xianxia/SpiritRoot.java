@@ -14,7 +14,7 @@ import com.watabou.utils.Random;
 /**
  * Xianxia: 영근 (spirit roots). Since 0.6 every cultivator has one (cultivation methods and spells depend on it);
  * rebirth (Rebirth.Content.SPIRIT_ROOT) now unlocks the variant roots (변이 영근: thunder, ice, wind), each born
- * from a basic element. Rolled once at the start of a run: one to three elements. Fewer roots are purer: a single heavenly root counts double and speeds
+ * from a basic element. Rolled once at the start of a run: one to five elements (three until 0.23.2). Fewer roots are purer: a single heavenly root counts double and speeds
  * meditation the most, three roots count once. Each element gives one passive, scaled by that purity.
  */
 public class SpiritRoot extends Buff {
@@ -92,7 +92,8 @@ public class SpiritRoot extends Buff {
 	public static void roll(Hero h) {
 		SpiritRoot r = Buff.affect(h, SpiritRoot.class);
 		int roll = Random.Int(100);
-		int n = roll < 15 ? 1 : roll < 50 ? 2 : 3;
+		//0.23.2 (owner): one to five roots; four is the ordinary root (Claude's odds: 8/17/30/28/17%)
+		int n = roll < 8 ? 1 : roll < 25 ? 2 : roll < 55 ? 3 : roll < 83 ? 4 : 5;
 		java.util.ArrayList<Element> pool = new java.util.ArrayList<>();
 		for (Element e : Element.values()) if (!e.variant()) pool.add(e);
 		java.util.Arrays.fill(r.has, false);
@@ -140,13 +141,15 @@ public class SpiritRoot extends Buff {
 		refined = Math.min(MAX_REFINE, refined + amount);
 	}
 
-	/** purity: a single root 2, two roots 1.4, three 1, plus what pills washed in */
+	/** purity: a single root 2, two roots 1.4, three 1, four 0.8, five 0.6, plus what pills washed in */
 	public float purity() {
 		float p;
 		switch (count()) {
 			case 1: p = 2f; break;
 			case 2: p = 1.4f; break;
-			default: p = 1f; break;
+			case 3: p = 1f; break;
+			case 4: p = 0.8f; break;
+			default: p = 0.6f; break;
 		}
 		return p + refined;
 	}
@@ -160,10 +163,13 @@ public class SpiritRoot extends Buff {
 	public static float cultivationMult(Char ch) {
 		SpiritRoot r = ch == null ? null : ch.buff(SpiritRoot.class);
 		if (r == null) return 1f;
+		//0.23.2 (owner): meditation by the number of roots: 1 x3, 2 x2, 3 x1.5, 4 x1, 5 x0.5
 		switch (r.count()) {
-			case 1: return 1.4f;
-			case 2: return 1.2f;
-			default: return 1f;
+			case 1: return 3f;
+			case 2: return 2f;
+			case 3: return 1.5f;
+			case 4: return 1f;
+			default: return 0.5f;
 		}
 	}
 
@@ -211,6 +217,7 @@ public class SpiritRoot extends Buff {
 		StringBuilder sb = new StringBuilder(Messages.get(this, "summary", rootName(), els.toString()));
 		int pct = Math.round((cultivationMult(target) - 1f) * 100);
 		if (pct > 0) sb.append("\n").append(Messages.get(this, "line_cultivation", pct));
+		else if (pct < 0) sb.append("\n").append(Messages.get(this, "line_cultivation_down", -pct));
 		float p = purity();
 		for (Element e : Element.values()) {
 			if (!has(e)) continue;
