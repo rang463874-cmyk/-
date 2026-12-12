@@ -63,6 +63,16 @@ public class SpellSlip extends Item {
 		super.execute(hero, action);
 		if (!action.equals(AC_READ)) return;
 		DaoBook book = DaoBook.get(hero);
+		//0.24.2 (owner): a manual/slip that can't be learned yet, or is already known, stays in the pack
+		if (book.knows(spell)) {
+			GLog.w(Messages.get(this, "already"));
+			return;
+		}
+		String why = spell.lockReason(hero);
+		if (why != null) {
+			GLog.w(Messages.get(this, "cannot", spell.title()) + " " + why);
+			return;
+		}
 		detach(hero.belongings.backpack);
 		hero.spend(1f);
 		hero.busy();

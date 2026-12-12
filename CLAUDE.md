@@ -105,10 +105,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 11 2026 (0.24): lifespan (수명) with ways to burn and to lengthen it; when it runs out the hero reincarnates
   (owner picked rebirth over death; the rest of the design and the numbers are Claude's).
 - Dec 11 2026 (0.24.1): the owner's app icon (stone-framed bagua) and title picture (IMMORTAL PIXEL DUNGEON logo over cliffs).
+- Dec 12 2026 (0.24.2): method manuals and spell slips that can't be learned yet or are already known are not used up.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.1 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1053 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1054 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -545,6 +546,8 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   half darkened) -> `interfaces/title_art.jpg` (`Assets.Interfaces.TITLE_ART`); `TitleScene` draws it cover-fit from the top,
   scale capped so the logo bottom (`TITLE_ART_LOGO_BOTTOM` 578 source px) stays within half the height, buttons below it;
   the vanilla banner/torches/glow signs are hidden (ported from the Seven Sins mod).
+- 0.24.2 (Dec 12 2026): `MethodManual`/`SpellSlip` READ: already known -> `already` message, locked (`lockReason`: class, root,
+  realm) -> `cannot` + the reason; both keep the item and take no turn (no more re-read exp: method exp +20 / spell art +15).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

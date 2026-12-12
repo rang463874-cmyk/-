@@ -66,6 +66,16 @@ public class MethodManual extends Item {
 		super.execute(hero, action);
 		if (!action.equals(AC_READ)) return;
 		DaoBook book = DaoBook.get(hero);
+		//0.24.2 (owner): a manual/slip that can't be learned yet, or is already known, stays in the pack
+		if (book.knows(method)) {
+			GLog.w(Messages.get(this, "already"));
+			return;
+		}
+		String why = method.lockReason(hero);
+		if (why != null) {
+			GLog.w(Messages.get(this, "cannot", method.title()) + " " + why);
+			return;
+		}
 		detach(hero.belongings.backpack);
 		hero.spend(1f);
 		hero.busy();
