@@ -432,7 +432,8 @@ public class LowerBosses {
 		}
 
 		@Override protected void release(int s, int[] cells) {
-			if (s != LINK) com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.play(3, pos, cells);
+			//0.24.4 (owner): straight lasers from the stretched lance instead of a picture per cell
+			if (s != LINK) com.shatteredpixel.shatteredpixeldungeon.xianxia.BossFx.beams(3, pos, cells, s == BEAM);
 			switch (s) {
 				case LINK:
 					ArrayList<PowerTower> towers = new ArrayList<>();

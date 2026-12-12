@@ -3,6 +3,7 @@
 
 Input:  tools/xianxiaart/fx_art/boss<N>_<name>.png
 Output: core/src/main/assets/effects/xianxia_boss_fx_<N>.png (one cut-out picture each, one pixel per art pixel)
+        core/src/main/assets/effects/xianxia_boss_fx_<N>_beam.png (BEAMS: the picture turned into a laser strip)
         tools/xianxiaart/fx_art/preview.png
 Read by xianxia/BossFx. Re-run: python3 tools/xianxiaart/make_fx_sprites.py
 """
@@ -28,6 +29,11 @@ PICTURES = {
     5: ("boss5_calamity", 16.0),  # 겁화 천존: fire vortex with purple lightning
 }
 
+# tier -> degrees (PIL, counter-clockwise) that turn the picture to point right, for a laser strip
+BEAMS = {
+    3: -45,  # the golden lance points up-right
+}
+
 
 def main():
     outs = []
@@ -37,6 +43,12 @@ def main():
         im.save(os.path.join(OUT, "xianxia_boss_fx_%d.png" % tier))
         outs.append(im)
         print(tier, name, im.size)
+        if tier in BEAMS:
+            # 0.24.4: the lance turned to point right and cropped, stretched into a straight laser by BossFx.beams
+            b = im.rotate(BEAMS[tier], Image.NEAREST, expand=True)
+            b = b.crop(b.getbbox())
+            b.save(os.path.join(OUT, "xianxia_boss_fx_%d_beam.png" % tier))
+            print(tier, "beam", b.size)
     w = sum(i.width * 4 + 8 for i in outs)
     h = max(i.height * 4 for i in outs)
     p = Image.new("RGBA", (w, h), (60, 60, 60, 255))
