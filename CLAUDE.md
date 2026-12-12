@@ -108,6 +108,7 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 12 2026 (0.24.2): method manuals and spell slips that can't be learned yet or are already known are not used up.
 - Dec 12 2026 (0.24.3): the potion of divine inspiration and the scroll of metamorphosis get other effects (no talents);
   the effects are Claude's (insight fills one art's exp; 환골탈태 turns one spirit root into another basic element).
+- Dec 12 2026 (0.24.4): the floor 15 boss's attack effect is the lance picture stretched into straight lasers, not one picture per cell.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
@@ -555,6 +556,10 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   `Art.MAX_EXP`, the potion is used, 1 turn) and `ScrollOfMetamorphosis.doRead` -> `transform` (pick one of the hero's roots,
   then a basic element it lacks, `SpiritRoot.swap`; `updateHT`, `readAnimation`; warns when the main method no longer fits).
   Both identify on use but are used up only on the final pick. The two items' vanilla `desc` strings were rewritten.
+- 0.24.4 (Dec 12 2026): `make_fx_sprites.py` `BEAMS` writes `effects/xianxia_boss_fx_3_beam.png` (the lance turned to point right,
+  28x14); `BossFx.beams(tier, from, cells, joinRuns)` draws `Beam`s (burst cols 0..10 and tip after `SHAFT` 16 keep their length,
+  the shaft column stretches; flash then fade in 0.5 s): with joinRuns straight runs of struck cells become one beam from the end
+  nearer the boss, other cells get a beam from the boss. IronPuppet's release uses it (BEAM joined, SLAM/shrapnel radial).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.
