@@ -408,7 +408,7 @@ public abstract class UpperBoss extends UpperMob {
 
 	@Override
 	public void damage(int dmg, Object src) {
-		int threshold = Math.max(12, HT / 12);
+		int threshold = softThreshold();
 		if (dmg > threshold) dmg = threshold + (int) (Math.sqrt(8 * (dmg - threshold) + 1) - 1) / 2;
 		boolean wasEnraged = enraged();
 		super.damage(dmg, src);
@@ -421,6 +421,11 @@ public abstract class UpperBoss extends UpperMob {
 	}
 
 	protected void onEnraged() {
+	}
+
+	/** heavy blows past this are softened */
+	protected int softThreshold() {
+		return Math.max(12, HT / 12);
 	}
 
 	protected String enragedLine() {

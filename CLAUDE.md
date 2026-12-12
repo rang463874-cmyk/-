@@ -112,10 +112,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 12 2026 (0.24.5): the floor enlargement halved (x1.5 below, x2 upper; the early floors felt slow); tribulations made
   more varied than plain dodging (patterns, a final converging wave, tempering and lingering tiles: design Claude's).
 - Dec 12 2026 (0.24.6): the heart demon tribulation (심마겁) and the fire tribulation (화겁) as kinds of tribulation wave (design Claude's).
+- Dec 12 2026 (0.24.7): inner world phantoms had far too much HP for high-level heroes (over 10000 even at low ranks): lowered.
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.6 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1058 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.7 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1059 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -579,6 +580,9 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   x(0.4 + 0.03 realm), no exp/drops, slain = qi max/4; `Tribulation.guard` (XianxiaHooks.heroDamageTaken) turns their killing
   blow into a failed tribulation; `vanishAll` on success/fail). Status title `k_fire`/`k_heart` + the pattern. Strike visuals
   only with a sprite (headless tests).
+- 0.24.7 (Dec 12 2026): `ArtSpirit.setup` HP = max(10, the hero's average hit x (8 + rank)) for the hit-to-kill arts (the
+  old floor of half the hero's HT made high-level phantoms 10000+ HP); `UpperBoss.softThreshold()` (default max(12, HT/12)),
+  ArtSpirit softens only past HT/3. Phantoms already in a running trial keep their saved HP.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

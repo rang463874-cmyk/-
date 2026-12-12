@@ -69,7 +69,9 @@ public class ArtSpirit extends UpperBoss {
 				HT = HP = goal;
 				break;
 			default:
-				HT = HP = Math.max(h.HT / 2, avg * (10 + rank));
+				//0.24.7 (owner: phantoms of high-level heroes had over 10000 HP): only the hero's own blows count, about
+				//8 + rank average hits of the right art; the old floor of half the hero's max HP grew with the level
+				HT = HP = Math.max(10, avg * (8 + rank));
 		}
 		defenseSkill = def;
 		tier = Math.max(1, rank);
@@ -94,6 +96,8 @@ public class ArtSpirit extends UpperBoss {
 	@Override protected void applyStats(boolean setHP) { defenseSkill = def; EXP = 0; }
 	@Override public int attackSkill(Char target) { return acc; }
 	@Override public int damageRoll() { return Random.NormalIntRange(dmin, dmax); }
+	//0.24.7: its HP is counted in the hero's hits, so only blows of several times an average hit are softened
+	@Override protected int softThreshold() { return Math.max(12, HT / 3); }
 	@Override public int baseMin() { return dmin; }
 	@Override public int baseMax() { return dmax; }
 	@Override public int drRoll() { return Random.NormalIntRange(0, 2 + tier); }
