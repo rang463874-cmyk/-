@@ -36,6 +36,9 @@ import java.util.ArrayList;
 //ones the realm has opened, the last wave of a long tribulation is the converging strike with only a few safe tiles,
 //some waves mark a golden tempering tile (stand on it: a third of the damage and a permanent Tempered stack), and from
 //nascent soul on some waves leave lingering lightning that strikes the same tiles again on the next wave.
+//0.24.6 (owner): two more kinds of wave (Kind). The fire tribulation (화겁, from foundation) strikes for less but leaves
+//burning ground (embers) on the struck tiles for EMBER_TURNS turns; the heart demon tribulation (심마겁, from golden
+//core) calls phantoms of the hero that hunt it and are struck by the lightning too.
 public class Tribulation extends Buff {
 
 	public static final int RADIUS = 3;
@@ -52,6 +55,16 @@ public class Tribulation extends Buff {
 		public String title(){ return Messages.get(Tribulation.class, "p_" + name().toLowerCase()); }
 	}
 
+	public enum Kind { THUNDER, FIRE, HEART }
+
+	private static final float FIRE_CHANCE = 0.3f;
+	private static final int FIRE_REALM = 1;
+	private static final float FIRE_DAMAGE = 0.7f;
+	private static final float EMBER_DAMAGE = 0.2f;
+	private static final int EMBER_TURNS = 3;
+	private static final float HEART_CHANCE = 0.3f;
+	private static final int HEART_REALM = 2;
+
 	private static final float TEMPER_CHANCE = 0.4f;
 	private static final float TEMPER_DAMAGE = 0.35f;
 	private static final float LINGER_CHANCE = 0.35f;
@@ -63,6 +76,9 @@ public class Tribulation extends Buff {
 	private int markedDepth;
 	private int realm;
 	private boolean ascension;
+	private Kind kind = Kind.THUNDER; //this wave's kind
+	private int hearts;          //heart demon waves so far
+	private java.util.HashMap<Integer, Integer> embers = new java.util.HashMap<>(); //cell -> turns left
 	private int gold = -1;       //this wave's tempering tile
 	private int[] lingering;     //tiles struck again on the next wave
 	private int[] lingerNext;    //tiles of this wave that will linger
@@ -92,6 +108,9 @@ public class Tribulation extends Buff {
 		t.marked = null;
 		t.gold = -1;
 		t.lingering = t.lingerNext = null;
+		t.kind = Kind.THUNDER;
+		t.hearts = 0;
+		t.embers.clear();
 		GLog.n(Messages.get(Tribulation.class, t.ascension ? "start_ascension" : "start", t.waves));
 		Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
 		PixelScene.shake(2, 0.5f);
@@ -109,6 +128,7 @@ public class Tribulation extends Buff {
 	public boolean act() {
 		Hero hero = (Hero) target;
 
+		if (!burnEmbers(hero)) return true; //failed and detached
 		if (marked != null && markedDepth == Dungeon.depth){
 			if (!strike(hero)) return true; //failed and detached
 			wave++;
@@ -133,8 +153,89 @@ public class Tribulation extends Buff {
 		return c >= 0 && c < Dungeon.level.length() && Dungeon.level.insideMap(c) && !Dungeon.level.solid[c];
 	}
 
+	private Kind pickKind(Pattern p){
+		if (p == Pattern.CONVERGE || wave == 0) return Kind.THUNDER;
+		int maxHearts = ascension ? 2 : 1;
+		if ((realm >= HEART_REALM || ascension) && hearts < maxHearts && wave < waves - 1 && Random.Float() < HEART_CHANCE) return Kind.HEART;
+		if ((realm >= FIRE_REALM || ascension) && Random.Float() < FIRE_CHANCE) return Kind.FIRE;
+		return Kind.THUNDER;
+	}
+
+	private int strikeDamage(Hero hero){
+		return Math.max(1, Math.round(hero.HT * strikePercent() * Rebirth.tribulationMult()
+				* Origin.tribulationMult(hero) * Destiny.tribulationMult(hero) * XianxiaChallenges.tribulationMult()
+				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.factor(hero)));
+	}
+
+	//false when the tribulation failed
+	private boolean burnEmbers(Hero hero){
+		if (embers.isEmpty()) return true;
+		int dmg = Math.max(1, Math.round(strikeDamage(hero) * EMBER_DAMAGE));
+		java.util.Iterator<java.util.Map.Entry<Integer, Integer>> it = embers.entrySet().iterator();
+		while (it.hasNext()){
+			java.util.Map.Entry<Integer, Integer> e = it.next();
+			int c = e.getKey();
+			Char ch = Actor.findChar(c);
+			if (ch == hero){
+				if (dmg >= hero.HP + hero.shielding()){
+					fail(hero);
+					return false;
+				}
+				hero.damage(dmg, this);
+			} else if (ch != null && ch.isAlive()){
+				ch.damage(dmg, this);
+			}
+			if (e.getValue() <= 1) it.remove();
+			else {
+				e.setValue(e.getValue() - 1);
+				if (Dungeon.level.heroFOV[c] && hero.sprite != null && hero.sprite.parent != null){
+					com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter.get(c).burst(
+							com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle.FACTORY, 3);
+				}
+			}
+		}
+		return true;
+	}
+
+	private void callPhantoms(Hero hero){
+		int n = 1 + (realm >= 4 ? 1 : 0) + (ascension ? 1 : 0);
+		ArrayList<Integer> spots = new ArrayList<>();
+		for (int c = 0; c < Dungeon.level.length(); c++){
+			int d = Dungeon.level.distance(c, hero.pos);
+			if (d >= 2 && d <= 3 && open(c) && Dungeon.level.passable[c] && Actor.findChar(c) == null) spots.add(c);
+		}
+		Random.shuffle(spots);
+		for (int i = 0; i < n && i < spots.size(); i++){
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.TribulationPhantom ph =
+					com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.TribulationPhantom.make(hero, realm);
+			ph.pos = spots.get(i);
+			if (ShatteredPixelDungeonScene()) GameScene.add(ph);
+			else { Dungeon.level.mobs.add(ph); Actor.add(ph); }
+			ph.aggro(hero);
+			if (ShatteredPixelDungeonScene()) com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter.get(ph.pos).burst(
+					com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle.UP, 8);
+		}
+		GLog.n(Messages.get(Tribulation.class, "heart"));
+	}
+
+	private static boolean ShatteredPixelDungeonScene(){
+		return com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.scene() instanceof GameScene;
+	}
+
+	/** XianxiaHooks.heroDamageTaken: a phantom's killing blow fails the tribulation instead */
+	public static int guard(Hero h, int dmg, Object src){
+		Tribulation t = h.buff(Tribulation.class);
+		if (t == null || !(src instanceof com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.TribulationPhantom)) return dmg;
+		if (dmg >= h.HP + h.shielding()){
+			t.fail(h);
+			return 0;
+		}
+		return dmg;
+	}
+
 	private void mark(Hero hero){
 		Pattern p = pick();
+		kind = pickKind(p);
 		int w = Dungeon.level.width();
 		int hx = hero.pos % w, hy = hero.pos / w;
 		java.util.LinkedHashSet<Integer> set = new java.util.LinkedHashSet<>();
@@ -168,7 +269,7 @@ public class Tribulation extends Buff {
 				int safe = Math.max(2, 4 - realm / 2);
 				int kept = 0;
 				for (int c : near) {
-					if (kept < safe && Dungeon.level.passable[c] && Actor.findChar(c) == null) { kept++; continue; }
+					if (kept < safe && Dungeon.level.passable[c] && Actor.findChar(c) == null && !embers.containsKey(c)) { kept++; continue; }
 					set.add(c);
 				}
 				break;
@@ -180,7 +281,7 @@ public class Tribulation extends Buff {
 
 		//a golden tempering tile: being struck there hardens the body (half as often before the golden core)
 		gold = -1;
-		if (Random.Float() < (realm >= 2 || ascension ? TEMPER_CHANCE : TEMPER_CHANCE / 2)){
+		if (kind != Kind.FIRE && Random.Float() < (realm >= 2 || ascension ? TEMPER_CHANCE : TEMPER_CHANCE / 2)){
 			ArrayList<Integer> cand = new ArrayList<>();
 			for (int c : set) {
 				if (c != hero.pos && Dungeon.level.passable[c] && Actor.findChar(c) == null
@@ -203,7 +304,13 @@ public class Tribulation extends Buff {
 		for (int c : set) marked[i++] = c;
 		markedDepth = Dungeon.depth;
 		showMarks();
-		if (hero.sprite != null) hero.sprite.showStatus(CharSprite.WARNING, p.title());
+		if (kind == Kind.HEART){
+			hearts++;
+			callPhantoms(hero);
+		}
+		String title = kind == Kind.THUNDER ? p.title() : Messages.get(Tribulation.class, "k_" + kind.name().toLowerCase(), p.title());
+		if (hero.sprite != null) hero.sprite.showStatus(kind == Kind.HEART ? CharSprite.NEGATIVE : CharSprite.WARNING, title);
+		if (kind == Kind.FIRE && !told(TOLD_FIRE)) GLog.w(Messages.get(Tribulation.class, "fire_hint"));
 		if (p == Pattern.CONVERGE) GLog.w(Messages.get(Tribulation.class, "converge"));
 		if (gold >= 0 && !told(TOLD_GOLD)) GLog.p(Messages.get(Tribulation.class, "gold_hint"));
 		if (lingerNext != null && !told(TOLD_LINGER)) GLog.w(Messages.get(Tribulation.class, "linger_hint"));
@@ -215,14 +322,14 @@ public class Tribulation extends Buff {
 		for (int o : com.watabou.utils.PathFinder.NEIGHBOURS8){
 			int c = hero.pos + o;
 			if (!open(c) || !Dungeon.level.passable[c] || Actor.findChar(c) != null) continue;
-			if (!set.contains(c)) return;
+			if (!set.contains(c) && !embers.containsKey(c)) return;
 			free.add(c);
 		}
 		if (!free.isEmpty()) set.remove(Random.element(free));
 	}
 
 	private int told;
-	private static final int TOLD_GOLD = 1, TOLD_LINGER = 2;
+	private static final int TOLD_GOLD = 1, TOLD_LINGER = 2, TOLD_FIRE = 4;
 	private boolean told(int bit){
 		boolean was = (told & bit) != 0;
 		told |= bit;
@@ -235,6 +342,7 @@ public class Tribulation extends Buff {
 			TargetedCell tc = GameScene.targetedCell(c, 1);
 			if (tc == null) continue;
 			if (c == gold) tc.hardlight(1f, 0.55f, 0f);
+			else if (kind == Kind.FIRE) tc.hardlight(1f, 0.2f, 0.1f);
 			else if (lingers(c)) tc.hardlight(0.75f, 0.4f, 1f);
 			else tc.hardlight(1f, 1f, 0.3f);
 		}
@@ -248,19 +356,18 @@ public class Tribulation extends Buff {
 
 	//false when the tribulation failed
 	private boolean strike(Hero hero){
-		int dmg = Math.max(1, Math.round(hero.HT * strikePercent() * Rebirth.tribulationMult()
-				* Origin.tribulationMult(hero) * Destiny.tribulationMult(hero) * XianxiaChallenges.tribulationMult()
-				* com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.factor(hero)));
-		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
-		for (int c : marked){
-			PointF to = DungeonTilemap.tileCenterToWorld(c);
-			arcs.add(new Lightning.Arc(new PointF(to.x + Random.Float(-6, 6), to.y - 80), to));
-		}
+		int dmg = strikeDamage(hero);
+		if (kind == Kind.FIRE) dmg = Math.max(1, Math.round(dmg * FIRE_DAMAGE));
 		if (hero.sprite != null && hero.sprite.parent != null){
+			ArrayList<Lightning.Arc> arcs = new ArrayList<>();
+			for (int c : marked){
+				PointF to = DungeonTilemap.tileCenterToWorld(c);
+				arcs.add(new Lightning.Arc(new PointF(to.x + Random.Float(-6, 6), to.y - 80), to));
+			}
 			hero.sprite.parent.addToFront(new Lightning(arcs, null));
+			PixelScene.shake(1, 0.2f);
 		}
 		Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
-		PixelScene.shake(1, 0.2f);
 
 		boolean dodged = true;
 		for (int c : marked){
@@ -280,6 +387,13 @@ public class Tribulation extends Buff {
 				ch.damage(dmg, this);
 			}
 		}
+		if (kind == Kind.FIRE){
+			for (int c : marked) if (open(c)) embers.put(c, EMBER_TURNS);
+			for (int c : marked) if (Dungeon.level.heroFOV[c] && hero.sprite != null && hero.sprite.parent != null){
+				com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter.get(c).burst(
+						com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle.FACTORY, 6);
+			}
+		}
 		marked = null;
 		gold = -1;
 		lingering = lingerNext;
@@ -296,6 +410,8 @@ public class Tribulation extends Buff {
 
 	private void succeed(Hero hero){
 		detach();
+		embers.clear();
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.TribulationPhantom.vanishAll();
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.spent(hero);
 		Realm from = Realm.of(hero.lvl);
 		XianxiaHooks.breakthrough(hero);
@@ -319,6 +435,8 @@ public class Tribulation extends Buff {
 
 	private void fail(Hero hero){
 		detach();
+		embers.clear();
+		com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.TribulationPhantom.vanishAll();
 		com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.BreakAid.spent(hero);
 		marked = null;
 		if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.MeridianAnchor.absorbs(hero)){
@@ -404,6 +522,13 @@ public class Tribulation extends Buff {
 		if (lingering != null) bundle.put("lingering", lingering);
 		if (lingerNext != null) bundle.put("linger_next", lingerNext);
 		bundle.put("told", told);
+		bundle.put("kind", kind.name());
+		bundle.put("hearts", hearts);
+		int[] ec = new int[embers.size()], et = new int[embers.size()];
+		int i = 0;
+		for (java.util.Map.Entry<Integer, Integer> e : embers.entrySet()){ ec[i] = e.getKey(); et[i++] = e.getValue(); }
+		bundle.put("ember_cells", ec);
+		bundle.put("ember_turns", et);
 	}
 
 	@Override
@@ -419,5 +544,12 @@ public class Tribulation extends Buff {
 		lingering = bundle.contains("lingering") ? bundle.getIntArray("lingering") : null;
 		lingerNext = bundle.contains("linger_next") ? bundle.getIntArray("linger_next") : null;
 		told = bundle.getInt("told");
+		kind = bundle.contains("kind") ? Kind.valueOf(bundle.getString("kind")) : Kind.THUNDER;
+		hearts = bundle.getInt("hearts");
+		embers.clear();
+		if (bundle.contains("ember_cells")){
+			int[] ec = bundle.getIntArray("ember_cells"), et = bundle.getIntArray("ember_turns");
+			for (int i = 0; i < ec.length; i++) embers.put(ec[i], et[i]);
+		}
 	}
 }

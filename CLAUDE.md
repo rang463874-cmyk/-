@@ -111,10 +111,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 12 2026 (0.24.4): the floor 15 boss's attack effect is the lance picture stretched into straight lasers, not one picture per cell.
 - Dec 12 2026 (0.24.5): the floor enlargement halved (x1.5 below, x2 upper; the early floors felt slow); tribulations made
   more varied than plain dodging (patterns, a final converging wave, tempering and lingering tiles: design Claude's).
+- Dec 12 2026 (0.24.6): the heart demon tribulation (심마겁) and the fire tribulation (화겁) as kinds of tribulation wave (design Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.5 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1057 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.6 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1058 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -570,6 +571,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (40% of waves from golden core / the ascension, 20% before; orange; struck there = `TEMPER_DAMAGE` 0.35 and
   `Tribulation.Tempered` +1 stack, +2% max HP each in heroHT, MAX 15); from nascent soul (`LINGER_REALM` 3) 35% of waves mark
   half their tiles violet (`lingerNext`) and strike them again next wave (`lingering`). Hints once per tribulation (`told`).
+- 0.24.6 (Dec 12 2026): `Tribulation.Kind` per wave (`pickKind`; never wave 0 or CONVERGE): FIRE (from realm 1, 30%; red marks,
+  strike x0.7, no gold tile; struck tiles become `embers` for `EMBER_TURNS` 3 acts, `burnEmbers` at the top of `act` hits
+  whoever stands there for 20% of a strike, lethal = fail; flame bursts; `ensureEscape`/CONVERGE avoid embers) and HEART (from
+  realm 2, 30%, once per tribulation, twice for the ascension; `callPhantoms`: 1 + (realm >= 4) + ascension
+  `xianxia/mobs/TribulationPhantom`s 2..3 tiles away = MirrorDemon without braziers/miniboss, HT 30% of the hero's, damage
+  x(0.4 + 0.03 realm), no exp/drops, slain = qi max/4; `Tribulation.guard` (XianxiaHooks.heroDamageTaken) turns their killing
+  blow into a failed tribulation; `vanishAll` on success/fail). Status title `k_fire`/`k_heart` + the pattern. Strike visuals
+  only with a sprite (headless tests).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

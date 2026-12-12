@@ -410,6 +410,7 @@ public class XianxiaHooks {
 		dmg = com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerEvents.HeartVictory.taken(h, dmg);
 		dmg = ArtPerks.taken(h, dmg, src); //0.19: the arts' rank effects
 		dmg = heroDamageTaken(h, dmg);
+		dmg = Tribulation.guard(h, dmg, src); //0.24.6: a heart demon phantom's killing blow fails the tribulation
 		return InnerWorld.guard(h, dmg); //0.19: no death in the inner world, only expulsion
 	}
 
