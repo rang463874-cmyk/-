@@ -58,6 +58,11 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 	
 	@Override
 	public void doRead() {
+		//Xianxia: no talents, so the scroll turns one spirit root into another element instead
+		if (curUser.heroClass.isXianxia()) {
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Epiphany.transform(curUser, this);
+			return;
+		}
 		if (!isKnown()) {
 			identify();
 			curItem = detach(curUser.belongings.backpack);

@@ -54,6 +54,11 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 	@Override
 	//need to override drink so that time isn't spent right away
 	protected void drink(final Hero hero) {
+		//Xianxia: no talents, so the potion fills one art's experience instead
+		if (hero.heroClass.isXianxia()) {
+			com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Epiphany.inspire(hero, this);
+			return;
+		}
 
 		if (!isKnown()) {
 			identify();

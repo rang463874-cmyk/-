@@ -106,10 +106,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   (owner picked rebirth over death; the rest of the design and the numbers are Claude's).
 - Dec 11 2026 (0.24.1): the owner's app icon (stone-framed bagua) and title picture (IMMORTAL PIXEL DUNGEON logo over cliffs).
 - Dec 12 2026 (0.24.2): method manuals and spell slips that can't be learned yet or are already known are not used up.
+- Dec 12 2026 (0.24.3): the potion of divine inspiration and the scroll of metamorphosis get other effects (no talents);
+  the effects are Claude's (insight fills one art's exp; 환골탈태 turns one spirit root into another basic element).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.2 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1054 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.3 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1055 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -548,6 +550,11 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   the vanilla banner/torches/glow signs are hidden (ported from the Seven Sins mod).
 - 0.24.2 (Dec 12 2026): `MethodManual`/`SpellSlip` READ: already known -> `already` message, locked (`lockReason`: class, root,
   realm) -> `cannot` + the reason; both keep the item and take no turn (no more re-read exp: method exp +20 / spell art +15).
+- 0.24.3 (Dec 12 2026): `xianxia/items/Epiphany` (strings `xianxia.items.epiphany.*` in items*.properties): for xianxia heroes
+  `PotionOfDivineInspiration.drink` -> `inspire` (WndOptions of the 13 arts with their exp, full ones disabled; pick = exp to
+  `Art.MAX_EXP`, the potion is used, 1 turn) and `ScrollOfMetamorphosis.doRead` -> `transform` (pick one of the hero's roots,
+  then a basic element it lacks, `SpiritRoot.swap`; `updateHT`, `readAnimation`; warns when the main method no longer fits).
+  Both identify on use but are used up only on the final pick. The two items' vanilla `desc` strings were rewritten.
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

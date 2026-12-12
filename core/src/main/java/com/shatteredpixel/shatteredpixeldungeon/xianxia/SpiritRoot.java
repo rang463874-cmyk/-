@@ -144,6 +144,13 @@ public class SpiritRoot extends Buff {
 		return null;
 	}
 
+	/** 0.24.3: 환골탈태 (scroll of metamorphosis) turns one root into another element */
+	public void swap(Element from, Element to) {
+		if (!has[from.ordinal()] || has[to.ordinal()]) return;
+		has[from.ordinal()] = false;
+		has[to.ordinal()] = true;
+	}
+
 	public int count() {
 		int n = 0;
 		for (boolean b : has) if (b) n++;
