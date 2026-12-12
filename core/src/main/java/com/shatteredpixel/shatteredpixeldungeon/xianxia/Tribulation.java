@@ -32,6 +32,10 @@ import java.util.ArrayList;
 //Surviving every wave = the next realm. A strike that would kill the hero ends it as a failure instead:
 //Injury + half of the experience bar lost (owner, Dec 7 2026). The breakthrough out of soul formation is the
 //ascension to the upper realm (상계 비승): more waves, stronger strikes.
+//0.24.5 (owner: plain dodging felt flat): every wave has a shape (Pattern, named over the hero's head) chosen from the
+//ones the realm has opened, the last wave of a long tribulation is the converging strike with only a few safe tiles,
+//some waves mark a golden tempering tile (stand on it: a third of the damage and a permanent Tempered stack), and from
+//nascent soul on some waves leave lingering lightning that strikes the same tiles again on the next wave.
 public class Tribulation extends Buff {
 
 	public static final int RADIUS = 3;
@@ -41,12 +45,27 @@ public class Tribulation extends Buff {
 		announced = true;
 	}
 
+	public enum Pattern {
+		SCATTER(0), CROSS(0), RING(0), SALTIRE(1), STRIPES(2), CONVERGE(0);
+		final int realm;
+		Pattern(int realm){ this.realm = realm; }
+		public String title(){ return Messages.get(Tribulation.class, "p_" + name().toLowerCase()); }
+	}
+
+	private static final float TEMPER_CHANCE = 0.4f;
+	private static final float TEMPER_DAMAGE = 0.35f;
+	private static final float LINGER_CHANCE = 0.35f;
+	private static final int LINGER_REALM = 3;
+
 	private int wave;
 	private int waves;
 	private int[] marked;
 	private int markedDepth;
 	private int realm;
 	private boolean ascension;
+	private int gold = -1;       //this wave's tempering tile
+	private int[] lingering;     //tiles struck again on the next wave
+	private int[] lingerNext;    //tiles of this wave that will linger
 
 	//the ascension can only be attempted at the bottom of the lower realm
 	public static boolean wrongPlace(Hero hero){
@@ -71,6 +90,8 @@ public class Tribulation extends Buff {
 		t.waves = t.ascension ? 10 : 3 + t.realm;
 		t.wave = 0;
 		t.marked = null;
+		t.gold = -1;
+		t.lingering = t.lingerNext = null;
 		GLog.n(Messages.get(Tribulation.class, t.ascension ? "start_ascension" : "start", t.waves));
 		Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
 		PixelScene.shake(2, 0.5f);
@@ -101,31 +122,128 @@ public class Tribulation extends Buff {
 		return true;
 	}
 
+	private Pattern pick(){
+		if (waves >= 3 && wave == waves - 1) return Pattern.CONVERGE;
+		ArrayList<Pattern> ok = new ArrayList<>();
+		for (Pattern p : Pattern.values()) if (p != Pattern.CONVERGE && (p.realm <= realm || ascension)) ok.add(p);
+		return Random.element(ok);
+	}
+
+	private boolean open(int c){
+		return c >= 0 && c < Dungeon.level.length() && Dungeon.level.insideMap(c) && !Dungeon.level.solid[c];
+	}
+
 	private void mark(Hero hero){
-		ArrayList<Integer> cells = new ArrayList<>();
+		Pattern p = pick();
+		int w = Dungeon.level.width();
+		int hx = hero.pos % w, hy = hero.pos / w;
+		java.util.LinkedHashSet<Integer> set = new java.util.LinkedHashSet<>();
+		set.add(hero.pos);
+		ArrayList<Integer> near = new ArrayList<>();
 		for (int c = 0; c < Dungeon.level.length(); c++){
-			if (c != hero.pos
-					&& Dungeon.level.distance(c, hero.pos) <= RADIUS
-					&& !Dungeon.level.solid[c]
-					&& Dungeon.level.insideMap(c)){
-				cells.add(c);
+			if (c != hero.pos && open(c) && Dungeon.level.distance(c, hero.pos) <= RADIUS) near.add(c);
+		}
+		Random.shuffle(near);
+		switch (p){
+			default: case SCATTER: {
+				int n = Math.min(markCount(), Math.round(near.size() * 0.45f));
+				for (int i = 0; i < n; i++) set.add(near.get(i));
+				break;
+			}
+			case CROSS: //a straight step is struck, a diagonal one is safe
+				for (int c : near) if (c % w == hx || c / w == hy) set.add(c);
+				break;
+			case SALTIRE: //the other way round
+				for (int c : near) if (Math.abs(c % w - hx) == Math.abs(c / w - hy)) set.add(c);
+				break;
+			case RING: //the ring two tiles out and the centre: the tiles right next to the hero are safe
+				for (int c : near) if (Dungeon.level.distance(c, hero.pos) == 2) set.add(c);
+				break;
+			case STRIPES: { //every other row (or column) through the hero
+				boolean rows = Random.Int(2) == 0;
+				for (int c : near) if (((rows ? c / w - hy : c % w - hx) & 1) == 0) set.add(c);
+				break;
+			}
+			case CONVERGE: { //everything around the hero but a few safe tiles
+				int safe = Math.max(2, 4 - realm / 2);
+				int kept = 0;
+				for (int c : near) {
+					if (kept < safe && Dungeon.level.passable[c] && Actor.findChar(c) == null) { kept++; continue; }
+					set.add(c);
+				}
+				break;
 			}
 		}
-		Random.shuffle(cells);
-		int n = Math.min(markCount(), Math.round(cells.size() * 0.45f));
-		marked = new int[n + 1];
-		marked[0] = hero.pos;
-		for (int i = 0; i < n; i++) marked[i+1] = cells.get(i);
+		if (lingering != null) for (int c : lingering) if (open(c)) set.add(c);
+		lingering = null;
+		ensureEscape(hero, set);
+
+		//a golden tempering tile: being struck there hardens the body (half as often before the golden core)
+		gold = -1;
+		if (Random.Float() < (realm >= 2 || ascension ? TEMPER_CHANCE : TEMPER_CHANCE / 2)){
+			ArrayList<Integer> cand = new ArrayList<>();
+			for (int c : set) {
+				if (c != hero.pos && Dungeon.level.passable[c] && Actor.findChar(c) == null
+						&& Dungeon.level.distance(c, hero.pos) <= 2) cand.add(c);
+			}
+			if (!cand.isEmpty()) gold = Random.element(cand);
+		}
+
+		//lingering lightning: some of these tiles are struck again on the next wave
+		lingerNext = null;
+		if ((realm >= LINGER_REALM || ascension) && p != Pattern.CONVERGE && wave < waves - 2 && Random.Float() < LINGER_CHANCE){
+			ArrayList<Integer> l = new ArrayList<>();
+			for (int c : set) if (c != hero.pos && c != gold && Random.Int(2) == 0) l.add(c);
+			lingerNext = new int[l.size()];
+			for (int i = 0; i < l.size(); i++) lingerNext[i] = l.get(i);
+		}
+
+		marked = new int[set.size()];
+		int i = 0;
+		for (int c : set) marked[i++] = c;
 		markedDepth = Dungeon.depth;
 		showMarks();
+		if (hero.sprite != null) hero.sprite.showStatus(CharSprite.WARNING, p.title());
+		if (p == Pattern.CONVERGE) GLog.w(Messages.get(Tribulation.class, "converge"));
+		if (gold >= 0 && !told(TOLD_GOLD)) GLog.p(Messages.get(Tribulation.class, "gold_hint"));
+		if (lingerNext != null && !told(TOLD_LINGER)) GLog.w(Messages.get(Tribulation.class, "linger_hint"));
+	}
+
+	//the hero always keeps an unmarked tile to step on
+	private void ensureEscape(Hero hero, java.util.Set<Integer> set){
+		ArrayList<Integer> free = new ArrayList<>();
+		for (int o : com.watabou.utils.PathFinder.NEIGHBOURS8){
+			int c = hero.pos + o;
+			if (!open(c) || !Dungeon.level.passable[c] || Actor.findChar(c) != null) continue;
+			if (!set.contains(c)) return;
+			free.add(c);
+		}
+		if (!free.isEmpty()) set.remove(Random.element(free));
+	}
+
+	private int told;
+	private static final int TOLD_GOLD = 1, TOLD_LINGER = 2;
+	private boolean told(int bit){
+		boolean was = (told & bit) != 0;
+		told |= bit;
+		return was;
 	}
 
 	private void showMarks(){
 		if (marked == null) return;
 		for (int c : marked){
 			TargetedCell tc = GameScene.targetedCell(c, 1);
-			if (tc != null) tc.hardlight(1f, 1f, 0.3f);
+			if (tc == null) continue;
+			if (c == gold) tc.hardlight(1f, 0.55f, 0f);
+			else if (lingers(c)) tc.hardlight(0.75f, 0.4f, 1f);
+			else tc.hardlight(1f, 1f, 0.3f);
 		}
+	}
+
+	private boolean lingers(int c){
+		if (lingerNext == null) return false;
+		for (int l : lingerNext) if (l == c) return true;
+		return false;
 	}
 
 	//false when the tribulation failed
@@ -151,16 +269,21 @@ public class Tribulation extends Buff {
 			if (ch == hero){
 				dodged = false;
 				if (com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.TribulationWard.absorb(hero)) continue;
-				if (dmg >= hero.HP + hero.shielding()){
+				int hit = c == gold ? Math.max(1, Math.round(dmg * TEMPER_DAMAGE)) : dmg;
+				if (hit >= hero.HP + hero.shielding()){
 					fail(hero);
 					return false;
 				}
-				hero.damage(dmg, this);
+				hero.damage(hit, this);
+				if (c == gold && hero.isAlive()) Tempered.temper(hero);
 			} else if (ch.isAlive()){
 				ch.damage(dmg, this);
 			}
 		}
 		marked = null;
+		gold = -1;
+		lingering = lingerNext;
+		lingerNext = null;
 		//0.14 (owner's book 4.1): a dodged strike leaves tribulation qi to take in
 		if (dodged && hero.isAlive() && Qi.get(hero) != null){
 			int gain = 2 + realm;
@@ -236,6 +359,31 @@ public class Tribulation extends Buff {
 		return Messages.get(this, "desc", waves - wave, Math.round(strikePercent()*100));
 	}
 
+	/** 0.24.5: struck on a golden tempering tile during a tribulation: +2% max HP per stack for good, MAX stacks */
+	public static class Tempered extends Buff {
+		{ revivePersists = true; }
+		public static final int MAX = 15;
+		public int stacks;
+
+		public static void temper(Hero h){
+			Tempered t = Buff.affect(h, Tempered.class);
+			if (t.stacks < MAX) t.stacks++;
+			h.updateHT(false);
+			if (h.sprite != null) h.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Tribulation.class, "tempered", t.stacks * 2));
+			GLog.p(Messages.get(Tribulation.class, "tempered_log", t.stacks * 2));
+		}
+
+		public static float hpMult(Hero h){
+			Tempered t = h.buff(Tempered.class);
+			return t == null ? 1f : 1f + 0.02f * t.stacks;
+		}
+
+		@Override public boolean act() { spend(TICK * 1000); return true; }
+
+		@Override public void storeInBundle(Bundle b){ super.storeInBundle(b); b.put("stacks", stacks); }
+		@Override public void restoreFromBundle(Bundle b){ super.restoreFromBundle(b); stacks = b.getInt("stacks"); }
+	}
+
 	private static final String WAVE = "wave";
 	private static final String WAVES = "waves";
 	private static final String MARKED = "marked";
@@ -252,6 +400,10 @@ public class Tribulation extends Buff {
 		bundle.put(MARKED_DEPTH, markedDepth);
 		bundle.put(REALM, realm);
 		bundle.put(ASCENSION, ascension);
+		bundle.put("gold", gold);
+		if (lingering != null) bundle.put("lingering", lingering);
+		if (lingerNext != null) bundle.put("linger_next", lingerNext);
+		bundle.put("told", told);
 	}
 
 	@Override
@@ -263,5 +415,9 @@ public class Tribulation extends Buff {
 		markedDepth = bundle.getInt(MARKED_DEPTH);
 		realm = bundle.getInt(REALM);
 		ascension = bundle.getBoolean(ASCENSION);
+		gold = bundle.contains("gold") ? bundle.getInt("gold") : -1;
+		lingering = bundle.contains("lingering") ? bundle.getIntArray("lingering") : null;
+		lingerNext = bundle.contains("linger_next") ? bundle.getIntArray("linger_next") : null;
+		told = bundle.getInt("told");
 	}
 }

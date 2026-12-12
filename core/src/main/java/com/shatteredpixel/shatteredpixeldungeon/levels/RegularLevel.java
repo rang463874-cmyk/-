@@ -149,7 +149,7 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			specials++;
 		}
-		specials += com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult() - 1; //Xianxia: larger floors
+		specials += com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.scaleCount(1) - 1; //Xianxia: larger floors
 		SpecialRoom.initForFloor();
 		for (int i = 0; i < specials; i++) {
 			SpecialRoom s = SpecialRoom.createRoom();
@@ -196,8 +196,7 @@ public abstract class RegularLevel extends Level {
 	protected abstract Painter painter();
 	
 	protected int nTraps() {
-		return Random.NormalIntRange( 2, 3 + (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(Dungeon.depth)/5) )
-				* com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult(); //Xianxia: genDepth, larger floors
+		return com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.scaleCount(Random.NormalIntRange( 2, 3 + (com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.genDepth(Dungeon.depth)/5) )); //Xianxia: genDepth, larger floors
 	}
 	
 	protected Class<?>[] trapClasses(){
@@ -219,13 +218,13 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			mobs = (int)Math.ceil(mobs * 1.33f);
 		}
-		return mobs * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult(); //Xianxia: larger floors
+		return com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.scaleCount(mobs); //Xianxia: larger floors
 	}
 	
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
-		int mobsToSpawn = Dungeon.depth == 1 ? 8 * com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.areaMult() : mobLimit(); //Xianxia: larger floors
+		int mobsToSpawn = Dungeon.depth == 1 ? com.shatteredpixel.shatteredpixeldungeon.xianxia.XianxiaHooks.scaleCount(8) : mobLimit(); //Xianxia: larger floors
 
 		ArrayList<Room> stdRooms = new ArrayList<>();
 		for (Room room : rooms) {

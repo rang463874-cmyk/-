@@ -109,10 +109,12 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
 - Dec 12 2026 (0.24.3): the potion of divine inspiration and the scroll of metamorphosis get other effects (no talents);
   the effects are Claude's (insight fills one art's exp; 환골탈태 turns one spirit root into another basic element).
 - Dec 12 2026 (0.24.4): the floor 15 boss's attack effect is the lance picture stretched into straight lasers, not one picture per cell.
+- Dec 12 2026 (0.24.5): the floor enlargement halved (x1.5 below, x2 upper; the early floors felt slow); tribulations made
+  more varied than plain dodging (patterns, a final converging wave, tempering and lingering tiles: design Claude's).
 
 ## Current state
 - Base only: vanilla 4.0.2 + own package `com.xianxiamod.pixeldungeon` (installs alongside SPD and other mods),
-  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.4 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1056 (must stay above
+  app name `appName` '선도 픽셀 던전' (the English project name stays Xianxia Dungeon), mod version in `build.gradle` (`appVersionName` 0.24.5 (always x.y.z: desktop/build.gradle reads that pattern), `appVersionCode` 1057 (must stay above
   vanilla's version codes: saves whose `version` is below `v3_1_1` (850) are ignored, which hid every 0.x save until 1019)),
   debug builds signed with the committed public `android/xianxia-debug.keystore` (password `android`; never
   replace it, or the owner must uninstall and loses saves), crash log (`utils/CrashLog`, `windows/WndCrashLog`,
@@ -560,6 +562,14 @@ supplies themselves (0.8: the method list the owner pasted) are used as given.
   28x14); `BossFx.beams(tier, from, cells, joinRuns)` draws `Beam`s (burst cols 0..10 and tip after `SHAFT` 16 keep their length,
   the shaft column stretches; flash then fade in 0.5 s): with joinRuns straight runs of struck cells become one beam from the end
   nearer the boss, other cells get a beam from the boss. IronPuppet's release uses it (BEAM joined, SLAM/shrapnel radial).
+- 0.24.5 (Dec 12 2026): `XianxiaHooks.areaMult()` is a float now, 1.5 on 1..25 / 2 upper (`scaleCount(n)` rounds it for mob
+  limits, floor 1's mobs, traps and extra specials); `roomMult` 2.3 / 2.8 (measured headless: 1.51x / 1.96x walkable area).
+  `Tribulation`: each wave's `Pattern` (SCATTER, CROSS, RING from realm 0, SALTIRE from 1, STRIPES from 2, all for the
+  ascension; shown over the hero's head, strings `p_<pattern>`), the last wave of a 3+ wave tribulation is CONVERGE (all
+  within RADIUS but max(2, 4 - realm/2) free tiles); `ensureEscape` keeps one free neighbour unmarked; `gold` tempering tile
+  (40% of waves from golden core / the ascension, 20% before; orange; struck there = `TEMPER_DAMAGE` 0.35 and
+  `Tribulation.Tempered` +1 stack, +2% max HP each in heroHT, MAX 15); from nascent soul (`LINGER_REALM` 3) 35% of waves mark
+  half their tiles violet (`lingerNext`) and strike them again next wave (`lingering`). Hints once per tribulation (`told`).
 
 ## Conventions
 - Mark every change to vanilla code with a `//Xianxia:` comment; put new code in its own packages.

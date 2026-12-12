@@ -79,25 +79,31 @@ public class XianxiaHooks {
 
 	//Dec 2026, owner: regular floors are larger by area, x2 below (1..25) and x3 in the upper realm; branches and boss
 	//floors keep their size. Far-away enemies that aren't hunting stay frozen (see dormant).
-	public static int areaMult(){
+	//0.24.5 (owner: the early floors felt slow): the enlargement halved, x1.5 below and x2 in the upper realm.
+	public static float areaMult(){
 		if (Dungeon.branch != 0 || Dungeon.bossLevel()) return 1;
 		int d = Dungeon.depth;
-		if (isUpper(d)) return 3;
-		if (d >= 1 && d <= 25) return 2;
+		if (isUpper(d)) return 2f;
+		if (d >= 1 && d <= 25) return 1.5f;
 		return 1;
 	}
 
-	//standard rooms needed for that area: corridors and the builder's packing don't grow with the room count, so twice
-	//the rooms gave only ~1.6x the walkable area; these factors were measured by generating floors 1..46 headless
-	public static float roomMult(){
-		switch (areaMult()){
-			case 2: return 2.8f;
-			case 3: return 4.2f;
-			default: return 1f;
-		}
+	/** areaMult rounded for counts (mob limits, extra special rooms) */
+	public static int scaleCount(int n){
+		return Math.round(n * areaMult());
 	}
 
-	//loose items scale by half the extra area (x1.5 below, x2 upper), so the economy doesn't double
+	//standard rooms needed for that area: corridors and the builder's packing don't grow with the room count, so twice
+	//the rooms gave only ~1.6x the walkable area; these factors were measured by generating floors headless
+	//(0.24.5: 2.3 rooms = 1.51x the walkable area on 1..24, 2.8 = 1.96x on 27..46)
+	public static float roomMult(){
+		float a = areaMult();
+		if (a >= 2f) return 2.8f;
+		if (a > 1f) return 2.3f;
+		return 1f;
+	}
+
+	//loose items scale by half the extra area (x1.25 below, x1.5 upper), so the economy doesn't grow as fast
 	public static int scaleItems(int n){
 		return Math.round(n * (1 + (areaMult() - 1) / 2f));
 	}
@@ -237,7 +243,7 @@ public class XianxiaHooks {
 
 	//max HP: the rebirth perk
 	public static int heroHT(Hero h, int ht){
-		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h))
+		return Math.round(ht * Rebirth.hpMult() * SpiritRoot.hpMult(h) * Origin.hpMult(h) * Destiny.hpMult(h) * Lifespan.hpMult(h) * DaoBook.hpMult(h) * com.shatteredpixel.shatteredpixeldungeon.xianxia.mobs.LowerMobs.VoidSickness.mult(h) * Tribulation.Tempered.hpMult(h))
 				+ com.shatteredpixel.shatteredpixeldungeon.xianxia.items.Elixir.Marrow.bonus(h);
 	}
 
